@@ -1,0 +1,128 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { api, ApiError, onUnauthorized, unwrap, type Schemas } from '../api/client';
+import { changeLanguage, isLanguage } from '../i18n';
+import { prefs } from './prefs';
+
+export type Me = Schemas['MeOut'];
+
+interface AuthValue {
+  me: Me | null;
+  loading: boolean;
+  can: (...permissions: string[]) => boolean;
+  logout: () => Promise<void>;
+  setMe: (me: Me | null) => void;
+}
+
+const AuthContext = createContext<AuthValue | null>(null);
+
+async function fetchMe(): Promise<Me | null> {
+  try {
+    return unwrap(await api.GET('/api/v1/auth/me'));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const query = useQuery({ queryKey: ['me'], queryFn: fetchMe, staleTime: 60_000, retry: false });
+  const me = query.data ?? null;
+
+  const setMe = useCallback(
+    (value: Me | null) => {
+      if (value === null) {
+        queryClient.clear(); // drop every cached personal record (shared computers)
+      }
+      queryClient.setQueryData(['me'], value);
+      if (value) {
+        prefs.setLastSchool(value.school.slug);
+        if (isLanguage(value.preferred_language)) changeLanguage(value.preferred_language);
+        document.documentElement.style.setProperty('--color-brand', value.school.primary_color);
+      }
+    },
+    [queryClient],
+  );
+
+  useEffect(() => {
+    if (me) {
+      prefs.setLastSchool(me.school.slug);
+      document.documentElement.style.setProperty('--color-brand', me.school.primary_color);
+    }
+  }, [me]);
+
+  useEffect(() => onUnauthorized(() => setMe(null)), [setMe]);
+
+  const value = useMemo<AuthValue>(() => {
+    const permissions = new Set(me?.permissions ?? []);
+    return {
+      me,
+      loading: query.isPending,
+      can: (...wanted: string[]) => wanted.some((p) => permissions.has(p)),
+      logout: async () => {
+        try {
+          await api.POST('/api/v1/auth/logout');
+        } finally {
+          setMe(null);
+        }
+      },
+      setMe,
+    };
+  }, [me, query.isPending, setMe]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthValue {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error('useAuth must be used inside AuthProvider');
+  return value;
+}
+
+/** Permission codes mirrored from backend ipa/core/permissions.py (display logic only). */
+export const P = {
+  schoolManage: 'school.manage',
+  rolesManage: 'roles.manage',
+  auditView: 'audit.view.all',
+  usersView: 'users.view.all',
+  usersManage: 'users.manage.all',
+  academicsManage: 'academics.manage.all',
+  groupsViewGroup: 'groups.view.group',
+  groupsViewAll: 'groups.view.all',
+  spacesManage: 'spaces.manage.all',
+  activitiesView: 'activities.view',
+  activitiesManageOwn: 'activities.manage.own',
+  activitiesManageAll: 'activities.manage.all',
+  assignmentsViewOwn: 'assignments.view.own',
+  assignmentsViewTaught: 'assignments.view.taught',
+  assignmentsViewGroup: 'assignments.view.group',
+  assignmentsViewAll: 'assignments.view.all',
+  assignmentsCreateGroup: 'assignments.create.group',
+  assignmentsCreateAll: 'assignments.create.all',
+  assignmentsStartGroup: 'assignments.start.group',
+  assignmentsStartAll: 'assignments.start.all',
+  assignmentsCloseTaught: 'assignments.close.taught',
+  assignmentsCloseAll: 'assignments.close.all',
+  enrollmentsSelf: 'enrollments.manage.own',
+  enrollmentsAll: 'enrollments.manage.all',
+  attendanceTaught: 'attendance.mark.taught',
+  attendanceAll: 'attendance.mark.all',
+  presenceGroup: 'presence.check.group',
+  presenceAll: 'presence.check.all',
+  scheduleTaught: 'schedule.view.taught',
+  scheduleGroup: 'schedule.view.group',
+  scheduleAll: 'schedule.view.all',
+  reportsGroup: 'reports.view.group',
+  reportsAll: 'reports.view.all',
+  reportsExport: 'reports.export.all',
+} as const;
+
+/** First page a user should land on, based on what they can do. */
+export function homePath(can: AuthValue['can']): string {
+  if (can(P.reportsAll)) return '/app/admin';
+  if (can(P.scheduleGroup)) return '/app/tutoring/schedule';
+  if (can(P.scheduleTaught)) return '/app/teaching/schedule';
+  if (can(P.enrollmentsSelf)) return '/app/student/schedule';
+  return '/app/account';
+}

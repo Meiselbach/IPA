@@ -1,0 +1,92 @@
+[project]
+name = "ipa-backend"
+version = "0.1.0"
+description = "IPA platform backend (Django + Django Ninja)"
+authors = [{ name = "Lukas Meiselbach" }]
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "django>=5.2.17,<5.3",
+    "django-ninja>=1.7,<2",
+    "email-validator>=2.2",
+    "gunicorn>=26.2.0",
+    "psycopg[binary]>=3.3,<4",
+    "pydantic-settings>=2.15,<3",
+    "python-json-logger>=4,<5",
+    "whitenoise>=6.12,<7",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=5.2,<5.3",
+    "factory-boy>=3.3.3",
+    "freezegun>=1.5.5",
+    "mypy>=1.15",
+    "pip-audit>=2.10.1",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.16.9",
+]
+
+[tool.uv]
+package = false
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["**/migrations/*.py"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "S", "DJ", "SIM", "RUF", "PT", "C4", "RET", "PL", "TID", "T20",
+]
+ignore = [
+    "PLR0913",  # many keyword args are normal for service functions
+    "PLR2004",  # magic numbers in tests / validation limits
+    "RUF012",   # Django Meta class attributes
+    "RUF001", "RUF002", "RUF003",  # Catalan typography (·, –, ’) is intentional
+    "PLC0415",  # lazy imports deliberately break app-loading cycles between domain modules
+    "PLR0917",  # API views take many query parameters by design
+    "UP046", "UP047",  # keep typing.Generic for pydantic/ninja compatibility
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR0915", "PLC0415"]
+"config/settings.py" = ["S105"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"django.contrib.admin".msg = "Django admin is not exposed; use audited management commands (ADR 0001)."
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main"]
+strict = true
+warn_unreachable = true
+disallow_any_generics = false
+disallow_subclassing_any = false
+disallow_untyped_decorators = false
+exclude = ["migrations/", "tests/"]
+
+[[tool.mypy.overrides]]
+module = ["factory.*", "pythonjsonlogger.*", "argon2.*", "freezegun.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --reuse-db"
+markers = [
+    "concurrency: tests that use real threads and committed transactions",
+]
+
+[tool.coverage.run]
+source = ["ipa", "config"]
+omit = ["*/migrations/*"]

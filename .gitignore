@@ -1,0 +1,41 @@
+# Secrets and local state — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+backend/.local/
+.ipa-local/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+backend/staticfiles/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+
+# Database dumps and exports (may contain personal data)
+*.dump
+*.sql.gz
+*.backup
+backups/
+exports/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,53 @@
+# Machine-readable backlog. status: done | in_progress | todo | blocked
+# Keep in sync with MIGRATION_PROGRESS.txt at every checkpoint.
+milestones:
+  - id: M1
+    title: Architecture and plan
+    tasks:
+      - {id: M1.1, title: Feature inventory of reference app, status: done}
+      - {id: M1.2, title: Migration matrix, status: done}
+      - {id: M1.3, title: ADRs 0001-0008, status: done}
+      - {id: M1.4, title: Risk register and authorization matrix, status: todo}
+  - id: M2
+    title: Backend foundation (identity, tenancy, authorization, audit, isolation)
+    tasks:
+      - {id: M2.1, title: Validated configuration and settings, status: done}
+      - {id: M2.2, title: School-scoped models and RLS/composite-FK migrations, status: done}
+      - {id: M2.3, title: Least-privilege grants and runtime role check, status: done}
+      - {id: M2.4, title: Sessions, CSRF, throttling, account lifecycle, status: done}
+      - {id: M2.5, title: Deny-by-default permissions and scoped selectors, status: done}
+      - {id: M2.6, title: Audit trail and redacted logging, status: done}
+  - id: M3
+    title: Domain API
+    tasks:
+      - {id: M3.1, title: School settings, time slots, ambits, status: done}
+      - {id: M3.2, title: Users, roles, CSV import, status: done}
+      - {id: M3.3, title: Academic years, terms, groups, students, status: done}
+      - {id: M3.4, title: Spaces, activities, sessions, status: done}
+      - {id: M3.5, title: Assignments, placements, attendance, schedule, status: done}
+      - {id: M3.6, title: Notifications, reports, audit viewer, status: done}
+      - {id: M3.7, title: Management commands (create_school, seed_demo, delete_school, housekeeping), status: todo}
+  - id: M4
+    title: Verification
+    tasks:
+      - {id: M4.1, title: Unit and API tests, status: todo}
+      - {id: M4.2, title: Authorization matrix tests and route coverage, status: todo}
+      - {id: M4.3, title: Cross-school isolation tests (API + RLS catalogue), status: todo}
+      - {id: M4.4, title: Concurrency tests, status: todo}
+      - {id: M4.5, title: mypy strict, status: todo}
+      - {id: M4.6, title: CI workflow (lint, types, tests, audit, secrets), status: todo}
+  - id: M5
+    title: Frontend
+    tasks:
+      - {id: M5.1, title: Carry over React app, generated OpenAPI client, status: todo}
+      - {id: M5.2, title: i18n (ca default, es, en), status: todo}
+      - {id: M5.3, title: Auth flows (login, activation, forgot/reset, change password), status: todo}
+      - {id: M5.4, title: Student, teacher, tutor, admin journeys, status: todo}
+  - id: M6
+    title: Data migration and operations
+    tasks:
+      - {id: M6.1, title: import_legacy tool with dry-run and validation report, status: todo}
+      - {id: M6.2, title: Backup/restore scripts and runbook, status: todo}
+      - {id: M6.3, title: Docker Compose and Dockerfile, status: todo}
+      - {id: M6.4, title: Documentation set and FREE_SERVICES.md, status: todo}
+      - {id: M6.5, title: Free-tier evaluation deployment proposal (needs approval), status: todo}

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import uuid
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, QuerySet
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
-from ninja import Router, Schema
+from ninja import Router, Schema, Status
 from pydantic import Field
 
 from ipa.core.permissions import Perm
@@ -71,7 +71,7 @@ def _payload(space: Space, *, user_id: uuid.UUID, with_teachers: bool) -> dict[s
     }
 
 
-def _queryset():
+def _queryset() -> QuerySet[Space]:
     return Space.objects.select_related("ambit").prefetch_related(
         Prefetch("space_teachers", queryset=SpaceTeacher.objects.select_related("teacher"))
     )
@@ -91,17 +91,19 @@ def list_spaces(request: HttpRequest) -> list[dict[str, object]]:
 
 @router.post("", response={201: SpaceOut, **ERRORS})
 @requires(Perm.SPACES_MANAGE)
-def create_space(request: HttpRequest, payload: SpaceIn) -> tuple[int, dict[str, object]]:
+def create_space(request: HttpRequest, payload: SpaceIn) -> Status:
     caller = principal(request)
     data = payload.dict()
     space = Space(
         **{k: v for k, v in data.items() if k != "ambit_id"}, ambit=_ambit(payload.ambit_id)
     )
     services.save_space(space, actor=caller.user)
-    return 201, _payload(_queryset().get(pk=space.id), user_id=caller.user_id, with_teachers=True)
+    return Status(
+        201, _payload(_queryset().get(pk=space.id), user_id=caller.user_id, with_teachers=True)
+    )
 
 
-@router.patch("/{space_id}", response={200: SpaceOut, **ERRORS})
+@router.patch("/{uuid:space_id}", response={200: SpaceOut, **ERRORS})
 @requires(Perm.SPACES_MANAGE)
 def update_space(request: HttpRequest, space_id: uuid.UUID, payload: SpacePatch) -> dict:
     caller = principal(request)
@@ -118,7 +120,7 @@ def update_space(request: HttpRequest, space_id: uuid.UUID, payload: SpacePatch)
     return _payload(_queryset().get(pk=space.id), user_id=caller.user_id, with_teachers=True)
 
 
-@router.delete("/{space_id}", response={200: OkOut, **ERRORS})
+@router.delete("/{uuid:space_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.SPACES_MANAGE)
 def delete_space(request: HttpRequest, space_id: uuid.UUID) -> OkOut:
     services.delete_space(

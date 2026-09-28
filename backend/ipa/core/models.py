@@ -11,7 +11,7 @@ Every school-owned model inherits :class:`SchoolScopedModel`:
 from __future__ import annotations
 
 import uuid
-from typing import Any, ClassVar
+from typing import Any, TypeVar
 
 from django.db import models
 from django.utils import timezone
@@ -24,7 +24,10 @@ def new_uuid() -> uuid.UUID:
     return uuid.uuid7()
 
 
-class SchoolScopedQuerySet(models.QuerySet):
+_M = TypeVar("_M", bound=models.Model)
+
+
+class SchoolScopedQuerySet(models.QuerySet[_M]):
     def bulk_create(self, objs: Any, *args: Any, **kwargs: Any) -> list[Any]:
         """bulk_create bypasses ``save()``; enforce the same school rules here."""
         active = current_school_id()
@@ -39,10 +42,10 @@ class SchoolScopedQuerySet(models.QuerySet):
         return super().bulk_create(items, *args, **kwargs)
 
 
-class SchoolScopedManager(models.Manager):
+class SchoolScopedManager(models.Manager[_M]):
     """Filters every query by the active school; refuses to run without one."""
 
-    def get_queryset(self) -> models.QuerySet:
+    def get_queryset(self) -> models.QuerySet[_M]:
         school_id = current_school_id()
         if school_id is None:
             raise TenancyError(f"{self.model.__name__} queried without an active school context")
@@ -67,9 +70,9 @@ class SchoolScopedModel(TimestampedModel):
         db_index=True,
     )
 
-    objects: ClassVar[SchoolScopedManager] = SchoolScopedManager()
+    objects = SchoolScopedManager()
     # Explicit escape hatch for platform code running as the owner role (never in requests).
-    unscoped: ClassVar[models.Manager] = models.Manager()
+    unscoped = models.Manager()  # noqa: DJ012 - second manager, not a field
 
     class Meta:
         abstract = True
@@ -77,7 +80,7 @@ class SchoolScopedModel(TimestampedModel):
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         active = current_school_id()
-        if self.school_id is None:
+        if getattr(self, "school_id", None) is None:
             if active is None:
                 raise TenancyError(f"Cannot save {type(self).__name__} without a school context")
             self.school_id = active

@@ -11,13 +11,13 @@ import csv
 import io
 
 from django.db import transaction
-from email_validator import EmailNotValidError, validate_email
 
 from ipa.academics.models import Group
 from ipa.accounts.models import Role, User, UserManager
 from ipa.audit import services as audit
 from ipa.core.errors import BusinessRuleViolation
 from ipa.core.permissions import RoleTemplate
+from ipa.core.validators import normalize_email_address
 from ipa.schools.models import School
 
 MAX_ROWS = 2000
@@ -73,8 +73,8 @@ def import_users_csv(
         errors: list[str] = []
         email = UserManager.normalize_email(row.get("email", ""))
         try:
-            validate_email(email, check_deliverability=False)
-        except EmailNotValidError:
+            email = normalize_email_address(email)
+        except ValueError:
             errors.append("email.invalid")
         if email in existing:
             errors.append("email.exists")

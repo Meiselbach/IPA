@@ -55,6 +55,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "PLR0915", "PLC0415"]
 "config/settings.py" = ["S105"]
+"ipa/core/demo.py" = ["PLR0912", "PLR0915"]  # linear synthetic-data script
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "django.contrib.admin".msg = "Django admin is not exposed; use audited management commands (ADR 0001)."
@@ -79,10 +80,10 @@ django_settings_module = "config.settings"
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings"
+DJANGO_SETTINGS_MODULE = "config.settings_test"
 python_files = ["test_*.py"]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --reuse-db"
+addopts = "-ra --strict-markers"
 markers = [
     "concurrency: tests that use real threads and committed transactions",
 ]

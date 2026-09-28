@@ -81,7 +81,7 @@ class SessionPrincipalAuth(SessionAuth):
             return None
         cached: Principal | None = getattr(request, "_ipa_principal", None)
         if cached is None:
-            cached = load_principal(user)  # type: ignore[arg-type]
+            cached = load_principal(user)
             request._ipa_principal = cached  # type: ignore[attr-defined]
         return cached
 

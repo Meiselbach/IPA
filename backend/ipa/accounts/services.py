@@ -153,9 +153,9 @@ def _roles_by_id(role_ids: Iterable[uuid.UUID]) -> list[Role]:
     return roles
 
 
-def set_user_roles(user: User, role_ids: Iterable[uuid.UUID], *, actor: User) -> list[Role]:
+def set_user_roles(user: User, role_ids: Iterable[uuid.UUID], *, actor: User | None) -> list[Role]:
     roles = _roles_by_id(role_ids)
-    if user.id == actor.id:
+    if actor is not None and user.id == actor.id:
         current = set(user.user_roles.values_list("role__code", flat=True))
         new = {r.code for r in roles}
         if RoleTemplate.SCHOOL_ADMIN.value in current - new:
@@ -168,7 +168,7 @@ def set_user_roles(user: User, role_ids: Iterable[uuid.UUID], *, actor: User) ->
     )
     audit.record(
         "user.roles_changed",
-        actor_id=actor.id,
+        actor_id=actor.id if actor else None,
         target_type="user",
         target_id=user.id,
         metadata={"before": before, "after": sorted(r.code for r in roles)},
@@ -182,7 +182,7 @@ def set_user_roles(user: User, role_ids: Iterable[uuid.UUID], *, actor: User) ->
 @transaction.atomic
 def invite_user(
     *,
-    actor: User,
+    actor: User | None,
     school: School,
     email: str,
     full_name: str,
@@ -200,7 +200,9 @@ def invite_user(
     except IntegrityError:
         raise Conflict("user.email_taken", "A user with this email already exists") from None
     set_user_roles(user, role_ids, actor=actor)
-    audit.record("user.invited", actor_id=actor.id, target_type="user", target_id=user.id)
+    audit.record(
+        "user.invited", actor_id=actor.id if actor else None, target_type="user", target_id=user.id
+    )
     if send_email:
         send_activation(user, created_by=actor, school=school)
     return user

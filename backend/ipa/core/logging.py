@@ -44,7 +44,7 @@ class RedactingJsonFormatter(JsonFormatter):
     """Exception text (e.g. database errors quoting key values) is redacted as well."""
 
     def formatException(self, ei: Any) -> str:
-        return redact(super().formatException(ei))
+        return redact(str(super().formatException(ei)))
 
 
 class RedactingTextFormatter(logging.Formatter):

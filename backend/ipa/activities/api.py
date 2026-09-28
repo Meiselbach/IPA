@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import uuid
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, QuerySet
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
-from ninja import Router
+from ninja import Router, Status
 
 from ipa.activities import selectors, services
 from ipa.activities.models import Activity, ActivitySession
@@ -114,7 +114,7 @@ def list_activities(
     return [activity_payload(a, caller) for a in qs]
 
 
-@router.get("/{activity_id}", response={200: ActivityOut, **ERRORS})
+@router.get("/{uuid:activity_id}", response={200: ActivityOut, **ERRORS})
 @requires(Perm.ACTIVITIES_VIEW, *MANAGE)
 def get_activity(request: HttpRequest, activity_id: uuid.UUID) -> dict[str, object]:
     caller = principal(request)
@@ -123,13 +123,13 @@ def get_activity(request: HttpRequest, activity_id: uuid.UUID) -> dict[str, obje
 
 @router.post("", response={201: ActivityOut, **ERRORS})
 @requires(*MANAGE)
-def create_activity(request: HttpRequest, payload: ActivityIn) -> tuple[int, dict[str, object]]:
+def create_activity(request: HttpRequest, payload: ActivityIn) -> Status:
     caller = principal(request)
     activity = services.create_activity(actor=caller.user, **payload.dict())
-    return 201, activity_payload(_visible(caller, activity.id), caller)
+    return Status(201, activity_payload(_visible(caller, activity.id), caller))
 
 
-@router.patch("/{activity_id}", response={200: ActivityOut, **ERRORS})
+@router.patch("/{uuid:activity_id}", response={200: ActivityOut, **ERRORS})
 @requires(*MANAGE)
 def update_activity(
     request: HttpRequest, activity_id: uuid.UUID, payload: ActivityPatch
@@ -140,7 +140,7 @@ def update_activity(
     return activity_payload(_visible(caller, activity_id), caller)
 
 
-@router.post("/{activity_id}/publish", response={200: ActivityOut, **ERRORS})
+@router.post("/{uuid:activity_id}/publish", response={200: ActivityOut, **ERRORS})
 @requires(*MANAGE)
 def publish_activity(request: HttpRequest, activity_id: uuid.UUID) -> dict[str, object]:
     caller = principal(request)
@@ -148,7 +148,7 @@ def publish_activity(request: HttpRequest, activity_id: uuid.UUID) -> dict[str, 
     return activity_payload(_visible(caller, activity_id), caller)
 
 
-@router.post("/{activity_id}/archive", response={200: ActivityOut, **ERRORS})
+@router.post("/{uuid:activity_id}/archive", response={200: ActivityOut, **ERRORS})
 @requires(*MANAGE)
 def archive_activity(request: HttpRequest, activity_id: uuid.UUID) -> dict[str, object]:
     caller = principal(request)
@@ -156,7 +156,7 @@ def archive_activity(request: HttpRequest, activity_id: uuid.UUID) -> dict[str, 
     return activity_payload(_visible(caller, activity_id), caller)
 
 
-@router.delete("/{activity_id}", response={200: OkOut, **ERRORS})
+@router.delete("/{uuid:activity_id}", response={200: OkOut, **ERRORS})
 @requires(*MANAGE)
 def delete_activity(request: HttpRequest, activity_id: uuid.UUID) -> OkOut:
     caller = principal(request)
@@ -164,13 +164,13 @@ def delete_activity(request: HttpRequest, activity_id: uuid.UUID) -> OkOut:
     return OkOut()
 
 
-def _sessions_qs():
+def _sessions_qs() -> QuerySet[ActivitySession]:
     return ActivitySession.objects.select_related("time_slot", "space", "instructor").annotate(
         enrolled_count=Count("enrollments", filter=Q(enrollments__removed_at__isnull=True))
     )
 
 
-@router.get("/{activity_id}/sessions", response={200: list[SessionOut], **ERRORS})
+@router.get("/{uuid:activity_id}/sessions", response={200: list[SessionOut], **ERRORS})
 @requires(Perm.ACTIVITIES_VIEW, *MANAGE)
 def list_sessions(request: HttpRequest, activity_id: uuid.UUID) -> list[dict[str, object]]:
     activity = _visible(principal(request), activity_id)
@@ -183,7 +183,7 @@ def _managed_session(caller: Principal, session_id: uuid.UUID) -> ActivitySessio
     return session
 
 
-@sessions_router.patch("/{session_id}", response={200: SessionOut, **ERRORS})
+@sessions_router.patch("/{uuid:session_id}", response={200: SessionOut, **ERRORS})
 @requires(*MANAGE)
 def update_session(
     request: HttpRequest, session_id: uuid.UUID, payload: SessionPatch
@@ -194,7 +194,7 @@ def update_session(
     return session_payload(_sessions_qs().get(pk=session_id))
 
 
-@sessions_router.delete("/{session_id}", response={200: OkOut, **ERRORS})
+@sessions_router.delete("/{uuid:session_id}", response={200: OkOut, **ERRORS})
 @requires(*MANAGE)
 def delete_session(request: HttpRequest, session_id: uuid.UUID) -> OkOut:
     caller = principal(request)

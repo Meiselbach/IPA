@@ -5,9 +5,10 @@ import uuid
 from typing import Annotated
 
 from ninja import Schema
-from pydantic import EmailStr, Field, StringConstraints
+from pydantic import Field, StringConstraints
 
 from ipa.core.schemas import Ref
+from ipa.core.validators import SchoolEmail
 
 SchoolSlug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$")]
 Password = Annotated[str, StringConstraints(min_length=1, max_length=256)]
@@ -111,7 +112,7 @@ class UserDetailOut(UserListOut):
 
 
 class UserInviteIn(Schema):
-    email: EmailStr
+    email: SchoolEmail
     full_name: str = Field(min_length=2, max_length=200)
     role_ids: list[uuid.UUID] = Field(min_length=1, max_length=10)
     group_id: uuid.UUID | None = None
@@ -121,7 +122,7 @@ class UserInviteIn(Schema):
 
 class UserPatch(Schema):
     full_name: str | None = Field(None, min_length=2, max_length=200)
-    email: EmailStr | None = None
+    email: SchoolEmail | None = None
 
 
 class RoleIdsIn(Schema):

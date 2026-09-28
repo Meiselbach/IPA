@@ -4,7 +4,7 @@ import uuid
 
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
-from ninja import Router
+from ninja import Router, Status
 
 from ipa.core.permissions import Perm
 from ipa.core.schemas import ERRORS, OkOut
@@ -82,11 +82,13 @@ def list_time_slots(request: HttpRequest) -> list[TimeSlot]:
 
 @school_router.post("/time-slots", response={201: TimeSlotOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
-def create_time_slot(request: HttpRequest, payload: TimeSlotIn) -> tuple[int, TimeSlot]:
-    return 201, services.create_time_slot(payload.dict(), actor_id=principal(request).user_id)
+def create_time_slot(request: HttpRequest, payload: TimeSlotIn) -> Status:
+    return Status(
+        201, services.create_time_slot(payload.dict(), actor_id=principal(request).user_id)
+    )
 
 
-@school_router.patch("/time-slots/{slot_id}", response={200: TimeSlotOut, **ERRORS})
+@school_router.patch("/time-slots/{uuid:slot_id}", response={200: TimeSlotOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
 def patch_time_slot(request: HttpRequest, slot_id: uuid.UUID, payload: TimeSlotPatch) -> TimeSlot:
     slot = get_object_or_404(TimeSlot.objects, pk=slot_id)
@@ -97,7 +99,7 @@ def patch_time_slot(request: HttpRequest, slot_id: uuid.UUID, payload: TimeSlotP
     return slot
 
 
-@school_router.delete("/time-slots/{slot_id}", response={200: OkOut, **ERRORS})
+@school_router.delete("/time-slots/{uuid:slot_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
 def delete_time_slot(request: HttpRequest, slot_id: uuid.UUID) -> OkOut:
     services.delete_time_slot(
@@ -114,15 +116,15 @@ def list_ambits(request: HttpRequest) -> list[Ambit]:
 
 @school_router.post("/ambits", response={201: AmbitOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
-def create_ambit(request: HttpRequest, payload: AmbitIn) -> tuple[int, Ambit]:
+def create_ambit(request: HttpRequest, payload: AmbitIn) -> Status:
     from ipa.core.errors import Conflict
 
     if Ambit.objects.filter(name=payload.name).exists():
         raise Conflict("ambit.duplicate_name")
-    return 201, Ambit.objects.create(**payload.dict())
+    return Status(201, Ambit.objects.create(**payload.dict()))
 
 
-@school_router.patch("/ambits/{ambit_id}", response={200: AmbitOut, **ERRORS})
+@school_router.patch("/ambits/{uuid:ambit_id}", response={200: AmbitOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
 def patch_ambit(request: HttpRequest, ambit_id: uuid.UUID, payload: AmbitPatch) -> Ambit:
     ambit = get_object_or_404(Ambit.objects, pk=ambit_id)
@@ -133,7 +135,7 @@ def patch_ambit(request: HttpRequest, ambit_id: uuid.UUID, payload: AmbitPatch) 
     return ambit
 
 
-@school_router.delete("/ambits/{ambit_id}", response={200: OkOut, **ERRORS})
+@school_router.delete("/ambits/{uuid:ambit_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
 def delete_ambit(request: HttpRequest, ambit_id: uuid.UUID) -> OkOut:
     services.delete_ambit(

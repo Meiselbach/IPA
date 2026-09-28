@@ -5,7 +5,7 @@ import uuid
 from django.db.models import Prefetch
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
-from ninja import Query, Router
+from ninja import Query, Router, Status
 
 from ipa.academics import selectors, services
 from ipa.academics.models import AcademicYear, Group, GroupMembership, Term
@@ -47,12 +47,12 @@ def list_academic_years(request: HttpRequest) -> list[AcademicYear]:
 
 @router.post("/academic-years", response={201: AcademicYearOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
-def create_academic_year(request: HttpRequest, payload: AcademicYearIn) -> tuple[int, AcademicYear]:
+def create_academic_year(request: HttpRequest, payload: AcademicYearIn) -> Status:
     year = AcademicYear(**payload.dict())
-    return 201, services.save_academic_year(year, actor=principal(request).user)
+    return Status(201, services.save_academic_year(year, actor=principal(request).user))
 
 
-@router.patch("/academic-years/{year_id}", response={200: AcademicYearOut, **ERRORS})
+@router.patch("/academic-years/{uuid:year_id}", response={200: AcademicYearOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
 def update_academic_year(
     request: HttpRequest, year_id: uuid.UUID, payload: AcademicYearPatch
@@ -64,14 +64,16 @@ def update_academic_year(
     return services.save_academic_year(year, actor=principal(request).user)
 
 
-@router.post("/academic-years/{year_id}/make-current", response={200: AcademicYearOut, **ERRORS})
+@router.post(
+    "/academic-years/{uuid:year_id}/make-current", response={200: AcademicYearOut, **ERRORS}
+)
 @requires(Perm.ACADEMICS_MANAGE)
 def make_current(request: HttpRequest, year_id: uuid.UUID) -> AcademicYear:
     year = get_object_or_404(AcademicYear.objects, pk=year_id)
     return services.make_current(year, actor=principal(request).user)
 
 
-@router.delete("/academic-years/{year_id}", response={200: OkOut, **ERRORS})
+@router.delete("/academic-years/{uuid:year_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
 def delete_academic_year(request: HttpRequest, year_id: uuid.UUID) -> OkOut:
     year = get_object_or_404(AcademicYear.objects, pk=year_id)
@@ -84,22 +86,22 @@ def delete_academic_year(request: HttpRequest, year_id: uuid.UUID) -> OkOut:
 # ------------------------------------------------------------------ terms
 
 
-@router.get("/academic-years/{year_id}/terms", response={200: list[TermOut], **ERRORS})
+@router.get("/academic-years/{uuid:year_id}/terms", response={200: list[TermOut], **ERRORS})
 @requires()
 def list_terms(request: HttpRequest, year_id: uuid.UUID) -> list[Term]:
     year = get_object_or_404(AcademicYear.objects, pk=year_id)
     return list(Term.objects.filter(academic_year=year))
 
 
-@router.post("/academic-years/{year_id}/terms", response={201: TermOut, **ERRORS})
+@router.post("/academic-years/{uuid:year_id}/terms", response={201: TermOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
-def create_term(request: HttpRequest, year_id: uuid.UUID, payload: TermIn) -> tuple[int, Term]:
+def create_term(request: HttpRequest, year_id: uuid.UUID, payload: TermIn) -> Status:
     year = get_object_or_404(AcademicYear.objects, pk=year_id)
     term = Term(academic_year=year, **payload.dict())
-    return 201, services.save_term(term, actor=principal(request).user)
+    return Status(201, services.save_term(term, actor=principal(request).user))
 
 
-@router.patch("/terms/{term_id}", response={200: TermOut, **ERRORS})
+@router.patch("/terms/{uuid:term_id}", response={200: TermOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
 def update_term(request: HttpRequest, term_id: uuid.UUID, payload: TermPatch) -> Term:
     term = get_object_or_404(Term.objects.select_related("academic_year"), pk=term_id)
@@ -109,7 +111,7 @@ def update_term(request: HttpRequest, term_id: uuid.UUID, payload: TermPatch) ->
     return services.save_term(term, actor=principal(request).user)
 
 
-@router.delete("/terms/{term_id}", response={200: OkOut, **ERRORS})
+@router.delete("/terms/{uuid:term_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
 def delete_term(request: HttpRequest, term_id: uuid.UUID) -> OkOut:
     term = get_object_or_404(Term.objects, pk=term_id)
@@ -143,7 +145,7 @@ def list_groups(request: HttpRequest, academic_year_id: uuid.UUID | None = None)
     return [_group_out(g) for g in qs.order_by("academic_year__start_date", "name")]
 
 
-@router.get("/groups/{group_id}", response={200: GroupDetailOut, **ERRORS})
+@router.get("/groups/{uuid:group_id}", response={200: GroupDetailOut, **ERRORS})
 @requires(Perm.GROUPS_VIEW_GROUP, Perm.GROUPS_VIEW_ALL)
 def get_group(request: HttpRequest, group_id: uuid.UUID) -> dict[str, object]:
     group = get_object_or_404(
@@ -169,14 +171,16 @@ def get_group(request: HttpRequest, group_id: uuid.UUID) -> dict[str, object]:
 
 @router.post("/groups", response={201: GroupOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
-def create_group(request: HttpRequest, payload: GroupIn) -> tuple[int, dict[str, object]]:
+def create_group(request: HttpRequest, payload: GroupIn) -> Status:
     year = get_object_or_404(AcademicYear.objects, pk=payload.academic_year_id)
     group = Group(name=payload.name, academic_year=year, tutor_id=payload.tutor_id)
     services.save_group(group, actor=principal(request).user)
-    return 201, _group_out(Group.objects.select_related("academic_year", "tutor").get(pk=group.id))
+    return Status(
+        201, _group_out(Group.objects.select_related("academic_year", "tutor").get(pk=group.id))
+    )
 
 
-@router.patch("/groups/{group_id}", response={200: GroupOut, **ERRORS})
+@router.patch("/groups/{uuid:group_id}", response={200: GroupOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
 def update_group(request: HttpRequest, group_id: uuid.UUID, payload: GroupPatch) -> dict:
     group = get_object_or_404(Group.objects, pk=group_id)
@@ -190,7 +194,7 @@ def update_group(request: HttpRequest, group_id: uuid.UUID, payload: GroupPatch)
     return _group_out(Group.objects.select_related("academic_year", "tutor").get(pk=group.id))
 
 
-@router.delete("/groups/{group_id}", response={200: OkOut, **ERRORS})
+@router.delete("/groups/{uuid:group_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
 def delete_group(request: HttpRequest, group_id: uuid.UUID) -> OkOut:
     group = get_object_or_404(Group.objects, pk=group_id)
@@ -201,14 +205,16 @@ def delete_group(request: HttpRequest, group_id: uuid.UUID) -> OkOut:
     return OkOut()
 
 
-@router.post("/groups/{group_id}/students", response={200: OkOut, **ERRORS})
+@router.post("/groups/{uuid:group_id}/students", response={200: OkOut, **ERRORS})
 @requires(Perm.ACADEMICS_MANAGE)
 def add_students(request: HttpRequest, group_id: uuid.UUID, payload: StudentIdsIn) -> OkOut:
     services.add_students_to_group(group_id, payload.student_ids, actor=principal(request).user)
     return OkOut()
 
 
-@router.delete("/groups/{group_id}/students/{student_id}", response={200: OkOut, **ERRORS})
+@router.delete(
+    "/groups/{uuid:group_id}/students/{uuid:student_id}", response={200: OkOut, **ERRORS}
+)
 @requires(Perm.ACADEMICS_MANAGE)
 def remove_student(request: HttpRequest, group_id: uuid.UUID, student_id: uuid.UUID) -> OkOut:
     group = get_object_or_404(Group.objects, pk=group_id)

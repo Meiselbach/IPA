@@ -250,7 +250,11 @@ def place(
         raise BusinessRuleViolation("enrollment.time_slot_not_available")
 
     session = _get_or_create_session(activity, weekday, slot)
-    session = ActivitySession.objects.select_for_update().select_related("space").get(pk=session.pk)
+    session = (
+        ActivitySession.objects.select_for_update(of=("self",))
+        .select_related("space")
+        .get(pk=session.pk)
+    )
     if session.status != ActivitySession.Status.OPEN:
         raise BusinessRuleViolation("enrollment.session_cancelled", "This session is cancelled")
     if Enrollment.objects.filter(

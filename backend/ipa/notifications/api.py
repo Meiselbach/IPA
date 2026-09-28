@@ -45,7 +45,7 @@ def unread_count(request: HttpRequest) -> UnreadCountOut:
     return UnreadCountOut(unread=count)
 
 
-@router.post("/{notification_id}/read", response={200: OkOut, **ERRORS})
+@router.post("/{uuid:notification_id}/read", response={200: OkOut, **ERRORS})
 @requires()
 def mark_read(request: HttpRequest, notification_id: uuid.UUID) -> OkOut:
     notification = get_object_or_404(

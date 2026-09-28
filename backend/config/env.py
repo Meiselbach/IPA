@@ -98,6 +98,16 @@ class Env(BaseSettings):
     def _csv(cls, value: object) -> object:
         return _split_csv(value)
 
+    @field_validator("MIGRATION_DATABASE_URL", "SMTP_PASSWORD", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @field_validator("ENABLE_API_DOCS", "FRONTEND_DIST_DIR", mode="before")
+    @classmethod
+    def _empty_optional(cls, value: object) -> object:
+        return None if value == "" else value
+
     @field_validator("DATABASE_URL", "MIGRATION_DATABASE_URL")
     @classmethod
     def _postgres_url(cls, value: SecretStr | None) -> SecretStr | None:

@@ -66,6 +66,7 @@ if ENV.MIGRATION_DATABASE_URL is not None:
     DATABASES["migrator"] = database_config(ENV.MIGRATION_DATABASE_URL, conn_max_age=0)
     DATABASES["migrator"]["TEST"] = {"MIRROR": "default"}
 
+DATABASE_ROUTERS = ["ipa.core.owner.OwnerModeRouter"]
 DB_APP_ROLE = ENV.DB_APP_ROLE
 DB_SESSION_ROLE = ENV.DB_SESSION_ROLE
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

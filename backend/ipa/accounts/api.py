@@ -9,7 +9,7 @@ from django.contrib.auth import logout as django_logout
 from django.http import HttpRequest
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
-from ninja import Query, Router
+from ninja import Query, Router, Status
 
 from ipa.accounts import imports, selectors, services
 from ipa.accounts.models import AccountToken, Role, User, UserManager
@@ -103,7 +103,7 @@ def login(request: HttpRequest, payload: LoginIn) -> object:
     enforce_csrf(request)
     ip_key = throttle.bucket_key("login-ip", client_ip(request) or "unknown")
     if throttle.is_locked(ip_key):
-        return 429, _error("auth.too_many_attempts", "Too many attempts, try again later")
+        return Status(429, _error("auth.too_many_attempts", "Too many attempts, try again later"))
 
     school = _active_school(payload.school)
     if school is None:
@@ -114,14 +114,14 @@ def login(request: HttpRequest, payload: LoginIn) -> object:
             outcome="failure",
             metadata={"reason": "unknown_school"},
         )
-        return 401, _error("auth.invalid_credentials", "Invalid credentials")
+        return Status(401, _error("auth.invalid_credentials", "Invalid credentials"))
 
     activate_school(school.id)
     email = UserManager.normalize_email(payload.email)
     account_key = throttle.bucket_key("login", f"{school.id}:{email}")
     if throttle.is_locked(account_key):
         audit.record("auth.login_blocked", request=request, outcome="failure")
-        return 429, _error("auth.too_many_attempts", "Too many attempts, try again later")
+        return Status(429, _error("auth.too_many_attempts", "Too many attempts, try again later"))
 
     user = authenticate(request, email=email, password=payload.password)
     if user is None:
@@ -130,7 +130,7 @@ def login(request: HttpRequest, payload: LoginIn) -> object:
         audit.record(
             "auth.login_failed", request=request, outcome="failure", metadata={"locked": locked}
         )
-        return 401, _error("auth.invalid_credentials", "Invalid credentials")
+        return Status(401, _error("auth.invalid_credentials", "Invalid credentials"))
 
     throttle.clear(account_key)
     django_login(request, user)  # new session key (prevents fixation), rotates CSRF token
@@ -143,7 +143,7 @@ def login(request: HttpRequest, payload: LoginIn) -> object:
         target_type="user",
         target_id=user.id,
     )
-    return 200, _me(load_principal(user))  # type: ignore[arg-type]
+    return Status(200, _me(load_principal(user)))
 
 
 @auth_router.post("/logout", response={200: OkOut, **ERRORS})
@@ -189,13 +189,13 @@ def revoke_other_sessions(request: HttpRequest) -> OkOut:
 
 @auth_router.post("/password/forgot", response={202: OkOut, **ERRORS}, auth=None)
 @public
-def forgot_password(request: HttpRequest, payload: ForgotPasswordIn) -> tuple[int, OkOut]:
+def forgot_password(request: HttpRequest, payload: ForgotPasswordIn) -> Status:
     """Always answers 202 with the same body: the response never reveals if an email exists."""
     enforce_csrf(request)
     school = _active_school(payload.school)
     ip_key = throttle.bucket_key("forgot-ip", client_ip(request) or "unknown")
     if school is None or throttle.is_locked(ip_key):
-        return 202, OkOut()
+        return Status(202, OkOut())
     activate_school(school.id)
     email = UserManager.normalize_email(payload.email)
     target_key = throttle.bucket_key("forgot", f"{school.id}:{email}")
@@ -203,7 +203,7 @@ def forgot_password(request: HttpRequest, payload: ForgotPasswordIn) -> tuple[in
     if not throttle.is_locked(target_key):
         throttle.register_failure(target_key, throttle.EMAIL_REQUEST_LIMIT)
         services.request_password_reset(email, school=school)
-    return 202, OkOut()
+    return Status(202, OkOut())
 
 
 def _school_for_token(slug: str) -> School:
@@ -273,7 +273,7 @@ def list_users(
     return result
 
 
-@users_router.get("/{user_id}", response={200: UserDetailOut, **ERRORS})
+@users_router.get("/{uuid:user_id}", response={200: UserDetailOut, **ERRORS})
 @requires(Perm.USERS_VIEW)
 def get_user(request: HttpRequest, user_id: uuid.UUID) -> dict[str, object]:
     user = _user(user_id)
@@ -283,7 +283,7 @@ def get_user(request: HttpRequest, user_id: uuid.UUID) -> dict[str, object]:
 
 @users_router.post("", response={201: UserDetailOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
-def invite_user(request: HttpRequest, payload: UserInviteIn) -> tuple[int, dict[str, object]]:
+def invite_user(request: HttpRequest, payload: UserInviteIn) -> Status:
     from ipa.academics import services as academics_services
     from ipa.spaces import services as spaces_services
 
@@ -300,10 +300,10 @@ def invite_user(request: HttpRequest, payload: UserInviteIn) -> tuple[int, dict[
         academics_services.add_students_to_group(payload.group_id, [user.id], actor=actor)
     if payload.space_ids:
         spaces_services.set_teacher_spaces(user, payload.space_ids, actor=actor)
-    return 201, selectors.user_payload(_user(user.id), detail=True)
+    return Status(201, selectors.user_payload(_user(user.id), detail=True))
 
 
-@users_router.patch("/{user_id}", response={200: UserDetailOut, **ERRORS})
+@users_router.patch("/{uuid:user_id}", response={200: UserDetailOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
 def update_user(request: HttpRequest, user_id: uuid.UUID, payload: UserPatch) -> dict[str, object]:
     user = _user(user_id)
@@ -331,7 +331,7 @@ def update_user(request: HttpRequest, user_id: uuid.UUID, payload: UserPatch) ->
     return selectors.user_payload(_user(user.id), detail=True)
 
 
-@users_router.put("/{user_id}/roles", response={200: UserDetailOut, **ERRORS})
+@users_router.put("/{uuid:user_id}/roles", response={200: UserDetailOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
 def set_roles(request: HttpRequest, user_id: uuid.UUID, payload: RoleIdsIn) -> dict[str, object]:
     user = _user(user_id)
@@ -339,7 +339,7 @@ def set_roles(request: HttpRequest, user_id: uuid.UUID, payload: RoleIdsIn) -> d
     return selectors.user_payload(_user(user.id), detail=True)
 
 
-@users_router.put("/{user_id}/spaces", response={200: UserDetailOut, **ERRORS})
+@users_router.put("/{uuid:user_id}/spaces", response={200: UserDetailOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
 def set_spaces(request: HttpRequest, user_id: uuid.UUID, payload: SpaceIdsIn) -> dict[str, object]:
     from ipa.spaces import services as spaces_services
@@ -349,28 +349,28 @@ def set_spaces(request: HttpRequest, user_id: uuid.UUID, payload: SpaceIdsIn) ->
     return selectors.user_payload(_user(user.id), detail=True)
 
 
-@users_router.post("/{user_id}/deactivate", response={200: UserDetailOut, **ERRORS})
+@users_router.post("/{uuid:user_id}/deactivate", response={200: UserDetailOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
 def deactivate(request: HttpRequest, user_id: uuid.UUID) -> dict[str, object]:
     services.deactivate_user(_user(user_id), actor=principal(request).user)
     return selectors.user_payload(_user(user_id), detail=True)
 
 
-@users_router.post("/{user_id}/reactivate", response={200: UserDetailOut, **ERRORS})
+@users_router.post("/{uuid:user_id}/reactivate", response={200: UserDetailOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
 def reactivate(request: HttpRequest, user_id: uuid.UUID) -> dict[str, object]:
     services.reactivate_user(_user(user_id), actor=principal(request).user, school=_school())
     return selectors.user_payload(_user(user_id), detail=True)
 
 
-@users_router.post("/{user_id}/resend-invitation", response={200: OkOut, **ERRORS})
+@users_router.post("/{uuid:user_id}/resend-invitation", response={200: OkOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
 def resend_invitation(request: HttpRequest, user_id: uuid.UUID) -> OkOut:
     services.resend_invitation(_user(user_id), actor=principal(request).user, school=_school())
     return OkOut()
 
 
-@users_router.post("/{user_id}/send-password-reset", response={200: OkOut, **ERRORS})
+@users_router.post("/{uuid:user_id}/send-password-reset", response={200: OkOut, **ERRORS})
 @requires(Perm.USERS_MANAGE)
 def send_password_reset(request: HttpRequest, user_id: uuid.UUID) -> OkOut:
     """The administrator triggers the email; the user alone chooses the new password."""
@@ -419,7 +419,7 @@ def _check_permissions(codes: list[str]) -> list[str]:
 
 @roles_router.post("", response={201: RoleOut, **ERRORS})
 @requires(Perm.ROLES_MANAGE)
-def create_role(request: HttpRequest, payload: RoleIn) -> tuple[int, Role]:
+def create_role(request: HttpRequest, payload: RoleIn) -> Status:
     if Role.objects.filter(code=payload.code).exists():
         raise Conflict("role.duplicate_code")
     role = Role.objects.create(
@@ -432,7 +432,7 @@ def create_role(request: HttpRequest, payload: RoleIn) -> tuple[int, Role]:
         target_id=role.id,
         metadata={"permissions": role.permissions},
     )
-    return 201, role
+    return Status(201, role)
 
 
 def _custom_role(role_id: uuid.UUID) -> Role:
@@ -442,7 +442,7 @@ def _custom_role(role_id: uuid.UUID) -> Role:
     return role
 
 
-@roles_router.patch("/{role_id}", response={200: RoleOut, **ERRORS})
+@roles_router.patch("/{uuid:role_id}", response={200: RoleOut, **ERRORS})
 @requires(Perm.ROLES_MANAGE)
 def update_role(request: HttpRequest, role_id: uuid.UUID, payload: RolePatch) -> Role:
     role = _custom_role(role_id)
@@ -461,7 +461,7 @@ def update_role(request: HttpRequest, role_id: uuid.UUID, payload: RolePatch) ->
     return role
 
 
-@roles_router.delete("/{role_id}", response={200: OkOut, **ERRORS})
+@roles_router.delete("/{uuid:role_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.ROLES_MANAGE)
 def delete_role(request: HttpRequest, role_id: uuid.UUID) -> OkOut:
     role = _custom_role(role_id)

@@ -17,7 +17,7 @@ class SchoolEmailBackend(BaseBackend):
     form's school slug). Inactive, invited or deactivated users never authenticate.
     """
 
-    def authenticate(  # type: ignore[override]
+    def authenticate(
         self,
         request: HttpRequest | None,
         email: str | None = None,

@@ -67,7 +67,12 @@ def update_activity(activity: Activity, changes: dict[str, Any], *, actor: User)
     activity.save()
     if activity.space_id != old_space_id and activity.space_id is not None:
         # Sessions that used the previous default space follow the activity.
-        activity.sessions.filter(space_id=old_space_id).update(space_id=activity.space_id)
+        previous = (
+            activity.sessions.filter(space__isnull=True)
+            if old_space_id is None
+            else activity.sessions.filter(space_id=old_space_id)
+        )
+        previous.update(space_id=activity.space_id)
     audit.record(
         "activity.updated",
         actor_id=actor.id,

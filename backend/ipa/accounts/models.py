@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from typing import ClassVar
 
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.postgres.fields import ArrayField
@@ -12,7 +11,7 @@ from django.utils.crypto import salted_hmac
 from ipa.core.models import SchoolScopedManager, SchoolScopedModel
 
 
-class UserManager(SchoolScopedManager):
+class UserManager(SchoolScopedManager["User"]):
     """School-scoped manager that also satisfies Django's user-manager contract."""
 
     use_in_migrations = False
@@ -46,7 +45,7 @@ class User(SchoolScopedModel, AbstractBaseUser):
 
     roles = models.ManyToManyField("accounts.Role", through="accounts.UserRole", related_name="+")
 
-    objects: ClassVar[UserManager] = UserManager()  # type: ignore[assignment]
+    objects = UserManager()  # type: ignore[misc]  # specialised school-scoped manager
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"

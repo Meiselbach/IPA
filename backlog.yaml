@@ -26,16 +26,16 @@ milestones:
       - {id: M3.4, title: Spaces, activities, sessions, status: done}
       - {id: M3.5, title: Assignments, placements, attendance, schedule, status: done}
       - {id: M3.6, title: Notifications, reports, audit viewer, status: done}
-      - {id: M3.7, title: Management commands (create_school, seed_demo, delete_school, housekeeping), status: todo}
+      - {id: M3.7, title: Management commands (create_school, seed_demo, delete_school, housekeeping), status: done}
   - id: M4
     title: Verification
     tasks:
-      - {id: M4.1, title: Unit and API tests, status: todo}
-      - {id: M4.2, title: Authorization matrix tests and route coverage, status: todo}
-      - {id: M4.3, title: Cross-school isolation tests (API + RLS catalogue), status: todo}
-      - {id: M4.4, title: Concurrency tests, status: todo}
-      - {id: M4.5, title: mypy strict, status: todo}
-      - {id: M4.6, title: CI workflow (lint, types, tests, audit, secrets), status: todo}
+      - {id: M4.1, title: Unit and API tests, status: done}
+      - {id: M4.2, title: Authorization matrix tests and route coverage, status: done}
+      - {id: M4.3, title: Cross-school isolation tests (API + RLS catalogue), status: done}
+      - {id: M4.4, title: Concurrency tests, status: done}
+      - {id: M4.5, title: mypy strict, status: done}
+      - {id: M4.6, title: CI workflow (lint, types, tests, audit, secrets), status: done}
   - id: M5
     title: Frontend
     tasks:

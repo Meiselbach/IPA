@@ -1,6 +1,6 @@
 IPA PLATFORM - MIGRATION PROGRESS
 =================================
-Last updated: 2026-09-28 (session 1, checkpoint 1)
+Last updated: 2026-09-29 (session 1, checkpoint 2)
 Working branch: develop/python-platform   Default branch: main
 Reference repo (read-only): C:\Users\lukas\Work\IPA  (github.com/Meiselbach/IPA---Angeleta-Ferrer)
 This repo: C:\Users\lukas\Work\ipa-platform  (github.com/Meiselbach/IPA)
@@ -58,14 +58,19 @@ DATABASE MIGRATION STATUS
 
 COMMANDS RUN / RESULTS
 ----------------------
-- manage.py check: OK.  manage.py migrate: OK.  OpenAPI generation: 67 paths / 91 operations.
-- ruff format + ruff check: clean.  mypy / pytest: not yet run (next step).
+- ruff format --check / ruff check: clean.  mypy --strict (93 files): no issues.
+- pytest: 104 passed, coverage 91% (auth, route coverage, RLS isolation, API isolation,
+  authorization matrix, workflows, concurrency with real threads, platform/config).
+- pip-audit (runtime deps): no known vulnerabilities.
+- manage.py check_isolation: OK (21 school-scoped tables protected).
+- manage.py seed_demo: creates institut-demo-nord / institut-demo-sud (synthetic, .test domain).
+- OpenAPI exported to frontend/openapi.json (67 paths / 91 operations).
 
 KNOWN PROBLEMS / OPEN ITEMS
 ---------------------------
-- Tests not written yet (next). Frontend not migrated yet.
-- Management commands (create_school, seed_demo, import_legacy, delete_school, check_isolation,
-  export_openapi, housekeeping) not written yet.
+- Frontend not migrated yet (CI frontend job is skipped until frontend/package.json exists).
+- import_legacy tool not written yet.
+- CI workflow committed but not yet observed running on GitHub (first push of it).
 
 SECURITY CONCERNS
 -----------------
@@ -79,7 +84,7 @@ ASSUMPTIONS
 
 NEXT RECOMMENDED ACTIONS
 ------------------------
-1. Management commands + synthetic seed (2 schools).
-2. Test suite: unit, API, authorization matrix, cross-school isolation, RLS catalogue, concurrency.
-3. mypy strict pass. CI workflow.
-4. Frontend migration (generated client, i18n ca/es/en, cookie sessions, new flows).
+1. Frontend migration (generated client, i18n ca/es/en, cookie sessions, all journeys).
+2. import_legacy tool + tests against a copy of the Prisma schema.
+3. Docker Compose / Dockerfile, documentation set, FREE_SERVICES.md, Supabase guide.
+4. Deployment proposal for synthetic evaluation (requires owner approval).

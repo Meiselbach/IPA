@@ -6,7 +6,7 @@ import uuid
 from django.db.models import Count, Prefetch, Q
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
-from ninja import Query, Router
+from ninja import Query, Router, Status
 
 from ipa.academics.models import GroupMembership
 from ipa.academics.selectors import tutored_student_ids
@@ -98,7 +98,7 @@ def list_assignments(
     return result
 
 
-@router.get("/{assignment_id}", response={200: AssignmentOut, **ERRORS})
+@router.get("/{uuid:assignment_id}", response={200: AssignmentOut, **ERRORS})
 @requires(*VIEW)
 def get_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dict[str, object]:
     return _detail(principal(request), assignment_id)
@@ -106,13 +106,13 @@ def get_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dict[str, 
 
 @router.post("", response={201: AssignmentOut, **ERRORS})
 @requires(Perm.ASSIGNMENTS_CREATE_GROUP, Perm.ASSIGNMENTS_CREATE_ALL)
-def create_assignment(request: HttpRequest, payload: AssignmentIn) -> tuple[int, dict[str, object]]:
+def create_assignment(request: HttpRequest, payload: AssignmentIn) -> Status:
     caller = principal(request)
     assignment = services.create_assignment(caller, **payload.dict())
-    return 201, _detail(caller, assignment.id)
+    return Status(201, _detail(caller, assignment.id))
 
 
-@router.patch("/{assignment_id}/notes", response={200: AssignmentOut, **ERRORS})
+@router.patch("/{uuid:assignment_id}/notes", response={200: AssignmentOut, **ERRORS})
 @requires(
     Perm.ASSIGNMENTS_CREATE_GROUP,
     Perm.ASSIGNMENTS_CREATE_ALL,
@@ -125,7 +125,7 @@ def update_notes(request: HttpRequest, assignment_id: uuid.UUID, payload: NotesI
     return _detail(caller, assignment_id)
 
 
-@router.post("/{assignment_id}/start", response={200: AssignmentOut, **ERRORS})
+@router.post("/{uuid:assignment_id}/start", response={200: AssignmentOut, **ERRORS})
 @requires(Perm.ASSIGNMENTS_START_GROUP, Perm.ASSIGNMENTS_START_ALL)
 def start_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dict[str, object]:
     caller = principal(request)
@@ -133,7 +133,7 @@ def start_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dict[str
     return _detail(caller, assignment_id)
 
 
-@router.post("/{assignment_id}/complete", response={200: AssignmentOut, **ERRORS})
+@router.post("/{uuid:assignment_id}/complete", response={200: AssignmentOut, **ERRORS})
 @requires(Perm.ASSIGNMENTS_CLOSE_TAUGHT, Perm.ASSIGNMENTS_CLOSE_ALL)
 def complete_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dict[str, object]:
     caller = principal(request)
@@ -141,7 +141,7 @@ def complete_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dict[
     return _detail(caller, assignment_id)
 
 
-@router.post("/{assignment_id}/incomplete", response={200: AssignmentOut, **ERRORS})
+@router.post("/{uuid:assignment_id}/incomplete", response={200: AssignmentOut, **ERRORS})
 @requires(Perm.ASSIGNMENTS_CLOSE_TAUGHT, Perm.ASSIGNMENTS_CLOSE_ALL)
 def incomplete_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dict[str, object]:
     caller = principal(request)
@@ -154,19 +154,19 @@ def incomplete_assignment(request: HttpRequest, assignment_id: uuid.UUID) -> dic
 
 @enrollments_router.post("", response={201: EnrollmentOut, **ERRORS})
 @requires(Perm.ENROLLMENTS_SELF, Perm.ENROLLMENTS_MANAGE_ALL)
-def place(request: HttpRequest, payload: PlacementIn) -> tuple[int, Enrollment]:
+def place(request: HttpRequest, payload: PlacementIn) -> Status:
     enrollment = services.place(principal(request), school=_school(), **payload.dict())
-    return 201, enrollment
+    return Status(201, enrollment)
 
 
-@enrollments_router.delete("/{enrollment_id}", response={200: OkOut, **ERRORS})
+@enrollments_router.delete("/{uuid:enrollment_id}", response={200: OkOut, **ERRORS})
 @requires(Perm.ENROLLMENTS_SELF, Perm.ENROLLMENTS_MANAGE_ALL)
 def remove(request: HttpRequest, enrollment_id: uuid.UUID) -> OkOut:
     services.remove_placement(principal(request), enrollment_id)
     return OkOut()
 
 
-@enrollments_router.put("/{enrollment_id}/attendance/{date}", response={200: OkOut, **ERRORS})
+@enrollments_router.put("/{uuid:enrollment_id}/attendance/{date}", response={200: OkOut, **ERRORS})
 @requires(Perm.ATTENDANCE_MARK_TAUGHT, Perm.ATTENDANCE_MARK_ALL)
 def set_attendance(
     request: HttpRequest, enrollment_id: uuid.UUID, date: dt.date, payload: AttendanceIn
@@ -182,7 +182,7 @@ def set_attendance(
     return OkOut()
 
 
-@enrollments_router.put("/{enrollment_id}/presence/{date}", response={200: OkOut, **ERRORS})
+@enrollments_router.put("/{uuid:enrollment_id}/presence/{date}", response={200: OkOut, **ERRORS})
 @requires(Perm.PRESENCE_CHECK_GROUP, Perm.PRESENCE_CHECK_ALL)
 def set_presence(
     request: HttpRequest, enrollment_id: uuid.UUID, date: dt.date, payload: AttendanceIn
@@ -380,7 +380,7 @@ def board(request: HttpRequest, week: dt.date | None = None) -> dict[str, object
     }
 
 
-@schedule_router.get("/sessions/{session_id}/roster", response={200: RosterOut, **ERRORS})
+@schedule_router.get("/sessions/{uuid:session_id}/roster", response={200: RosterOut, **ERRORS})
 @requires(*SCHEDULE_VIEW)
 def roster(request: HttpRequest, session_id: uuid.UUID, date: dt.date) -> dict[str, object]:
     caller = principal(request)

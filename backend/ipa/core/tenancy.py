@@ -15,6 +15,8 @@ from contextvars import ContextVar
 from django.conf import settings
 from django.db import connections, transaction
 
+from ipa.core.owner import current_alias, in_owner_mode
+
 _current_school: ContextVar[uuid.UUID | None] = ContextVar("ipa_current_school", default=None)
 
 GUC_NAME = "app.school_id"
@@ -35,8 +37,8 @@ def require_school_id() -> uuid.UUID:
     return school_id
 
 
-def _apply_database_context(school_id: uuid.UUID | None, *, using: str = "default") -> None:
-    connection = connections[using]
+def _apply_database_context(school_id: uuid.UUID | None, *, using: str | None = None) -> None:
+    connection = connections[using or current_alias()]
     if not connection.in_atomic_block:
         raise TenancyError("The school context can only be set inside a transaction")
     with connection.cursor() as cursor:
@@ -46,7 +48,7 @@ def _apply_database_context(school_id: uuid.UUID | None, *, using: str = "defaul
         )
 
 
-def activate_school(school_id: uuid.UUID, *, using: str = "default") -> None:
+def activate_school(school_id: uuid.UUID, *, using: str | None = None) -> None:
     """Bind the current transaction and context to ``school_id``.
 
     Used by the request middleware (authenticated requests) and by public endpoints that
@@ -59,21 +61,25 @@ def activate_school(school_id: uuid.UUID, *, using: str = "default") -> None:
     _apply_database_context(school_id, using=using)
 
 
-def apply_session_role(*, using: str = "default") -> None:
+def apply_session_role(*, using: str | None = None) -> None:
     """Optionally switch to the least-privilege role for this transaction (local/test only)."""
     role = settings.DB_SESSION_ROLE
-    if role:
-        with connections[using].cursor() as cursor:
+    if role and not in_owner_mode():
+        with connections[using or current_alias()].cursor() as cursor:
             cursor.execute(f'SET LOCAL ROLE "{_quote_ident(role)}"')
 
 
-def reset_transaction_state(*, using: str = "default") -> None:
-    """Undo SET LOCAL effects when still inside an outer transaction (only happens in tests)."""
-    connection = connections[using]
-    if connection.in_atomic_block and not connection.needs_rollback:
+def reset_transaction_state(*, using: str | None = None) -> None:
+    """Undo SET LOCAL effects when still inside an outer transaction (only happens in tests).
+
+    At the outermost level the COMMIT/ROLLBACK discards them anyway, so nothing is executed.
+    """
+    connection = connections[using or current_alias()]
+    nested = connection.in_atomic_block and len(connection.savepoint_ids) > 0
+    if nested and not connection.needs_rollback:
         with connection.cursor() as cursor:
             cursor.execute("SELECT set_config(%s, '', true)", [GUC_NAME])
-            if settings.DB_SESSION_ROLE:
+            if settings.DB_SESSION_ROLE and not in_owner_mode():
                 cursor.execute("RESET ROLE")
 
 
@@ -84,8 +90,13 @@ def _quote_ident(value: str) -> str:
 
 
 @contextmanager
-def school_context(school_id: uuid.UUID, *, using: str = "default") -> Iterator[None]:
-    """Run a block (management command, job, test) inside one school's context."""
+def school_context(school_id: uuid.UUID, *, using: str | None = None) -> Iterator[None]:
+    """Run a block (management command, job, test) inside one school's context.
+
+    Inside :func:`ipa.core.owner.owner_mode` the owner connection is used (platform work);
+    otherwise the runtime connection, switched to the least-privilege role when configured.
+    """
+    using = using or current_alias()
     token = _current_school.set(None)
     try:
         with transaction.atomic(using=using):

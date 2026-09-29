@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { AssignmentHistory } from '../../components/AssignmentHistory';
-import { Card, PageHeader } from '../../components/ui';
+import { StudentRecord } from '../../components/StudentRecord';
+import { PageHeader } from '../../components/ui';
+import { useAuth } from '../../lib/auth';
 
 export function StudentHistoryPage() {
   const { t } = useTranslation();
+  const { me } = useAuth();
+  if (!me) return null;
   return (
     <div>
-      <PageHeader title={t('student.historyTitle')} subtitle={t('student.historySubtitle')} />
-      <Card className="p-6">
-        <AssignmentHistory />
-      </Card>
+      <PageHeader eyebrow={t('student.portal')} title={t('record.myTitle')} subtitle={t('record.mySubtitle')} />
+      <StudentRecord studentId={me.id} />
     </div>
   );
 }

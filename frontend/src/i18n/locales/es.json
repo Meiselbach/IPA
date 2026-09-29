@@ -57,7 +57,26 @@
     "spaces": "Espacios",
     "reports": "Informes",
     "settings": "Configuración",
-    "audit": "Registro de auditoría"
+    "audit": "Registro de auditoría",
+    "quick": "Accesos rápidos",
+    "timetable": "Horario semanal",
+    "short": {
+      "schedule": "Horario",
+      "history": "Historial",
+      "teaching": "Aulas",
+      "followUp": "Seguimiento",
+      "proposals": "Propuestas",
+      "students": "Alumnado",
+      "slots": "Franjas",
+      "dashboard": "Inicio",
+      "timetable": "Horario",
+      "users": "Usuarios",
+      "groups": "Grupos",
+      "spaces": "Aulas",
+      "reports": "Informes",
+      "settings": "Ajustes",
+      "audit": "Auditoría"
+    }
   },
   "auth": {
     "welcome": "Bienvenido/a",
@@ -114,29 +133,6 @@
     "sessionsRevoked": "Se han cerrado todas las demás sesiones.",
     "roles": "Roles"
   },
-  "status": {
-    "ASSIGNED": "Asignada",
-    "IN_PROGRESS": "En curso",
-    "COMPLETED": "Finalizada",
-    "INCOMPLETE": "Cerrada",
-    "DRAFT": "Borrador",
-    "PUBLISHED": "Publicada",
-    "ARCHIVED": "Archivada",
-    "INVITED": "Invitado",
-    "ACTIVE": "Activo",
-    "DEACTIVATED": "Desactivado",
-    "OPEN": "Abierta",
-    "CANCELLED": "Cancelada"
-  },
-  "statusPlural": {
-    "ASSIGNED": "Asignadas",
-    "IN_PROGRESS": "En curso",
-    "COMPLETED": "Finalizadas",
-    "INCOMPLETE": "Cerradas",
-    "DRAFT": "Borradores",
-    "PUBLISHED": "Publicadas",
-    "ARCHIVED": "Archivadas"
-  },
   "assignment": {
     "start": "Pasar a en curso",
     "complete": "Finalizada",
@@ -153,7 +149,8 @@
     "closedAt": "Cierre",
     "classesDone": "Clases hechas",
     "planned": "Planificadas",
-    "assignedBy": "Asignada por"
+    "assignedBy": "Asignada por",
+    "upcoming": "Reservas pendientes"
   },
   "schedule": {
     "title": {
@@ -200,7 +197,11 @@
     "noInProgress": "Todavía no tienes propuestas en curso.",
     "classesSummary": "{{done}} clases hechas · {{planned}} planificadas",
     "historyTitle": "Mi historial IPA",
-    "historySubtitle": "Todas tus propuestas: asignadas, en curso, finalizadas y cerradas."
+    "historySubtitle": "Todas tus propuestas: asignadas, en curso, finalizadas y cerradas.",
+    "portal": "Portal del alumno",
+    "openProposals": "Mis propuestas en curso",
+    "openProposalsHint": "Puedes elegir una al reservar un aula o dejarlo pendiente: el docente la concretará.",
+    "noOpenProposals": "Todavía no tienes ninguna propuesta en curso."
   },
   "teaching": {
     "scheduleTitle": "Horario docente",
@@ -241,18 +242,29 @@
     "types": {
       "ASSIGNMENT_CREATED": "Te han asignado la propuesta «{{activity_title}}». Elige los días en tu horario.",
       "ASSIGNMENT_COMPLETED": "La propuesta «{{activity_title}}» se ha marcado como finalizada.",
-      "ASSIGNMENT_INCOMPLETE": "La propuesta «{{activity_title}}» se ha cerrado."
+      "ASSIGNMENT_INCOMPLETE": "La propuesta «{{activity_title}}» se ha cerrado.",
+      "SCHEDULE_CANCELLED": "Tu reserva del {{date}} en {{space_name}} se ha cancelado.",
+      "TEACHER_SUBSTITUTION": "El {{date}} en {{space_name}} tendrás un docente sustituto: {{teacher_name}}."
     }
   },
   "dashboard": {
     "title": "Panel del centro",
-    "subtitle": "{{students}} alumnos · {{placements}} colocaciones activas en el horario",
-    "activeUsers": "Usuarios activos",
+    "subtitle": "Resumen del centro y de la actividad IPA.",
     "assignments": "IPA asignadas",
     "activities": "Propuestas",
-    "spaces": "Espacios",
     "assignmentsByStatus": "Estado de las asignaciones",
-    "activitiesByStatus": "Estado de las propuestas"
+    "activitiesByStatus": "Estado de las propuestas",
+    "students": "Alumnos",
+    "upcomingBookings": "Reservas próximas",
+    "attendedSessions": "Sesiones hechas",
+    "withoutProposal": "Alumnado sin propuesta en curso",
+    "withoutProposalHint_one": "{{count}} alumno",
+    "withoutProposalHint_other": "{{count}} alumnos",
+    "everyoneHasProposal": "Todo el alumnado tiene alguna propuesta en curso.",
+    "activeUsers_one": "{{count}} usuario activo",
+    "activeUsers_other": "{{count}} usuarios activos",
+    "spaces_one": "{{count}} aula",
+    "spaces_other": "{{count}} aulas"
   },
   "users": {
     "title": "Usuarios",
@@ -287,13 +299,16 @@
     "preview": "Vista previa",
     "importConfirm": "Importar y enviar invitaciones",
     "importDone_one": "Se ha creado {{count}} usuario.",
-    "importDone_other": "Se han creado {{count}} usuarios."
+    "importDone_other": "Se han creado {{count}} usuarios.",
+    "fullName": "Nombre completo",
+    "group": "Grupo"
   },
   "import": {
     "email": {
       "invalid": "Correo no válido",
       "exists": "Ya existe",
-      "duplicate_in_file": "Repetido en el archivo"
+      "duplicate_in_file": "Repetido en el archivo",
+      "required": "Falta el correo"
     },
     "full_name": {
       "invalid": "Nombre no válido"
@@ -309,6 +324,19 @@
       "ok": "Correcto",
       "error": "Error",
       "created": "Creado"
+    },
+    "student": {
+      "not_found": "No existe el alumno",
+      "ambiguous": "Hay más de un alumno con este nombre"
+    },
+    "date": {
+      "invalid": "Fecha no válida"
+    },
+    "activity": {
+      "invalid": "Actividad no válida"
+    },
+    "minutes": {
+      "invalid": "Minutos no válidos"
     }
   },
   "groups": {
@@ -340,7 +368,10 @@
     "members_one": "{{count}} alumno",
     "members_other": "{{count}} alumnos",
     "noMembers": "Este grupo todavía no tiene alumnos.",
-    "removeStudent": "Quitar a {{name}} del grupo"
+    "removeStudent": "Quitar a {{name}} del grupo",
+    "level": "Nivel",
+    "noLevel": "Sin nivel",
+    "confirmRemoveStudent": "¿Quitar a {{name}} del grupo? El historial se conserva."
   },
   "activities": {
     "title": "Propuestas IPA",
@@ -375,7 +406,24 @@
     "followUpSubtitle": "Horarios elegidos y estado de las IPA del alumnado.",
     "noAssignments": "No hay asignaciones.",
     "timetable": "Horario",
-    "noTimetable": "Sin horario elegido"
+    "noTimetable": "Sin horario elegido",
+    "aLaCarta": "A la carta",
+    "aLaCartaTitle": "Propuestas «A la carta»",
+    "aLaCartaSubtitle": "Una por ámbito y curso. El docente la puede elegir en cualquier aula del ámbito.",
+    "aLaCartaHint": "Cualquier aula del ámbito",
+    "aLaCartaFixed": "El título, el ámbito y el curso de una propuesta «A la carta» siguen al ámbito; solo puedes cambiar la descripción.",
+    "assignedCount_one": "{{count}} alumno",
+    "assignedCount_other": "{{count}} alumnos",
+    "present": "Presentar",
+    "start": "Poner en curso",
+    "finish": "Acabar",
+    "teacherStarts": "Un docente la pondrá en curso.",
+    "confirmFinish": "¿Acabar «{{title}}»? Ya no se podrá asignar.",
+    "moved": {
+      "PROPOSED": "Propuesta presentada.",
+      "IN_PROGRESS": "Propuesta en curso.",
+      "COMPLETED": "Propuesta acabada."
+    }
   },
   "spaces": {
     "title": "Espacios",
@@ -406,7 +454,22 @@
     "withoutTitle_one": "Alumnado sin IPA activa ({{count}})",
     "withoutTitle_other": "Alumnado sin IPA activa ({{count}})",
     "withoutSubtitle": "Alumnos sin ninguna propuesta asignada ni en curso.",
-    "allHaveAssignments": "Todo el alumnado tiene al menos una IPA activa."
+    "allHaveAssignments": "Todo el alumnado tiene al menos una IPA activa.",
+    "recordTitle": "Expediente de un alumno",
+    "recordSubtitle": "Consulta y exporta en PDF, Excel o CSV.",
+    "recordSearch": "Busca por nombre, correo o IDALU",
+    "exportRecords": "Exportar expedientes (CSV)",
+    "importTitle": "Importar alumnado e historial",
+    "importSubtitle": "Plantilla XLSX con las hojas «Alumnos» e «Historial».",
+    "importTemplate": "Alumnos: Nombre completo, Email, IDALU, Grupo, Estado. Historial: Email (o IDALU o Alumno), Fecha, Actividad, Ámbito, Minutos. Primero se revisa; nada se guarda hasta que lo confirmes.",
+    "importFile": "Archivo XLSX",
+    "importPreview": "Revisar el archivo",
+    "importApply": "Importar",
+    "importEmpty": "Elige un archivo para empezar.",
+    "importHasErrors_one": "Hay {{count}} fila con errores: corrige el archivo.",
+    "importHasErrors_other": "Hay {{count}} filas con errores: corrige el archivo.",
+    "importReady": "Todo correcto: {{students}} alumnos y {{sessions}} sesiones listos para importar.",
+    "importDone": "Importación hecha: {{students}} alumnos y {{sessions}} sesiones."
   },
   "settings": {
     "title": "Configuración",
@@ -741,5 +804,198 @@
       "has_bookings": "La franja tiene reservas futuras: no se puede cambiar de aula.",
       "not_found": "No se ha encontrado la franja."
     }
+  },
+  "status": {
+    "assignment": {
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Finalizada",
+      "INCOMPLETE": "Cerrada"
+    },
+    "activity": {
+      "DRAFT": "Borrador",
+      "PROPOSED": "Presentada",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Acabada"
+    },
+    "user": {
+      "INVITED": "Invitado",
+      "ACTIVE": "Activo",
+      "DEACTIVATED": "Baja"
+    }
+  },
+  "statusPlural": {
+    "assignment": {
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Finalizadas",
+      "INCOMPLETE": "Cerradas"
+    },
+    "activity": {
+      "DRAFT": "Borradores",
+      "PROPOSED": "Presentadas",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Acabadas"
+    }
+  },
+  "booking": {
+    "intro": "Elige qué día irás a un aula. Puedes dejar la propuesta pendiente y concretarla después.",
+    "roomsAvailable_one": "{{count}} aula disponible",
+    "roomsAvailable_other": "{{count}} aulas disponibles",
+    "pastDay": "Día pasado",
+    "pendingProposal": "Propuesta pendiente de concretar",
+    "noDays": "No hay días de IPA esta semana.",
+    "noRoomsThisDay": "No hay aulas disponibles este día.",
+    "proposal": "Propuesta",
+    "bookHere": "Reservar aquí",
+    "saveProposal": "Guardar la propuesta",
+    "cancel": "Cancelar la reserva",
+    "confirmCancel": "¿Quieres cancelar esta reserva?",
+    "created": "Reserva hecha para el {{date}}.",
+    "cancelled": "Reserva cancelada. Puedes elegir otra franja.",
+    "proposalSaved": "Propuesta guardada en la reserva.",
+    "attended": "Asistencia registrada"
+  },
+  "timetable": {
+    "title": "Horario semanal",
+    "subtitle": "Qué aulas abren cada día y con qué docente; cierres y sustituciones puntuales.",
+    "tabWeek": "Esta semana",
+    "tabTemplate": "Horario base",
+    "closed": "Cerrada",
+    "full": "Completa",
+    "available": "Disponible",
+    "substitute": "Sustitución",
+    "places": "{{occupancy}}/{{capacity}} plazas",
+    "noSlotsDay": "Ninguna franja este día.",
+    "emptyWeek": "Esta semana no hay franjas. Configura el horario base.",
+    "changesTitle": "Cierres y sustituciones",
+    "changesSubtitle": "Cambios puntuales de esta semana.",
+    "noChanges": "Ningún cambio esta semana.",
+    "closedRoom": "aula cerrada",
+    "cancelledSlot": "franja cancelada",
+    "substitutedBy": "sustitución: {{name}}",
+    "undo": "Deshacer",
+    "confirmUndo": "¿Quieres deshacer este cambio? Las reservas canceladas no se recuperan.",
+    "openRoster": "Ver la lista de alumnos",
+    "reason": "Motivo",
+    "reasonHint": "Se mostrará al alumnado afectado.",
+    "substitution": "Docente sustituto",
+    "substituteTeacher": "Docente sustituto",
+    "saveSubstitute": "Guardar la sustitución",
+    "cancelSlot": "Cancelar la franja",
+    "closeRoom": "Cerrar el aula",
+    "confirmCancelSlot": "¿Cancelar esta franja? Las reservas se anularán y se avisará al alumnado.",
+    "confirmCloseRoom": "¿Cerrar el aula en esta fecha y franja? Las reservas se anularán y se avisará al alumnado.",
+    "notifyHint": "El alumnado con reserva recibe un aviso en cada cambio.",
+    "closureDone_one": "Aula cerrada. {{count}} reserva cancelada.",
+    "closureDone_other": "Aula cerrada. {{count}} reservas canceladas.",
+    "slotCancelledDone_one": "Franja cancelada. {{count}} reserva anulada.",
+    "slotCancelledDone_other": "Franja cancelada. {{count}} reservas anuladas.",
+    "substituteDone_one": "Sustitución guardada. Se ha avisado a {{count}} alumno.",
+    "substituteDone_other": "Sustitución guardada. Se ha avisado a {{count}} alumnos.",
+    "templateTitle": "Horario base por curso académico",
+    "templateSubtitle": "Cada aula abierta un día de la semana tiene un docente. Se repite cada semana.",
+    "generate": "Generar las franjas que faltan",
+    "generated_one": "Se ha creado {{count}} franja.",
+    "generated_other": "Se han creado {{count}} franjas.",
+    "addSlot": "Abrir el aula",
+    "removeSlot": "Quitar la franja",
+    "confirmRemoveSlot": "¿Quitar esta franja? Si tiene reservas, se desactivará y se conservará el historial.",
+    "reactivate": "Reactivar",
+    "slotSaved": "Franja guardada.",
+    "slotRemoved": "Franja retirada.",
+    "noRooms": "No hay aulas disponibles. Créalas en «Aulas».",
+    "teacher": "Docente"
+  },
+  "teacher": {
+    "portal": "Portal docente",
+    "scheduleTitle": "Mis aulas",
+    "scheduleSubtitle": "Elige un día y un aula para pasar lista y concretar las propuestas.",
+    "futureRoster": "Todavía no se puede pasar lista de una fecha futura.",
+    "studentsBooked_one": "{{count}} alumno",
+    "studentsBooked_other": "{{count}} alumnos",
+    "chooseProposal": "Propuesta de {{name}}",
+    "chooseProposalPlaceholder": "Elige la propuesta…",
+    "studentProposals": "Propuestas del alumno",
+    "roomProposals": "Otras propuestas de esta aula",
+    "markPresent": "Marcar presente",
+    "present": "Presente",
+    "finish": "Finalizar",
+    "close": "Cerrar",
+    "remove": "Quitar",
+    "confirmFinish": "¿Marcar la propuesta como finalizada?",
+    "confirmClose": "¿Cerrar la propuesta sin finalizarla?",
+    "confirmRemove": "¿Quitar esta reserva de la franja?",
+    "attendanceSaved": "Asistencia registrada.",
+    "attendanceRemoved": "Asistencia retirada.",
+    "proposalFinished": "Propuesta finalizada.",
+    "proposalClosed": "Propuesta cerrada.",
+    "bookingRemoved": "Reserva retirada de la franja.",
+    "noBookings": "No hay alumnos reservados en esta franja."
+  },
+  "tutor": {
+    "portal": "Portal de tutoría",
+    "studentsTitle": "Alumnado",
+    "studentsSubtitle": "Todo el alumnado del centro. Puedes abrir el expediente y asignar aulas a tu grupo.",
+    "searchPlaceholder": "Busca por nombre o IDALU",
+    "filter": "Filtro de grupo",
+    "myGroup": "Mi tutoría",
+    "allGroups": "Todos los grupos",
+    "ownGroup": "Mi tutoría",
+    "otherTutor": "Otro tutor",
+    "record": "Expediente",
+    "assignRoom": "Asignar aula",
+    "assignRoomHint": "Indica a qué aulas puede ir el alumno; él mismo reservará el día.",
+    "noRestriction": "Sin ninguna aula marcada, el alumno puede reservar cualquier aula.",
+    "places_one": "{{count}} plaza",
+    "places_other": "{{count}} plazas",
+    "roomsSaved": "Aulas asignadas a {{name}}.",
+    "edit": "Editar",
+    "editStudent": "Datos académicos",
+    "idaluHint": "Identificador del alumno en el Departamento (opcional).",
+    "activeStudent": "Alumno activo",
+    "withdrawHint": "Dar de baja desactiva la cuenta; el historial se conserva.",
+    "studentSaved": "Datos del alumno guardados.",
+    "noStudents": "No se ha encontrado ningún alumno.",
+    "scheduleTitle": "Franjas IPA",
+    "scheduleSubtitle": "Todas las aulas del centro por día y quién ha reservado.",
+    "fromMyGroup_one": "{{count}} de tu tutoría",
+    "fromMyGroup_other": "{{count}} de tu tutoría"
+  },
+  "record": {
+    "title": "Expediente IPA",
+    "myTitle": "Mi historial",
+    "mySubtitle": "Las horas se cuentan cuando el docente marca la asistencia.",
+    "totalHours": "Horas realizadas",
+    "sessions": "Sesiones",
+    "proposals": "Propuestas",
+    "currentGroup": "Grupo actual",
+    "downloadPdf": "PDF presentable",
+    "downloadXlsx": "Excel",
+    "downloadCsv": "CSV",
+    "byAmbit": "Dedicación por ámbito",
+    "noHours": "Todavía no hay horas registradas.",
+    "byCourse": "Expediente por cursos",
+    "byCourseHint": "Propuestas agrupadas por nivel.",
+    "dates": "Inicio: {{start}} · Final: {{end}}",
+    "ongoing": "en curso",
+    "sessionsHours_one": "{{count}} sesión · {{hours}} h",
+    "sessionsHours_other": "{{count}} sesiones · {{hours}} h",
+    "noProposals": "Todavía no hay propuestas en el expediente.",
+    "sessionsDone": "Sesiones realizadas",
+    "noSessions": "Todavía no hay asistencias registradas."
+  },
+  "promotion": {
+    "open": "Cerrar el curso y promocionar",
+    "title": "Cerrar el curso {{year}}",
+    "subtitle": "Promoción del alumnado al curso siguiente.",
+    "explain": "Se crea el curso nuevo (actual), se copia el horario base y las propuestas «A la carta», cada grupo pasa al nivel siguiente y 4º de ESO finaliza. Desmarca al alumnado que no promociona: se dará de baja. El historial se conserva.",
+    "finishes": "Finaliza",
+    "nextTutor": "Tutor/a del grupo siguiente de {{group}}",
+    "sameTutor": "Mismo tutor/a ({{name}})",
+    "willWithdraw": "No promociona · se dará de baja",
+    "submit": "Cerrar el curso y promocionar",
+    "submitWithExceptions_one": "Promocionar · {{count}} excepción",
+    "submitWithExceptions_other": "Promocionar · {{count}} excepciones",
+    "confirm": "¿Cerrar {{year}} y abrir {{next}}? Esta acción no se puede deshacer desde la aplicación.",
+    "done": "Curso {{year}} abierto: {{promoted}} alumnos promocionados, {{finished}} han finalizado y {{withdrawn}} dados de baja."
   }
 }

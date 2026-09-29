@@ -66,7 +66,7 @@ export function UsersPage() {
           </Select>
           <Select aria-label={t('users.status')} value={status} onChange={(e) => { setStatus(e.target.value); setOffset(0); }}>
             <option value="">{t('users.allStatuses')}</option>
-            {['INVITED', 'ACTIVE', 'DEACTIVATED'].map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
+            {['INVITED', 'ACTIVE', 'DEACTIVATED'].map((s) => <option key={s} value={s}>{t(`status.user.${s}`)}</option>)}
           </Select>
         </div>
         {users.isPending ? (
@@ -74,7 +74,25 @@ export function UsersPage() {
         ) : (users.data?.items ?? []).length === 0 ? (
           <div className="p-6"><EmptyState>{t('users.empty')}</EmptyState></div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-gray-100 md:hidden">
+            {users.data?.items.map((u) => (
+              <li key={u.id}>
+                <button type="button" onClick={() => setEditing(u.id)} className="flex w-full items-center gap-3 p-4 text-left">
+                  <Initials name={u.full_name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-black">{u.full_name}</span>
+                    <span className="block truncate text-xs text-gray-500">{u.email}</span>
+                    <span className="mt-1 flex flex-wrap gap-1">
+                      {u.roles.map((r) => <Badge key={r.id} tone="indigo">{roleName(roles.data, r.name)}</Badge>)}
+                      {u.status !== 'ACTIVE' && <StatusBadge status={u.status} kind="user" />}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-gray-50 text-[10px] font-black uppercase tracking-widest text-gray-500">
                 <tr>
@@ -94,13 +112,13 @@ export function UsersPage() {
                         <Initials name={u.full_name} />
                         <div>
                           <p className="font-black">{u.full_name}</p>
-                          <p className="text-xs text-gray-500">{u.email}</p>
+                          <p className="text-xs text-gray-500">{[u.email, u.idalu && `IDALU ${u.idalu}`].filter(Boolean).join(' · ')}</p>
                         </div>
                       </div>
                     </td>
                     <td className="p-4"><div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r.id} tone="indigo">{roleName(roles.data, r.name)}</Badge>)}</div></td>
                     <td className="p-4 text-xs text-gray-600">{u.groups.map((g) => `${g.name} (${g.academic_year.name})`).join(', ') || '—'}</td>
-                    <td className="p-4"><StatusBadge status={u.status} /></td>
+                    <td className="p-4"><StatusBadge status={u.status} kind="user" /></td>
                     <td className="p-4 text-xs text-gray-500">{formatDateTime(u.last_login, i18n.language)}</td>
                     <td className="p-4 text-right">
                       <Button variant="ghost" onClick={() => setEditing(u.id)}>{manage ? t('common.edit') : t('common.view')}</Button>
@@ -110,6 +128,7 @@ export function UsersPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
         <div className="flex items-center justify-between border-t border-gray-100 p-4 text-sm">
           <span className="text-gray-500">{t('common.total', { count: users.data?.count ?? 0 })}</span>
@@ -179,6 +198,7 @@ function InviteModal({ roles, onClose }: { roles: Schemas['RoleOut'][]; onClose:
   const [name, setName] = useState('');
   const [roleIds, setRoleIds] = useState<string[]>([]);
   const [groupId, setGroupId] = useState('');
+  const [idalu, setIdalu] = useState('');
   const [spaceIds, setSpaceIds] = useState<string[]>([]);
   const [error, setError] = useState('');
   const studentRole = roles.find((r) => r.code === 'STUDENT');
@@ -188,7 +208,7 @@ function InviteModal({ roles, onClose }: { roles: Schemas['RoleOut'][]; onClose:
     mutationFn: async () =>
       unwrap(
         await api.POST('/api/v1/users', {
-          body: { email, full_name: name, role_ids: roleIds, group_id: groupId || null, space_ids: spaceIds, send_invitation: true },
+          body: { email, full_name: name, idalu, role_ids: roleIds, group_id: groupId || null, space_ids: spaceIds, send_invitation: true },
         }),
       ),
     onSuccess: () => {
@@ -210,6 +230,11 @@ function InviteModal({ roles, onClose }: { roles: Schemas['RoleOut'][]; onClose:
         <Field label={t('auth.email')}>{(id) => <TextInput id={id} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
         <RoleChecks roles={roles} value={roleIds} onChange={setRoleIds} />
         {studentRole && roleIds.includes(studentRole.id) && (
+          <Field label="IDALU" hint={t('tutor.idaluHint')}>
+            {(id) => <TextInput id={id} inputMode="numeric" maxLength={40} value={idalu} onChange={(e) => setIdalu(e.target.value)} />}
+          </Field>
+        )}
+        {studentRole && roleIds.includes(studentRole.id) && (
           <Field label={t('common.group')}>
             {(id) => (
               <Select id={id} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
@@ -220,7 +245,7 @@ function InviteModal({ roles, onClose }: { roles: Schemas['RoleOut'][]; onClose:
           </Field>
         )}
         {teacherRole && roleIds.includes(teacherRole.id) && <SpaceChecks value={spaceIds} onChange={setSpaceIds} />}
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
           <Button type="submit" busy={invite.isPending} disabled={!email || name.length < 2 || roleIds.length === 0}>{t('users.sendInvitation')}</Button>
         </div>
@@ -237,9 +262,9 @@ function EditUserModal({ userId, roles, manage, onClose }: { userId: string; rol
     queryKey: ['users', 'detail', userId],
     queryFn: async () => unwrap(await api.GET('/api/v1/users/{user_id}', { params: { path: { user_id: userId } } })),
   });
-  const [draft, setDraft] = useState<{ name: string; email: string; roleIds: string[]; spaceIds: string[] } | null>(null);
+  const [draft, setDraft] = useState<{ name: string; email: string; idalu: string; roleIds: string[]; spaceIds: string[] } | null>(null);
   const data = user.data;
-  const current = draft ?? (data ? { name: data.full_name, email: data.email, roleIds: data.roles.map((r) => r.id), spaceIds: data.spaces.map((s) => s.id) } : null);
+  const current = draft ?? (data ? { name: data.full_name, email: data.email, idalu: data.idalu, roleIds: data.roles.map((r) => r.id), spaceIds: data.spaces.map((s) => s.id) } : null);
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['users'] });
@@ -257,7 +282,7 @@ function EditUserModal({ userId, roles, manage, onClose }: { userId: string; rol
   const path = { params: { path: { user_id: userId } } };
   const save = () =>
     run.mutate(async () => {
-      unwrap(await api.PATCH('/api/v1/users/{user_id}', { ...path, body: { full_name: current.name, email: current.email } }));
+      unwrap(await api.PATCH('/api/v1/users/{user_id}', { ...path, body: { full_name: current.name, email: current.email, idalu: current.idalu } }));
       unwrap(await api.PUT('/api/v1/users/{user_id}/roles', { ...path, body: { role_ids: current.roleIds } }));
       unwrap(await api.PUT('/api/v1/users/{user_id}/spaces', { ...path, body: { space_ids: current.spaceIds } }));
       setDraft(null);
@@ -268,13 +293,16 @@ function EditUserModal({ userId, roles, manage, onClose }: { userId: string; rol
       <div className="space-y-5">
         {message && <Alert kind={message.kind}>{message.text}</Alert>}
         <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
-          <StatusBadge status={data.status} />
+          <StatusBadge status={data.status} kind="user" />
           <span>{t('users.createdAt')}: {formatDateTime(data.created_at, i18n.language)}</span>
           <span>{t('users.activatedAt')}: {formatDateTime(data.activated_at, i18n.language)}</span>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label={t('users.name')}>{(id) => <TextInput id={id} disabled={!manage} value={current.name} onChange={(e) => setDraft({ ...current, name: e.target.value })} />}</Field>
           <Field label={t('auth.email')}>{(id) => <TextInput id={id} type="email" disabled={!manage} value={current.email} onChange={(e) => setDraft({ ...current, email: e.target.value })} />}</Field>
+          {data.roles.some((r) => r.name === 'STUDENT') && (
+            <Field label="IDALU">{(id) => <TextInput id={id} inputMode="numeric" disabled={!manage} value={current.idalu} onChange={(e) => setDraft({ ...current, idalu: e.target.value })} />}</Field>
+          )}
         </div>
         {manage && <RoleChecks roles={roles} value={current.roleIds} onChange={(ids) => setDraft({ ...current, roleIds: ids })} />}
         {manage && <SpaceChecks value={current.spaceIds} onChange={(ids) => setDraft({ ...current, spaceIds: ids })} />}

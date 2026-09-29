@@ -57,6 +57,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic-years/{year_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Promote */
+        post: operations["ipa_academics_api_promote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic-years/{year_id}/terms": {
         parameters: {
             query?: never;
@@ -112,7 +129,7 @@ export interface paths {
         patch: operations["ipa_activities_api_update_activity"];
         trace?: never;
     };
-    "/api/v1/activities/{activity_id}/archive": {
+    "/api/v1/activities/{activity_id}/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -121,42 +138,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Archive Activity */
-        post: operations["ipa_activities_api_archive_activity"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/activities/{activity_id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Publish Activity */
-        post: operations["ipa_activities_api_publish_activity"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/activities/{activity_id}/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Sessions */
-        get: operations["ipa_activities_api_list_sessions"];
-        put?: never;
-        post?: never;
+        /** Change Status */
+        post: operations["ipa_activities_api_change_status"];
         delete?: never;
         options?: never;
         head?: never;
@@ -247,23 +230,6 @@ export interface paths {
         head?: never;
         /** Update Notes */
         patch: operations["ipa_assignments_api_update_notes"];
-        trace?: never;
-    };
-    "/api/v1/assignments/{assignment_id}/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Start Assignment */
-        post: operations["ipa_assignments_api_start_assignment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/audit-events": {
@@ -460,7 +426,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/enrollments": {
+    "/api/v1/bookings": {
         parameters: {
             query?: never;
             header?: never;
@@ -469,15 +435,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Place */
-        post: operations["ipa_assignments_api_place"];
+        /** Create Booking */
+        post: operations["ipa_scheduling_api_create_booking"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/enrollments/{enrollment_id}": {
+    "/api/v1/bookings/{booking_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -487,14 +453,15 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove */
-        delete: operations["ipa_assignments_api_remove"];
+        /** Cancel Booking */
+        delete: operations["ipa_scheduling_api_cancel_booking"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Set Proposal */
+        patch: operations["ipa_scheduling_api_set_proposal"];
         trace?: never;
     };
-    "/api/v1/enrollments/{enrollment_id}/attendance/{date}": {
+    "/api/v1/bookings/{booking_id}/attendance": {
         parameters: {
             query?: never;
             header?: never;
@@ -503,24 +470,7 @@ export interface paths {
         };
         get?: never;
         /** Set Attendance */
-        put: operations["ipa_assignments_api_set_attendance"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/enrollments/{enrollment_id}/presence/{date}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set Presence */
-        put: operations["ipa_assignments_api_set_presence"];
+        put: operations["ipa_scheduling_api_set_attendance"];
         post?: never;
         delete?: never;
         options?: never;
@@ -687,6 +637,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/records/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export All Records */
+        get: operations["ipa_reports_api_export_all_records"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/records/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Records */
+        post: operations["ipa_reports_api_import_records"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/records/students/{student_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student Record */
+        get: operations["ipa_reports_api_student_record"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/records/students/{student_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Student Record */
+        get: operations["ipa_reports_api_export_student_record"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/assignments.csv": {
         parameters: {
             query?: never;
@@ -730,7 +748,7 @@ export interface paths {
         };
         /**
          * Students Without Active Assignment
-         * @description Students with no ASSIGNED/IN_PROGRESS assignment (reference: "without IPA").
+         * @description Students with no proposal in progress (reference: "alumnes sense IPA").
          */
         get: operations["ipa_reports_api_students_without_active_assignment"];
         put?: never;
@@ -792,57 +810,6 @@ export interface paths {
         head?: never;
         /** Update Role */
         patch: operations["ipa_accounts_api_update_role"];
-        trace?: never;
-    };
-    "/api/v1/schedule/board": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Board */
-        get: operations["ipa_assignments_api_board"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schedule/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** My Schedule */
-        get: operations["ipa_assignments_api_my_schedule"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schedule/sessions/{session_id}/roster": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Roster */
-        get: operations["ipa_assignments_api_roster"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/school": {
@@ -935,22 +902,22 @@ export interface paths {
         patch: operations["ipa_schools_api_patch_time_slot"];
         trace?: never;
     };
-    "/api/v1/sessions/{session_id}": {
+    "/api/v1/space-access/{student_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
+        /** Get Space Access */
+        get: operations["ipa_scheduling_api_get_space_access"];
+        /** Set Space Access */
+        put: operations["ipa_scheduling_api_set_space_access"];
         post?: never;
-        /** Delete Session */
-        delete: operations["ipa_activities_api_delete_session"];
+        delete?: never;
         options?: never;
         head?: never;
-        /** Update Session */
-        patch: operations["ipa_activities_api_update_session"];
+        patch?: never;
         trace?: never;
     };
     "/api/v1/spaces": {
@@ -1006,6 +973,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/students/{student_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Student */
+        patch: operations["ipa_academics_api_update_student"];
+        trace?: never;
+    };
     "/api/v1/terms/{term_id}": {
         parameters: {
             query?: never;
@@ -1022,6 +1006,163 @@ export interface paths {
         head?: never;
         /** Update Term */
         patch: operations["ipa_academics_api_update_term"];
+        trace?: never;
+    };
+    "/api/v1/timetable/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar */
+        get: operations["ipa_scheduling_api_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Closures */
+        get: operations["ipa_scheduling_api_list_closures"];
+        put?: never;
+        /** Create Closure */
+        post: operations["ipa_scheduling_api_create_closure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/closures/{closure_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Closure */
+        delete: operations["ipa_scheduling_api_delete_closure"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/occurrences/{slot_id}/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Roster */
+        get: operations["ipa_scheduling_api_roster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Overrides */
+        get: operations["ipa_scheduling_api_list_overrides"];
+        /** Set Override */
+        put: operations["ipa_scheduling_api_set_override"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/overrides/{override_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Override */
+        delete: operations["ipa_scheduling_api_delete_override"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Slots */
+        get: operations["ipa_scheduling_api_list_slots"];
+        put?: never;
+        /** Create Slot */
+        post: operations["ipa_scheduling_api_create_slot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/slots/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Slots */
+        post: operations["ipa_scheduling_api_generate_slots"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timetable/slots/{slot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Slot */
+        delete: operations["ipa_scheduling_api_delete_slot"];
+        options?: never;
+        head?: never;
+        /** Update Slot */
+        patch: operations["ipa_scheduling_api_update_slot"];
         trace?: never;
     };
     "/api/v1/users": {
@@ -1263,12 +1404,14 @@ export interface components {
         ActivityOut: {
             academic_year: components["schemas"]["Ref"];
             ambit: components["schemas"]["AmbitRef"];
-            /** Archived At */
-            archived_at: string | null;
             /** Assignment Count */
             assignment_count: number;
             /** Can Manage */
             can_manage: boolean;
+            /** Can Start */
+            can_start: boolean;
+            /** Completed At */
+            completed_at: string | null;
             created_by: components["schemas"]["PersonRef"];
             /** Description */
             description: string;
@@ -1277,11 +1420,13 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Published At */
-            published_at: string | null;
-            /** Session Count */
-            session_count: number;
+            /** Is A La Carta */
+            is_a_la_carta: boolean;
+            /** Proposed At */
+            proposed_at: string | null;
             space: components["schemas"]["Ref"] | null;
+            /** Started At */
+            started_at: string | null;
             /** Status */
             status: string;
             /** Title */
@@ -1299,6 +1444,14 @@ export interface components {
             space_id?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** ActivityStatusIn */
+        ActivityStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PROPOSED" | "IN_PROGRESS" | "COMPLETED";
         };
         /** AmbitIn */
         AmbitIn: {
@@ -1359,6 +1512,19 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** AmbitTotalOut */
+        AmbitTotalOut: {
+            /** Ambit */
+            ambit: string;
+            /** Color */
+            color: string;
+            /** Hours */
+            hours: number;
+            /** Minutes */
+            minutes: number;
+            /** Sessions */
+            sessions: number;
+        };
         /** AssignmentActivityOut */
         AssignmentActivityOut: {
             academic_year: components["schemas"]["Ref"];
@@ -1368,6 +1534,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Is A La Carta */
+            is_a_la_carta: boolean;
             space: components["schemas"]["Ref"] | null;
             /** Status */
             status: string;
@@ -1410,10 +1578,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Minutes */
+            minutes: number;
             /** Notes */
             notes: string | null;
-            /** Placements */
-            placements: components["schemas"]["PlacementOut"][];
             /** Planned Count */
             planned_count: number;
             /** Started At */
@@ -1436,6 +1604,10 @@ export interface components {
         };
         /** AttendanceIn */
         AttendanceIn: {
+            /** Activity Id */
+            activity_id?: string | null;
+            /** Assignment Id */
+            assignment_id?: string | null;
             /** Present */
             present: boolean;
         };
@@ -1472,60 +1644,87 @@ export interface components {
             /** Target Type */
             target_type: string;
         };
-        /** BoardOut */
-        BoardOut: {
-            /** Days */
-            days: components["schemas"]["WeekDayOut"][];
-            /** Sessions */
-            sessions: components["schemas"]["BoardSessionOut"][];
-            /** Spaces */
-            spaces: components["schemas"]["BoardSpaceOut"][];
-            /** Time Slots */
-            time_slots: components["schemas"]["TimeSlotRef"][];
+        /** BookingIn */
+        BookingIn: {
+            /** Assignment Id */
+            assignment_id?: string | null;
             /**
-             * Week Start
+             * Date
              * Format: date
              */
-            week_start: string;
+            date: string;
+            /**
+             * Slot Id
+             * Format: uuid
+             */
+            slot_id: string;
+            /** Student Id */
+            student_id?: string | null;
         };
-        /** BoardSessionOut */
-        BoardSessionOut: {
-            activity: components["schemas"]["AssignmentActivityOut"];
-            /** Enrolled Count */
-            enrolled_count: number;
+        /** BookingOut */
+        BookingOut: {
+            /** Attended */
+            attended: boolean;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            space: components["schemas"]["Ref"] | null;
-            /** Status */
-            status: string;
+            proposal: components["schemas"]["ProposalRef"] | null;
             /**
-             * Time Slot Id
+             * Slot Id
              * Format: uuid
              */
-            time_slot_id: string;
-            /** Visible Count */
-            visible_count: number;
+            slot_id: string;
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+        };
+        /** BookingProposalIn */
+        BookingProposalIn: {
+            /** Assignment Id */
+            assignment_id?: string | null;
+        };
+        /** CalendarDayOut */
+        CalendarDayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
             /** Weekday */
             weekday: number;
         };
-        /** BoardSpaceOut */
-        BoardSpaceOut: {
-            /** Assigned To Me */
-            assigned_to_me: boolean;
+        /** CalendarOut */
+        CalendarOut: {
+            /** Days */
+            days: components["schemas"]["CalendarDayOut"][];
             /**
-             * Id
-             * Format: uuid
+             * End
+             * Format: date
              */
-            id: string;
-            /** Is Available */
-            is_available: boolean;
-            /** Name */
-            name: string;
-            /** Position */
-            position: number;
+            end: string;
+            /** Occurrences */
+            occurrences: components["schemas"]["OccurrenceOut"][];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Time Slots */
+            time_slots: components["schemas"]["TimeSlotRef"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
         };
         /** ChangePasswordIn */
         ChangePasswordIn: {
@@ -1533,6 +1732,52 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** ClosureIn */
+        ClosureIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /**
+             * Space Id
+             * Format: uuid
+             */
+            space_id: string;
+            /**
+             * Time Slot Id
+             * Format: uuid
+             */
+            time_slot_id: string;
+        };
+        /** ClosureOut */
+        ClosureOut: {
+            /**
+             * Cancelled Bookings
+             * @default 0
+             */
+            cancelled_bookings: number;
+            created_by: components["schemas"]["PersonRef"] | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            space: components["schemas"]["Ref"];
+            time_slot: components["schemas"]["TimeSlotRef"];
         };
         /** CountByStatus */
         CountByStatus: {
@@ -1543,8 +1788,6 @@ export interface components {
         };
         /** DashboardOut */
         DashboardOut: {
-            /** Active Placements */
-            active_placements: number;
             /** Active Users */
             active_users: number;
             /** Activities */
@@ -1555,35 +1798,14 @@ export interface components {
             assignments: number;
             /** Assignments By Status */
             assignments_by_status: components["schemas"]["CountByStatus"][];
+            /** Attended Sessions */
+            attended_sessions: number;
             /** Spaces */
             spaces: number;
             /** Students */
             students: number;
-        };
-        /** EnrollmentOut */
-        EnrollmentOut: {
-            /**
-             * Assignment Id
-             * Format: uuid
-             */
-            assignment_id: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Session Id
-             * Format: uuid
-             */
-            session_id: string;
-            /**
-             * Time Slot Id
-             * Format: uuid
-             */
-            time_slot_id: string;
-            /** Weekday */
-            weekday: number;
+            /** Upcoming Bookings */
+            upcoming_bookings: number;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -1607,6 +1829,19 @@ export interface components {
             /** School */
             school: string;
         };
+        /** GenerateSlotsIn */
+        GenerateSlotsIn: {
+            /**
+             * Academic Year Id
+             * Format: uuid
+             */
+            academic_year_id: string;
+        };
+        /** GenerateSlotsOut */
+        GenerateSlotsOut: {
+            /** Created */
+            created: number;
+        };
         /** GroupDetailOut */
         GroupDetailOut: {
             academic_year: components["schemas"]["Ref"];
@@ -1615,6 +1850,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Level */
+            level: string;
             /** Name */
             name: string;
             /** Student Count */
@@ -1630,6 +1867,11 @@ export interface components {
              * Format: uuid
              */
             academic_year_id: string;
+            /**
+             * Level
+             * @default
+             */
+            level: string;
             /** Name */
             name: string;
             /** Tutor Id */
@@ -1643,6 +1885,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Level */
+            level: string;
             /** Name */
             name: string;
             /** Student Count */
@@ -1656,6 +1900,8 @@ export interface components {
              * @default false
              */
             clear_tutor: boolean;
+            /** Level */
+            level?: string | null;
             /** Name */
             name?: string | null;
             /** Tutor Id */
@@ -1748,6 +1994,17 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** MyBookingOut */
+        MyBookingOut: {
+            /** Attended */
+            attended: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            proposal: components["schemas"]["ProposalRef"] | null;
+        };
         /** NotesIn */
         NotesIn: {
             /** Notes */
@@ -1774,22 +2031,47 @@ export interface components {
             /** Type */
             type: string;
         };
-        /** OccupancyOut */
-        OccupancyOut: {
-            /**
-             * Activity Id
-             * Format: uuid
-             */
-            activity_id: string;
+        /** OccurrenceOut */
+        OccurrenceOut: {
+            /** Attended Count */
+            attended_count: number;
+            /** Can Book */
+            can_book: boolean;
+            /** Can Open Roster */
+            can_open_roster: boolean;
             /** Capacity */
-            capacity: number | null;
-            /** Enrolled */
-            enrolled: number;
+            capacity: number;
+            /** Closure Reason */
+            closure_reason: string | null;
             /**
-             * Time Slot Id
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Id */
+            id: string;
+            /** Is Closed */
+            is_closed: boolean;
+            /** Is Past */
+            is_past: boolean;
+            /** Is Substitution */
+            is_substitution: boolean;
+            my_booking: components["schemas"]["MyBookingOut"] | null;
+            /** Occupancy */
+            occupancy: number;
+            /** Occupancy Percent */
+            occupancy_percent: number;
+            original_teacher: components["schemas"]["PersonRef"];
+            /** Own Group Count */
+            own_group_count: number;
+            /**
+             * Slot Id
              * Format: uuid
              */
-            time_slot_id: string;
+            slot_id: string;
+            space: components["schemas"]["SpaceBrief"];
+            teacher: components["schemas"]["PersonRef"];
+            time_slot: components["schemas"]["TimeSlotRef"];
             /** Weekday */
             weekday: number;
         };
@@ -1800,6 +2082,60 @@ export interface components {
              * @default true
              */
             ok: boolean;
+        };
+        /** OverrideIn */
+        OverrideIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Is Cancelled
+             * @default false
+             */
+            is_cancelled: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /**
+             * Slot Id
+             * Format: uuid
+             */
+            slot_id: string;
+            /** Substitute Id */
+            substitute_id?: string | null;
+        };
+        /** OverrideOut */
+        OverrideOut: {
+            /**
+             * Affected Bookings
+             * @default 0
+             */
+            affected_bookings: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Cancelled */
+            is_cancelled: boolean;
+            /** Reason */
+            reason: string;
+            /**
+             * Slot Id
+             * Format: uuid
+             */
+            slot_id: string;
+            space: components["schemas"]["Ref"];
+            substitute: components["schemas"]["PersonRef"] | null;
         };
         /** PageParams */
         PageParams: {
@@ -1879,42 +2215,80 @@ export interface components {
              */
             id: string;
         };
-        /** PlacementIn */
-        PlacementIn: {
+        /** PreferencesIn */
+        PreferencesIn: {
+            /** Preferred Language */
+            preferred_language: string;
+        };
+        /** PromotionIn */
+        PromotionIn: {
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Excluded Student Ids */
+            excluded_student_ids?: string[];
+            /** Name */
+            name: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Tutor By Group */
+            tutor_by_group?: {
+                [key: string]: string;
+            };
+        };
+        /** PromotionOut */
+        PromotionOut: {
+            academic_year: components["schemas"]["AcademicYearOut"];
+            /** Finished Students */
+            finished_students: number;
+            /** Groups */
+            groups: components["schemas"]["GroupOut"][];
+            /** Promoted Students */
+            promoted_students: number;
+            /** Withdrawn Students */
+            withdrawn_students: number;
+        };
+        /** ProposalOptionOut */
+        ProposalOptionOut: {
+            /**
+             * Activity Id
+             * Format: uuid
+             */
+            activity_id: string;
+            /** Ambit */
+            ambit: string;
+            /** Assignment Id */
+            assignment_id: string | null;
+            /** Is A La Carta */
+            is_a_la_carta: boolean;
+            /** Title */
+            title: string;
+        };
+        /** ProposalRef */
+        ProposalRef: {
+            /**
+             * Activity Id
+             * Format: uuid
+             */
+            activity_id: string;
+            /** Ambit */
+            ambit: string;
             /**
              * Assignment Id
              * Format: uuid
              */
             assignment_id: string;
-            /**
-             * Time Slot Id
-             * Format: uuid
-             */
-            time_slot_id: string;
-            /** Weekday */
-            weekday: number;
-        };
-        /** PlacementOut */
-        PlacementOut: {
-            /**
-             * Enrollment Id
-             * Format: uuid
-             */
-            enrollment_id: string;
-            /**
-             * Session Id
-             * Format: uuid
-             */
-            session_id: string;
-            space: components["schemas"]["Ref"] | null;
-            time_slot: components["schemas"]["TimeSlotRef"];
-            /** Weekday */
-            weekday: number;
-        };
-        /** PreferencesIn */
-        PreferencesIn: {
-            /** Preferred Language */
-            preferred_language: string;
+            /** Is A La Carta */
+            is_a_la_carta: boolean;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
         };
         /** PublicSchoolOut */
         PublicSchoolOut: {
@@ -1926,6 +2300,152 @@ export interface components {
             primary_color: string;
             /** Slug */
             slug: string;
+        };
+        /** RecordCourseOut */
+        RecordCourseOut: {
+            /** Course */
+            course: string;
+            /** Proposals */
+            proposals: components["schemas"]["RecordProposalOut"][];
+        };
+        /** RecordImportOut */
+        RecordImportOut: {
+            /** Dry Run */
+            dry_run: boolean;
+            /** Rows */
+            rows: components["schemas"]["RecordImportRowOut"][];
+            /** Sessions */
+            sessions: number;
+            /** Students */
+            students: number;
+        };
+        /** RecordImportRowOut */
+        RecordImportRowOut: {
+            /** Action */
+            action: string;
+            /** Errors */
+            errors: string[];
+            /** Label */
+            label: string;
+            /** Line */
+            line: number;
+            /** Sheet */
+            sheet: string;
+            /** Status */
+            status: string;
+        };
+        /** RecordProposalOut */
+        RecordProposalOut: {
+            /** Academic Year */
+            academic_year: string;
+            /** Ambit */
+            ambit: string;
+            /** Ambit Color */
+            ambit_color: string;
+            /**
+             * Assigned At
+             * Format: date
+             */
+            assigned_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Course */
+            course: string;
+            /** Hours */
+            hours: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is A La Carta */
+            is_a_la_carta: boolean;
+            /** Last Session At */
+            last_session_at: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Notes */
+            notes: string | null;
+            /** Sessions */
+            sessions: number;
+            /** Space */
+            space: string;
+            /** Started At */
+            started_at: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** RecordSessionOut */
+        RecordSessionOut: {
+            /** Activity */
+            activity: string;
+            /** Ambit */
+            ambit: string;
+            /** Ambit Color */
+            ambit_color: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** End Time */
+            end_time: string | null;
+            /** Hours */
+            hours: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imported */
+            imported: boolean;
+            /** Minutes */
+            minutes: number;
+            /** Space */
+            space: string;
+            /** Start Time */
+            start_time: string | null;
+            /** Teacher */
+            teacher: string;
+        };
+        /** RecordStudentOut */
+        RecordStudentOut: {
+            /** Academic Year */
+            academic_year: string | null;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Group */
+            group: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Idalu */
+            idalu: string;
+            /** Level */
+            level: string | null;
+            /** Status */
+            status: string;
+            /** Tutor */
+            tutor: string | null;
+        };
+        /** RecordSummaryOut */
+        RecordSummaryOut: {
+            /** Attended Sessions */
+            attended_sessions: number;
+            /** By Ambit */
+            by_ambit: components["schemas"]["AmbitTotalOut"][];
+            /** Proposals */
+            proposals: number;
+            /** Total Hours */
+            total_hours: number;
+            /** Total Minutes */
+            total_minutes: number;
         };
         /**
          * Ref
@@ -1979,31 +2499,28 @@ export interface components {
         };
         /** RosterEntryOut */
         RosterEntryOut: {
+            /** Attended */
+            attended: boolean;
             /**
-             * Assignment Id
+             * Booking Id
              * Format: uuid
              */
-            assignment_id: string;
-            /** Assignment Status */
-            assignment_status: string;
-            /** Can Check Presence */
-            can_check_presence: boolean;
-            /** Can Mark Attendance */
-            can_mark_attendance: boolean;
-            /** Class Attended */
-            class_attended: boolean;
-            /**
-             * Enrollment Id
-             * Format: uuid
-             */
-            enrollment_id: string;
-            /** Presence Checked */
-            presence_checked: boolean;
+            booking_id: string;
+            /** Can Close */
+            can_close: boolean;
+            /** Can Mark */
+            can_mark: boolean;
+            /** Can Remove */
+            can_remove: boolean;
+            /** Is Own Group */
+            is_own_group: boolean;
+            /** Options */
+            options: components["schemas"]["ProposalOptionOut"][];
+            proposal: components["schemas"]["ProposalRef"] | null;
             student: components["schemas"]["RosterStudentOut"];
         };
         /** RosterOut */
         RosterOut: {
-            activity: components["schemas"]["AssignmentActivityOut"];
             /**
              * Date
              * Format: date
@@ -2011,20 +2528,19 @@ export interface components {
             date: string;
             /** Entries */
             entries: components["schemas"]["RosterEntryOut"][];
+            /** Is Future */
+            is_future: boolean;
             /**
-             * Session Id
+             * Slot Id
              * Format: uuid
              */
-            session_id: string;
-            space: components["schemas"]["Ref"] | null;
+            slot_id: string;
+            space: components["schemas"]["SpaceBrief"];
+            teacher: components["schemas"]["PersonRef"];
             time_slot: components["schemas"]["TimeSlotRef"];
-            /** Weekday */
-            weekday: number;
         };
         /** RosterStudentOut */
         RosterStudentOut: {
-            /** Email */
-            email: string;
             /** Full Name */
             full_name: string;
             /** Groups */
@@ -2034,6 +2550,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Idalu */
+            idalu: string;
         };
         /** SchoolOut */
         SchoolOut: {
@@ -2076,37 +2594,6 @@ export interface components {
             /** Timezone */
             timezone?: string | null;
         };
-        /** SessionOut */
-        SessionOut: {
-            /**
-             * Activity Id
-             * Format: uuid
-             */
-            activity_id: string;
-            /** Enrolled Count */
-            enrolled_count: number;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            instructor: components["schemas"]["PersonRef"] | null;
-            space: components["schemas"]["Ref"] | null;
-            /** Status */
-            status: string;
-            time_slot: components["schemas"]["TimeSlotRef"];
-            /** Weekday */
-            weekday: number;
-        };
-        /** SessionPatch */
-        SessionPatch: {
-            /** Instructor Id */
-            instructor_id?: string | null;
-            /** Space Id */
-            space_id?: string | null;
-            /** Status */
-            status?: ("OPEN" | "CANCELLED") | null;
-        };
         /** SetPasswordWithTokenIn */
         SetPasswordWithTokenIn: {
             /** New Password */
@@ -2115,6 +2602,36 @@ export interface components {
             school: string;
             /** Token */
             token: string;
+        };
+        /** SpaceAccessIn */
+        SpaceAccessIn: {
+            /** Space Ids */
+            space_ids: string[];
+        };
+        /** SpaceAccessOut */
+        SpaceAccessOut: {
+            /** Spaces */
+            spaces: components["schemas"]["Ref"][];
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+        };
+        /** SpaceBrief */
+        SpaceBrief: {
+            ambit: components["schemas"]["AmbitRef"] | null;
+            /** Capacity */
+            capacity: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location */
+            location: string;
+            /** Name */
+            name: string;
         };
         /** SpaceIdsIn */
         SpaceIdsIn: {
@@ -2209,8 +2726,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Level */
+            level: string;
             /** Name */
             name: string;
+            tutor: components["schemas"]["PersonRef"] | null;
         };
         /** StudentIdsIn */
         StudentIdsIn: {
@@ -2230,39 +2750,30 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Idalu */
+            idalu: string;
             /** Is Tutee */
             is_tutee: boolean;
             /** Status */
             status: string;
         };
-        /** StudentPlacementOut */
-        StudentPlacementOut: {
-            activity: components["schemas"]["AssignmentActivityOut"];
-            /**
-             * Assignment Id
-             * Format: uuid
-             */
-            assignment_id: string;
-            /** Attended */
-            attended: boolean;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /**
-             * Enrollment Id
-             * Format: uuid
-             */
-            enrollment_id: string;
-            space: components["schemas"]["Ref"] | null;
-            /**
-             * Time Slot Id
-             * Format: uuid
-             */
-            time_slot_id: string;
-            /** Weekday */
-            weekday: number;
+        /** StudentPatch */
+        StudentPatch: {
+            /** Active */
+            active?: boolean | null;
+            /** Full Name */
+            full_name?: string | null;
+            /** Idalu */
+            idalu?: string | null;
+        };
+        /** StudentRecordOut */
+        StudentRecordOut: {
+            /** By Course */
+            by_course: components["schemas"]["RecordCourseOut"][];
+            /** Records */
+            records: components["schemas"]["RecordSessionOut"][];
+            student: components["schemas"]["RecordStudentOut"];
+            summary: components["schemas"]["RecordSummaryOut"];
         };
         /** StudentRef */
         StudentRef: {
@@ -2275,24 +2786,12 @@ export interface components {
              * Format: uuid
              */
             id: string;
-        };
-        /** StudentScheduleOut */
-        StudentScheduleOut: {
-            /** Assignments */
-            assignments: components["schemas"]["AssignmentOut"][];
-            /** Days */
-            days: components["schemas"]["WeekDayOut"][];
-            /** Occupancy */
-            occupancy: components["schemas"]["OccupancyOut"][];
-            /** Placements */
-            placements: components["schemas"]["StudentPlacementOut"][];
-            /** Time Slots */
-            time_slots: components["schemas"]["TimeSlotRef"][];
-            /**
-             * Week Start
-             * Format: date
-             */
-            week_start: string;
+            /** Idalu */
+            idalu: string;
+            /** Joined On */
+            joined_on: string | null;
+            /** Status */
+            status: string;
         };
         /** StudentWithoutAssignmentOut */
         StudentWithoutAssignmentOut: {
@@ -2471,6 +2970,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Idalu */
+            idalu: string;
             /** Last Login */
             last_login: string | null;
             /** Roles */
@@ -2499,6 +3000,11 @@ export interface components {
             full_name: string;
             /** Group Id */
             group_id?: string | null;
+            /**
+             * Idalu
+             * @default
+             */
+            idalu: string;
             /** Role Ids */
             role_ids: string[];
             /**
@@ -2527,6 +3033,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Idalu */
+            idalu: string;
             /** Last Login */
             last_login: string | null;
             /** Roles */
@@ -2540,16 +3048,60 @@ export interface components {
             email?: string | null;
             /** Full Name */
             full_name?: string | null;
+            /** Idalu */
+            idalu?: string | null;
         };
-        /** WeekDayOut */
-        WeekDayOut: {
+        /** WeeklySlotIn */
+        WeeklySlotIn: {
             /**
-             * Date
-             * Format: date
+             * Academic Year Id
+             * Format: uuid
              */
-            date: string;
+            academic_year_id: string;
+            /**
+             * Space Id
+             * Format: uuid
+             */
+            space_id: string;
+            /**
+             * Teacher Id
+             * Format: uuid
+             */
+            teacher_id: string;
+            /**
+             * Time Slot Id
+             * Format: uuid
+             */
+            time_slot_id: string;
             /** Weekday */
             weekday: number;
+        };
+        /** WeeklySlotOut */
+        WeeklySlotOut: {
+            academic_year: components["schemas"]["Ref"];
+            /** Booking Count */
+            booking_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            space: components["schemas"]["Ref"];
+            teacher: components["schemas"]["PersonRef"];
+            time_slot: components["schemas"]["TimeSlotRef"];
+            /** Weekday */
+            weekday: number;
+        };
+        /** WeeklySlotPatch */
+        WeeklySlotPatch: {
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Space Id */
+            space_id?: string | null;
+            /** Teacher Id */
+            teacher_id?: string | null;
         };
     };
     responses: never;
@@ -2989,6 +3541,95 @@ export interface operations {
             };
         };
     };
+    ipa_academics_api_promote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromotionIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     ipa_academics_api_list_terms: {
         parameters: {
             query?: never;
@@ -3171,6 +3812,7 @@ export interface operations {
                 ambit_id?: string | null;
                 space_id?: string | null;
                 mine?: boolean;
+                assignable?: boolean;
                 search?: string | null;
             };
             header?: never;
@@ -3599,7 +4241,7 @@ export interface operations {
             };
         };
     };
-    ipa_activities_api_archive_activity: {
+    ipa_activities_api_change_status: {
         parameters: {
             query?: never;
             header?: never;
@@ -3608,7 +4250,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityStatusIn"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -3617,176 +4263,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    ipa_activities_api_publish_activity: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                activity_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    ipa_activities_api_list_sessions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                activity_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionOut"][];
                 };
             };
             /** @description Bad Request */
@@ -4303,91 +4779,6 @@ export interface operations {
                 "application/json": components["schemas"]["NotesIn"];
             };
         };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssignmentOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    ipa_assignments_api_start_assignment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                assignment_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -5432,7 +5823,7 @@ export interface operations {
             };
         };
     };
-    ipa_assignments_api_place: {
+    ipa_scheduling_api_create_booking: {
         parameters: {
             query?: never;
             header?: never;
@@ -5441,7 +5832,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PlacementIn"];
+                "application/json": components["schemas"]["BookingIn"];
             };
         };
         responses: {
@@ -5451,7 +5842,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EnrollmentOut"];
+                    "application/json": components["schemas"]["BookingOut"];
                 };
             };
             /** @description Bad Request */
@@ -5519,12 +5910,12 @@ export interface operations {
             };
         };
     };
-    ipa_assignments_api_remove: {
+    ipa_scheduling_api_cancel_booking: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                enrollment_id: string;
+                booking_id: string;
             };
             cookie?: never;
         };
@@ -5604,19 +5995,18 @@ export interface operations {
             };
         };
     };
-    ipa_assignments_api_set_attendance: {
+    ipa_scheduling_api_set_proposal: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                enrollment_id: string;
-                date: string;
+                booking_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AttendanceIn"];
+                "application/json": components["schemas"]["BookingProposalIn"];
             };
         };
         responses: {
@@ -5626,7 +6016,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OkOut"];
+                    "application/json": components["schemas"]["BookingOut"];
                 };
             };
             /** @description Bad Request */
@@ -5694,13 +6084,12 @@ export interface operations {
             };
         };
     };
-    ipa_assignments_api_set_presence: {
+    ipa_scheduling_api_set_attendance: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                enrollment_id: string;
-                date: string;
+                booking_id: string;
             };
             cookie?: never;
         };
@@ -5716,7 +6105,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OkOut"];
+                    "application/json": components["schemas"]["BookingOut"];
                 };
             };
             /** @description Bad Request */
@@ -6813,6 +7202,348 @@ export interface operations {
             };
         };
     };
+    ipa_reports_api_export_all_records: {
+        parameters: {
+            query?: {
+                group_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_reports_api_import_records: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Dry Run
+                     * @default true
+                     */
+                    dry_run?: boolean;
+                    /**
+                     * File
+                     * Format: binary
+                     */
+                    file: string;
+                    /**
+                     * Send Invitations
+                     * @default false
+                     */
+                    send_invitations?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordImportOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_reports_api_student_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentRecordOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_reports_api_export_student_record: {
+        parameters: {
+            query: {
+                format: string;
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     ipa_reports_api_export_assignments: {
         parameters: {
             query?: {
@@ -7419,263 +8150,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    ipa_assignments_api_board: {
-        parameters: {
-            query?: {
-                week?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BoardOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    ipa_assignments_api_my_schedule: {
-        parameters: {
-            query?: {
-                week?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudentScheduleOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-        };
-    };
-    ipa_assignments_api_roster: {
-        parameters: {
-            query: {
-                date: string;
-            };
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RosterOut"];
                 };
             };
             /** @description Bad Request */
@@ -8601,12 +9075,12 @@ export interface operations {
             };
         };
     };
-    ipa_activities_api_delete_session: {
+    ipa_scheduling_api_get_space_access: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                session_id: string;
+                student_id: string;
             };
             cookie?: never;
         };
@@ -8618,7 +9092,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OkOut"];
+                    "application/json": components["schemas"]["SpaceAccessOut"];
                 };
             };
             /** @description Bad Request */
@@ -8686,18 +9160,18 @@ export interface operations {
             };
         };
     };
-    ipa_activities_api_update_session: {
+    ipa_scheduling_api_set_space_access: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                session_id: string;
+                student_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SessionPatch"];
+                "application/json": components["schemas"]["SpaceAccessIn"];
             };
         };
         responses: {
@@ -8707,7 +9181,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessionOut"];
+                    "application/json": components["schemas"]["SpaceAccessOut"];
                 };
             };
             /** @description Bad Request */
@@ -9209,6 +9683,95 @@ export interface operations {
             };
         };
     };
+    ipa_academics_api_update_student: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     ipa_academics_api_delete_term: {
         parameters: {
             query?: never;
@@ -9316,6 +9879,1127 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TermOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_calendar: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_list_closures: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_create_closure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClosureIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_delete_closure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                closure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slot_id: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_list_overrides: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverrideOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_set_override: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverrideOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_delete_override: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                override_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_list_slots: {
+        parameters: {
+            query: {
+                academic_year_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklySlotOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_create_slot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklySlotIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklySlotOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_generate_slots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateSlotsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateSlotsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_delete_slot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ipa_scheduling_api_update_slot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklySlotPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklySlotOut"];
                 };
             };
             /** @description Bad Request */

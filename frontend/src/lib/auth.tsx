@@ -93,42 +93,46 @@ export const P = {
   academicsManage: 'academics.manage.all',
   groupsViewGroup: 'groups.view.group',
   groupsViewAll: 'groups.view.all',
+  studentsEdit: 'students.edit.all',
   spacesManage: 'spaces.manage.all',
+  spaceAccessGroup: 'space_access.manage.group',
+  spaceAccessAll: 'space_access.manage.all',
   activitiesView: 'activities.view',
   activitiesManageOwn: 'activities.manage.own',
   activitiesManageAll: 'activities.manage.all',
+  activitiesStart: 'activities.start',
   assignmentsViewOwn: 'assignments.view.own',
   assignmentsViewTaught: 'assignments.view.taught',
   assignmentsViewGroup: 'assignments.view.group',
   assignmentsViewAll: 'assignments.view.all',
-  assignmentsCreateGroup: 'assignments.create.group',
+  assignmentsCreateTaught: 'assignments.create.taught',
   assignmentsCreateAll: 'assignments.create.all',
-  assignmentsStartGroup: 'assignments.start.group',
-  assignmentsStartAll: 'assignments.start.all',
   assignmentsCloseTaught: 'assignments.close.taught',
   assignmentsCloseAll: 'assignments.close.all',
-  enrollmentsSelf: 'enrollments.manage.own',
-  enrollmentsAll: 'enrollments.manage.all',
+  bookingsOwn: 'bookings.manage.own',
+  bookingsGroup: 'bookings.manage.group',
+  bookingsAll: 'bookings.manage.all',
   attendanceTaught: 'attendance.mark.taught',
   attendanceAll: 'attendance.mark.all',
-  presenceGroup: 'presence.check.group',
-  presenceAll: 'presence.check.all',
   scheduleTaught: 'schedule.view.taught',
-  scheduleGroup: 'schedule.view.group',
   scheduleAll: 'schedule.view.all',
-  reportsGroup: 'reports.view.group',
+  timetableManage: 'timetable.manage.all',
+  recordsOwn: 'records.view.own',
+  recordsGroup: 'records.view.group',
+  recordsAll: 'records.view.all',
+  recordsImport: 'records.import.all',
   reportsAll: 'reports.view.all',
   reportsExport: 'reports.export.all',
 } as const;
 
 /** Tutor tools: acting on students of one's own group (visibility itself is school-wide). */
-export const TUTOR_ACTIONS = [P.presenceGroup, P.assignmentsCreateGroup, P.assignmentsStartGroup];
+export const TUTOR_ACTIONS = [P.spaceAccessGroup, P.bookingsGroup, P.recordsGroup];
 
 /** First page a user should land on, based on what they can do. */
 export function homePath(can: AuthValue['can']): string {
   if (can(P.usersView)) return '/app/admin';
-  if (can(...TUTOR_ACTIONS)) return '/app/tutoring/schedule';
+  if (can(...TUTOR_ACTIONS)) return '/app/tutoring/students';
   if (can(P.scheduleTaught)) return '/app/teaching/schedule';
-  if (can(P.enrollmentsSelf)) return '/app/student/schedule';
+  if (can(P.bookingsOwn)) return '/app/student/schedule';
   return '/app/account';
 }

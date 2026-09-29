@@ -57,7 +57,26 @@
     "spaces": "Espais",
     "reports": "Informes",
     "settings": "Configuració",
-    "audit": "Registre d'auditoria"
+    "audit": "Registre d'auditoria",
+    "quick": "Accessos ràpids",
+    "timetable": "Horari setmanal",
+    "short": {
+      "schedule": "Horari",
+      "history": "Historial",
+      "teaching": "Aules",
+      "followUp": "Seguiment",
+      "proposals": "Propostes",
+      "students": "Alumnat",
+      "slots": "Franges",
+      "dashboard": "Inici",
+      "timetable": "Horari",
+      "users": "Usuaris",
+      "groups": "Grups",
+      "spaces": "Aules",
+      "reports": "Informes",
+      "settings": "Ajustos",
+      "audit": "Auditoria"
+    }
   },
   "auth": {
     "welcome": "Benvingut/da",
@@ -114,29 +133,6 @@
     "sessionsRevoked": "S'han tancat totes les altres sessions.",
     "roles": "Rols"
   },
-  "status": {
-    "ASSIGNED": "Assignada",
-    "IN_PROGRESS": "En curs",
-    "COMPLETED": "Finalitzada",
-    "INCOMPLETE": "Tancada",
-    "DRAFT": "Esborrany",
-    "PUBLISHED": "Publicada",
-    "ARCHIVED": "Arxivada",
-    "INVITED": "Convidat",
-    "ACTIVE": "Actiu",
-    "DEACTIVATED": "Desactivat",
-    "OPEN": "Oberta",
-    "CANCELLED": "Cancel·lada"
-  },
-  "statusPlural": {
-    "ASSIGNED": "Assignades",
-    "IN_PROGRESS": "En curs",
-    "COMPLETED": "Finalitzades",
-    "INCOMPLETE": "Tancades",
-    "DRAFT": "Esborranys",
-    "PUBLISHED": "Publicades",
-    "ARCHIVED": "Arxivades"
-  },
   "assignment": {
     "start": "Passa a en curs",
     "complete": "Finalitzada",
@@ -153,7 +149,8 @@
     "closedAt": "Tancament",
     "classesDone": "Classes fetes",
     "planned": "Planificades",
-    "assignedBy": "Assignada per"
+    "assignedBy": "Assignada per",
+    "upcoming": "Reserves pendents"
   },
   "schedule": {
     "title": {
@@ -200,7 +197,11 @@
     "noInProgress": "Encara no tens propostes en curs.",
     "classesSummary": "{{done}} classes fetes · {{planned}} planificades",
     "historyTitle": "El meu historial IPA",
-    "historySubtitle": "Totes les teves propostes: assignades, en curs, finalitzades i tancades."
+    "historySubtitle": "Totes les teves propostes: assignades, en curs, finalitzades i tancades.",
+    "portal": "Portal de l’alumne",
+    "openProposals": "Les meves propostes en curs",
+    "openProposalsHint": "Pots triar-ne una quan reservis una aula, o deixar-ho pendent: el docent la concretarà.",
+    "noOpenProposals": "Encara no tens cap proposta en curs."
   },
   "teaching": {
     "scheduleTitle": "Horari docent",
@@ -241,18 +242,29 @@
     "types": {
       "ASSIGNMENT_CREATED": "T'han assignat la proposta «{{activity_title}}». Tria els dies al teu horari.",
       "ASSIGNMENT_COMPLETED": "La proposta «{{activity_title}}» s'ha marcat com a finalitzada.",
-      "ASSIGNMENT_INCOMPLETE": "La proposta «{{activity_title}}» s'ha tancat."
+      "ASSIGNMENT_INCOMPLETE": "La proposta «{{activity_title}}» s'ha tancat.",
+      "SCHEDULE_CANCELLED": "La teva reserva del {{date}} a {{space_name}} s’ha cancel·lat.",
+      "TEACHER_SUBSTITUTION": "El {{date}} a {{space_name}} tindràs un docent substitut: {{teacher_name}}."
     }
   },
   "dashboard": {
     "title": "Tauler del centre",
-    "subtitle": "{{students}} alumnes · {{placements}} col·locacions actives a l'horari",
-    "activeUsers": "Usuaris actius",
+    "subtitle": "Resum del centre i de l’activitat IPA.",
     "assignments": "IPA assignades",
     "activities": "Propostes",
-    "spaces": "Espais",
     "assignmentsByStatus": "Estat de les assignacions",
-    "activitiesByStatus": "Estat de les propostes"
+    "activitiesByStatus": "Estat de les propostes",
+    "students": "Alumnes",
+    "upcomingBookings": "Reserves properes",
+    "attendedSessions": "Sessions fetes",
+    "withoutProposal": "Alumnat sense proposta en curs",
+    "withoutProposalHint_one": "{{count}} alumne",
+    "withoutProposalHint_other": "{{count}} alumnes",
+    "everyoneHasProposal": "Tot l’alumnat té alguna proposta en curs.",
+    "activeUsers_one": "{{count}} usuari actiu",
+    "activeUsers_other": "{{count}} usuaris actius",
+    "spaces_one": "{{count}} aula",
+    "spaces_other": "{{count}} aules"
   },
   "users": {
     "title": "Usuaris",
@@ -287,13 +299,16 @@
     "preview": "Previsualitza",
     "importConfirm": "Importa i envia invitacions",
     "importDone_one": "S'ha creat {{count}} usuari.",
-    "importDone_other": "S'han creat {{count}} usuaris."
+    "importDone_other": "S'han creat {{count}} usuaris.",
+    "fullName": "Nom complet",
+    "group": "Grup"
   },
   "import": {
     "email": {
       "invalid": "Correu no vàlid",
       "exists": "Ja existeix",
-      "duplicate_in_file": "Repetit al fitxer"
+      "duplicate_in_file": "Repetit al fitxer",
+      "required": "Falta el correu"
     },
     "full_name": {
       "invalid": "Nom no vàlid"
@@ -309,6 +324,19 @@
       "ok": "Correcte",
       "error": "Error",
       "created": "Creat"
+    },
+    "student": {
+      "not_found": "No existeix l’alumne",
+      "ambiguous": "Hi ha més d’un alumne amb aquest nom"
+    },
+    "date": {
+      "invalid": "Data no vàlida"
+    },
+    "activity": {
+      "invalid": "Activitat no vàlida"
+    },
+    "minutes": {
+      "invalid": "Minuts no vàlids"
     }
   },
   "groups": {
@@ -340,7 +368,10 @@
     "members_one": "{{count}} alumne",
     "members_other": "{{count}} alumnes",
     "noMembers": "Aquest grup encara no té alumnes.",
-    "removeStudent": "Treu {{name}} del grup"
+    "removeStudent": "Treu {{name}} del grup",
+    "level": "Nivell",
+    "noLevel": "Sense nivell",
+    "confirmRemoveStudent": "Treure {{name}} del grup? L’historial es conserva."
   },
   "activities": {
     "title": "Propostes IPA",
@@ -375,7 +406,24 @@
     "followUpSubtitle": "Horaris triats i estat de les IPA de l'alumnat.",
     "noAssignments": "No hi ha assignacions.",
     "timetable": "Horari",
-    "noTimetable": "Sense horari triat"
+    "noTimetable": "Sense horari triat",
+    "aLaCarta": "A la carta",
+    "aLaCartaTitle": "Propostes «A la carta»",
+    "aLaCartaSubtitle": "Una per àmbit i curs. El docent la pot triar a qualsevol aula de l’àmbit.",
+    "aLaCartaHint": "Qualsevol aula de l’àmbit",
+    "aLaCartaFixed": "El títol, l’àmbit i el curs d’una proposta «A la carta» segueixen l’àmbit; només pots canviar-ne la descripció.",
+    "assignedCount_one": "{{count}} alumne",
+    "assignedCount_other": "{{count}} alumnes",
+    "present": "Presentar",
+    "start": "Posar en curs",
+    "finish": "Acabar",
+    "teacherStarts": "Un docent la posarà en curs.",
+    "confirmFinish": "Acabar «{{title}}»? Ja no es podrà assignar.",
+    "moved": {
+      "PROPOSED": "Proposta presentada.",
+      "IN_PROGRESS": "Proposta en curs.",
+      "COMPLETED": "Proposta acabada."
+    }
   },
   "spaces": {
     "title": "Espais",
@@ -406,7 +454,22 @@
     "withoutTitle_one": "Alumnat sense IPA activa ({{count}})",
     "withoutTitle_other": "Alumnat sense IPA activa ({{count}})",
     "withoutSubtitle": "Alumnes sense cap proposta assignada ni en curs.",
-    "allHaveAssignments": "Tot l'alumnat té almenys una IPA activa."
+    "allHaveAssignments": "Tot l'alumnat té almenys una IPA activa.",
+    "recordTitle": "Expedient d’un alumne",
+    "recordSubtitle": "Consulta i exporta en PDF, Excel o CSV.",
+    "recordSearch": "Cerca per nom, correu o IDALU",
+    "exportRecords": "Exportar expedients (CSV)",
+    "importTitle": "Importar alumnat i historial",
+    "importSubtitle": "Plantilla XLSX amb els fulls «Alumnes» i «Historial».",
+    "importTemplate": "Alumnes: Nom complet, Email, IDALU, Grup, Estat. Historial: Email (o IDALU o Alumne), Data, Activitat, Àmbit, Minuts. Primer es revisa; res no es desa fins que ho confirmes.",
+    "importFile": "Arxiu XLSX",
+    "importPreview": "Revisar l’arxiu",
+    "importApply": "Importar",
+    "importEmpty": "Tria un arxiu per començar.",
+    "importHasErrors_one": "Hi ha {{count}} fila amb errors: corregeix l’arxiu.",
+    "importHasErrors_other": "Hi ha {{count}} files amb errors: corregeix l’arxiu.",
+    "importReady": "Tot correcte: {{students}} alumnes i {{sessions}} sessions a punt d’importar.",
+    "importDone": "Importació feta: {{students}} alumnes i {{sessions}} sessions."
   },
   "settings": {
     "title": "Configuració",
@@ -741,5 +804,198 @@
       "has_bookings": "La franja té reserves futures: no es pot canviar d’aula.",
       "not_found": "No s’ha trobat la franja."
     }
+  },
+  "status": {
+    "assignment": {
+      "IN_PROGRESS": "En curs",
+      "COMPLETED": "Finalitzada",
+      "INCOMPLETE": "Tancada"
+    },
+    "activity": {
+      "DRAFT": "Esborrany",
+      "PROPOSED": "Presentada",
+      "IN_PROGRESS": "En curs",
+      "COMPLETED": "Acabada"
+    },
+    "user": {
+      "INVITED": "Convidat",
+      "ACTIVE": "Actiu",
+      "DEACTIVATED": "Baixa"
+    }
+  },
+  "statusPlural": {
+    "assignment": {
+      "IN_PROGRESS": "En curs",
+      "COMPLETED": "Finalitzades",
+      "INCOMPLETE": "Tancades"
+    },
+    "activity": {
+      "DRAFT": "Esborranys",
+      "PROPOSED": "Presentades",
+      "IN_PROGRESS": "En curs",
+      "COMPLETED": "Acabades"
+    }
+  },
+  "booking": {
+    "intro": "Tria quin dia aniràs a una aula. Pots deixar la proposta pendent i concretar-la després.",
+    "roomsAvailable_one": "{{count}} aula disponible",
+    "roomsAvailable_other": "{{count}} aules disponibles",
+    "pastDay": "Dia passat",
+    "pendingProposal": "Proposta pendent de concretar",
+    "noDays": "No hi ha dies d’IPA aquesta setmana.",
+    "noRoomsThisDay": "No hi ha aules disponibles aquest dia.",
+    "proposal": "Proposta",
+    "bookHere": "Reservar aquí",
+    "saveProposal": "Desar la proposta",
+    "cancel": "Cancel·lar la reserva",
+    "confirmCancel": "Vols cancel·lar aquesta reserva?",
+    "created": "Reserva feta per al {{date}}.",
+    "cancelled": "Reserva cancel·lada. Pots triar una altra franja.",
+    "proposalSaved": "Proposta desada a la reserva.",
+    "attended": "Assistència registrada"
+  },
+  "timetable": {
+    "title": "Horari setmanal",
+    "subtitle": "Quines aules obren cada dia i amb quin docent; tancaments i substitucions puntuals.",
+    "tabWeek": "Aquesta setmana",
+    "tabTemplate": "Horari base",
+    "closed": "Tancada",
+    "full": "Completa",
+    "available": "Disponible",
+    "substitute": "Substitució",
+    "places": "{{occupancy}}/{{capacity}} places",
+    "noSlotsDay": "Cap franja aquest dia.",
+    "emptyWeek": "Aquesta setmana no hi ha franges. Configura l’horari base.",
+    "changesTitle": "Tancaments i substitucions",
+    "changesSubtitle": "Canvis puntuals d’aquesta setmana.",
+    "noChanges": "Cap canvi aquesta setmana.",
+    "closedRoom": "aula tancada",
+    "cancelledSlot": "franja cancel·lada",
+    "substitutedBy": "substitució: {{name}}",
+    "undo": "Desfer",
+    "confirmUndo": "Vols desfer aquest canvi? Les reserves cancel·lades no es recuperen.",
+    "openRoster": "Veure la llista d’alumnes",
+    "reason": "Motiu",
+    "reasonHint": "Es mostrarà a l’alumnat afectat.",
+    "substitution": "Docent substitut",
+    "substituteTeacher": "Docent substitut",
+    "saveSubstitute": "Desar la substitució",
+    "cancelSlot": "Cancel·lar la franja",
+    "closeRoom": "Tancar l’aula",
+    "confirmCancelSlot": "Cancel·lar aquesta franja? Les reserves s’anul·laran i s’avisarà l’alumnat.",
+    "confirmCloseRoom": "Tancar l’aula aquesta data i franja? Les reserves s’anul·laran i s’avisarà l’alumnat.",
+    "notifyHint": "L’alumnat amb reserva rep un avís en cada canvi.",
+    "closureDone_one": "Aula tancada. {{count}} reserva cancel·lada.",
+    "closureDone_other": "Aula tancada. {{count}} reserves cancel·lades.",
+    "slotCancelledDone_one": "Franja cancel·lada. {{count}} reserva anul·lada.",
+    "slotCancelledDone_other": "Franja cancel·lada. {{count}} reserves anul·lades.",
+    "substituteDone_one": "Substitució desada. S’ha avisat {{count}} alumne.",
+    "substituteDone_other": "Substitució desada. S’han avisat {{count}} alumnes.",
+    "templateTitle": "Horari base per curs acadèmic",
+    "templateSubtitle": "Cada aula oberta un dia de la setmana té un docent. Es repeteix cada setmana.",
+    "generate": "Generar les franges que falten",
+    "generated_one": "S’ha creat {{count}} franja.",
+    "generated_other": "S’han creat {{count}} franges.",
+    "addSlot": "Obrir l’aula",
+    "removeSlot": "Treure la franja",
+    "confirmRemoveSlot": "Treure aquesta franja? Si té reserves, es desactivarà i es conservarà l’historial.",
+    "reactivate": "Reactivar",
+    "slotSaved": "Franja desada.",
+    "slotRemoved": "Franja retirada.",
+    "noRooms": "No hi ha aules disponibles. Crea-les a «Aules».",
+    "teacher": "Docent"
+  },
+  "teacher": {
+    "portal": "Portal docent",
+    "scheduleTitle": "Les meves aules",
+    "scheduleSubtitle": "Tria un dia i una aula per passar llista i concretar les propostes.",
+    "futureRoster": "Encara no es pot passar llista d’una data futura.",
+    "studentsBooked_one": "{{count}} alumne",
+    "studentsBooked_other": "{{count}} alumnes",
+    "chooseProposal": "Proposta de {{name}}",
+    "chooseProposalPlaceholder": "Tria la proposta…",
+    "studentProposals": "Propostes de l’alumne",
+    "roomProposals": "Altres propostes d’aquesta aula",
+    "markPresent": "Marcar present",
+    "present": "Present",
+    "finish": "Finalitzar",
+    "close": "Tancar",
+    "remove": "Treure",
+    "confirmFinish": "Marcar la proposta com a finalitzada?",
+    "confirmClose": "Tancar la proposta sense finalitzar-la?",
+    "confirmRemove": "Treure aquesta reserva de la franja?",
+    "attendanceSaved": "Assistència registrada.",
+    "attendanceRemoved": "Assistència retirada.",
+    "proposalFinished": "Proposta finalitzada.",
+    "proposalClosed": "Proposta tancada.",
+    "bookingRemoved": "Reserva retirada de la franja.",
+    "noBookings": "No hi ha alumnes reservats en aquesta franja."
+  },
+  "tutor": {
+    "portal": "Portal de tutoria",
+    "studentsTitle": "Alumnat",
+    "studentsSubtitle": "Tot l’alumnat del centre. Pots obrir l’expedient i assignar aules al teu grup.",
+    "searchPlaceholder": "Cerca per nom o IDALU",
+    "filter": "Filtre de grup",
+    "myGroup": "La meva tutoria",
+    "allGroups": "Tots els grups",
+    "ownGroup": "La meva tutoria",
+    "otherTutor": "Un altre tutor",
+    "record": "Expedient",
+    "assignRoom": "Assignar aula",
+    "assignRoomHint": "Indica a quines aules pot anar l’alumne; ell mateix reservarà el dia.",
+    "noRestriction": "Sense cap aula marcada, l’alumne pot reservar qualsevol aula.",
+    "places_one": "{{count}} plaça",
+    "places_other": "{{count}} places",
+    "roomsSaved": "Aules assignades a {{name}}.",
+    "edit": "Editar",
+    "editStudent": "Dades acadèmiques",
+    "idaluHint": "Identificador de l’alumne al Departament (opcional).",
+    "activeStudent": "Alumne actiu",
+    "withdrawHint": "Donar de baixa desactiva el compte; l’historial es conserva.",
+    "studentSaved": "Dades de l’alumne desades.",
+    "noStudents": "No s’ha trobat cap alumne.",
+    "scheduleTitle": "Franges IPA",
+    "scheduleSubtitle": "Totes les aules del centre per dia i qui hi ha reservat.",
+    "fromMyGroup_one": "{{count}} de la teva tutoria",
+    "fromMyGroup_other": "{{count}} de la teva tutoria"
+  },
+  "record": {
+    "title": "Expedient IPA",
+    "myTitle": "El meu historial",
+    "mySubtitle": "Les hores es compten quan el docent marca l’assistència.",
+    "totalHours": "Hores realitzades",
+    "sessions": "Sessions",
+    "proposals": "Propostes",
+    "currentGroup": "Grup actual",
+    "downloadPdf": "PDF presentable",
+    "downloadXlsx": "Excel",
+    "downloadCsv": "CSV",
+    "byAmbit": "Dedicació per àmbit",
+    "noHours": "Encara no hi ha hores registrades.",
+    "byCourse": "Expedient per cursos",
+    "byCourseHint": "Propostes agrupades per nivell.",
+    "dates": "Inici: {{start}} · Final: {{end}}",
+    "ongoing": "en curs",
+    "sessionsHours_one": "{{count}} sessió · {{hours}} h",
+    "sessionsHours_other": "{{count}} sessions · {{hours}} h",
+    "noProposals": "Encara no hi ha propostes a l’expedient.",
+    "sessionsDone": "Sessions realitzades",
+    "noSessions": "Encara no hi ha assistències registrades."
+  },
+  "promotion": {
+    "open": "Tancar el curs i promocionar",
+    "title": "Tancar el curs {{year}}",
+    "subtitle": "Promoció de l’alumnat al curs següent.",
+    "explain": "Es crea el curs nou (actual), es copia l’horari base i les propostes «A la carta», cada grup passa al nivell següent i 4t d’ESO finalitza. Desmarca l’alumnat que no promociona: es donarà de baixa. L’historial es conserva.",
+    "finishes": "Finalitza",
+    "nextTutor": "Tutor/a del grup següent de {{group}}",
+    "sameTutor": "Mateix tutor/a ({{name}})",
+    "willWithdraw": "No promociona · es donarà de baixa",
+    "submit": "Tancar el curs i promocionar",
+    "submitWithExceptions_one": "Promocionar · {{count}} excepció",
+    "submitWithExceptions_other": "Promocionar · {{count}} excepcions",
+    "confirm": "Tancar {{year}} i obrir {{next}}? Aquesta acció no es pot desfer des de l’aplicació.",
+    "done": "Curs {{year}} obert: {{promoted}} alumnes promocionats, {{finished}} han finalitzat i {{withdrawn}} donats de baixa."
   }
 }

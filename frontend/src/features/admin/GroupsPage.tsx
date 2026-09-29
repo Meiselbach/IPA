@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Star, Trash2, UserMinus } from 'lucide-react';
+import { ArrowUpRight, Plus, Star, Trash2, UserMinus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, unwrap } from '../../api/client';
+import { api, unwrap, type Schemas } from '../../api/client';
 import { Alert, Badge, Button, Card, CardHeader, EmptyState, Field, Initials, Modal, PageHeader, Select, Spinner, TextInput } from '../../components/ui';
 import { formatDate } from '../../lib/dates';
 import { errorMessage } from '../../lib/errors';
@@ -13,6 +13,7 @@ export function GroupsPage() {
   const [selectedYear, setYearId] = useState('');
   const [groupId, setGroupId] = useState<string | null>(null);
   const [creatingYear, setCreatingYear] = useState(false);
+  const [promoting, setPromoting] = useState(false);
   const [error, setError] = useState('');
 
   const years = useQuery({ queryKey: ['academic-years'], queryFn: async () => unwrap(await api.GET('/api/v1/academic-years')) });
@@ -39,9 +40,10 @@ export function GroupsPage() {
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow={t('nav.section.admin')}
         title={t('groups.title')}
         subtitle={t('groups.subtitle')}
-        actions={<Button onClick={() => setCreatingYear(true)}><Plus className="h-4 w-4" aria-hidden />{t('groups.newYear')}</Button>}
+        actions={<Button variant="secondary" onClick={() => setCreatingYear(true)}><Plus className="h-4 w-4" aria-hidden />{t('groups.newYear')}</Button>}
       />
       {error && <Alert>{error}</Alert>}
       <Card>
@@ -54,10 +56,16 @@ export function GroupsPage() {
           }
         />
         {year && (
-          <div className="flex flex-wrap items-center gap-3 p-6 text-sm">
+          <div className="flex flex-wrap items-center gap-3 p-4 text-sm sm:p-6">
             <span className="font-bold">{formatDate(year.start_date, i18n.language)} – {formatDate(year.end_date, i18n.language)}</span>
             {year.is_current ? (
-              <Badge tone="green">{t('groups.current')}</Badge>
+              <>
+                <Badge tone="green">{t('groups.current')}</Badge>
+                <Button variant="brand" onClick={() => setPromoting(true)}>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  {t('promotion.open')}
+                </Button>
+              </>
             ) : (
               <Button variant="secondary" busy={run.isPending} onClick={() => run.mutate(async () => unwrap(await api.POST('/api/v1/academic-years/{year_id}/make-current', { params: { path: { year_id: year.id } } })))}>
                 <Star className="h-4 w-4" aria-hidden />
@@ -69,18 +77,18 @@ export function GroupsPage() {
         {year && <Terms yearId={year.id} />}
       </Card>
       {yearId && (
-        <div className="grid gap-8 xl:grid-cols-12">
+        <div className="grid gap-6 xl:grid-cols-12">
           <Card className="xl:col-span-5">
             <CardHeader title={t('groups.groups')} />
-            <div className="space-y-4 p-6">
-              <NewGroupForm yearId={yearId} onCreate={(name, tutorId) => run.mutate(async () => unwrap(await api.POST('/api/v1/groups', { body: { name, academic_year_id: yearId, tutor_id: tutorId || null } })))} />
+            <div className="space-y-4 p-4 sm:p-6">
+              <NewGroupForm yearId={yearId} onCreate={(name, level, tutorId) => run.mutate(async () => unwrap(await api.POST('/api/v1/groups', { body: { name, level, academic_year_id: yearId, tutor_id: tutorId || null } })))} />
               {groups.isPending ? <Spinner /> : (groups.data ?? []).length === 0 ? <EmptyState>{t('groups.noGroups')}</EmptyState> : (
                 <ul className="space-y-2">
                   {groups.data?.map((g) => (
                     <li key={g.id}>
                       <button type="button" onClick={() => setGroupId(g.id)} aria-pressed={groupId === g.id} className={`flex w-full items-center justify-between rounded-2xl border p-3 text-left ${groupId === g.id ? 'border-indigo-600 bg-indigo-50' : 'border-gray-100'}`}>
                         <span>
-                          <span className="block font-black">{g.name}</span>
+                          <span className="block font-black">{g.name}{g.level && <span className="ml-2 text-xs font-bold text-[var(--color-brand)]">{g.level}</span>}</span>
                           <span className="text-xs text-gray-500">{t('groups.tutor')}: {g.tutor?.full_name ?? '—'}</span>
                         </span>
                         <Badge>{t('groups.studentCount', { count: g.student_count })}</Badge>
@@ -94,6 +102,7 @@ export function GroupsPage() {
           <Card className="xl:col-span-7">{groupId ? <GroupDetail groupId={groupId} onDeleted={() => setGroupId(null)} /> : <div className="p-6"><EmptyState>{t('groups.selectGroup')}</EmptyState></div>}</Card>
         </div>
       )}
+      {promoting && year && <PromotionModal year={year} groups={groups.data ?? []} onClose={() => setPromoting(false)} onDone={() => { void queryClient.invalidateQueries({ queryKey: ['academic-years'] }); void queryClient.invalidateQueries({ queryKey: ['groups'] }); setYearId(''); }} />}
       {creatingYear && <NewYearModal onClose={() => setCreatingYear(false)} onCreate={(body) => run.mutate(async () => { unwrap(await api.POST('/api/v1/academic-years', { body })); setCreatingYear(false); })} />}
     </div>
   );
@@ -106,19 +115,26 @@ function useTutors() {
   });
 }
 
-function NewGroupForm({ yearId, onCreate }: { yearId: string; onCreate: (name: string, tutorId: string) => void }) {
+export const LEVELS = ['1r ESO', '2n ESO', '3r ESO', '4t ESO'];
+
+function NewGroupForm({ yearId, onCreate }: { yearId: string; onCreate: (name: string, level: string, tutorId: string) => void }) {
   const { t } = useTranslation();
   const tutors = useTutors();
   const [name, setName] = useState('');
+  const [level, setLevel] = useState(LEVELS[0] ?? '');
   const [tutorId, setTutorId] = useState('');
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onCreate(name, tutorId);
+    onCreate(name, level, tutorId);
     setName('');
   };
   return (
-    <form onSubmit={submit} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]" key={yearId}>
+    <form onSubmit={submit} className="grid gap-2 sm:grid-cols-2" key={yearId}>
       <TextInput aria-label={t('groups.groupName')} placeholder={t('groups.groupName')} value={name} onChange={(e) => setName(e.target.value)} />
+      <Select aria-label={t('groups.level')} value={level} onChange={(e) => setLevel(e.target.value)}>
+        {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+        <option value="">{t('groups.noLevel')}</option>
+      </Select>
       <Select aria-label={t('groups.tutor')} value={tutorId} onChange={(e) => setTutorId(e.target.value)}>
         <option value="">{t('groups.noTutor')}</option>
         {(tutors.data?.items ?? []).map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}
@@ -168,8 +184,16 @@ function GroupDetail({ groupId, onDeleted }: { groupId: string; onDeleted: () =>
           </Button>
         }
       />
-      <div className="space-y-5 p-6">
+      <div className="space-y-5 p-4 sm:p-6">
         {error && <Alert>{error}</Alert>}
+        <Field label={t('groups.level')}>
+          {(id) => (
+            <Select id={id} value={g.level} onChange={(e) => run.mutate(async () => unwrap(await api.PATCH('/api/v1/groups/{group_id}', { ...path, body: { level: e.target.value, clear_tutor: false } })))}>
+              {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+              {!LEVELS.includes(g.level) && <option value={g.level}>{g.level || t('groups.noLevel')}</option>}
+            </Select>
+          )}
+        </Field>
         <Field label={t('groups.tutor')}>
           {(id) => (
             <Select id={id} value={g.tutor?.id ?? ''} onChange={(e) => run.mutate(async () => unwrap(await api.PATCH('/api/v1/groups/{group_id}', { ...path, body: e.target.value ? { tutor_id: e.target.value, clear_tutor: false } : { clear_tutor: true } })))}>
@@ -198,8 +222,8 @@ function GroupDetail({ groupId, onDeleted }: { groupId: string; onDeleted: () =>
           <ul className="divide-y divide-gray-100">
             {g.students.map((s) => (
               <li key={s.id} className="flex items-center justify-between py-2">
-                <span className="flex items-center gap-3"><Initials name={s.full_name} /><span><span className="block text-sm font-bold">{s.full_name}</span><span className="text-xs text-gray-500">{s.email}</span></span></span>
-                <Button variant="ghost" aria-label={t('groups.removeStudent', { name: s.full_name })} busy={run.isPending} onClick={() => run.mutate(async () => unwrap(await api.DELETE('/api/v1/groups/{group_id}/students/{student_id}', { params: { path: { group_id: g.id, student_id: s.id } } })))}>
+                <span className="flex items-center gap-3"><Initials name={s.full_name} /><span><span className="block text-sm font-bold">{s.full_name}</span><span className="text-xs text-gray-500">{[s.email, s.idalu && `IDALU ${s.idalu}`].filter(Boolean).join(' · ')}</span></span></span>
+                <Button variant="ghost" aria-label={t('groups.removeStudent', { name: s.full_name })} busy={run.isPending} onClick={() => window.confirm(t('groups.confirmRemoveStudent', { name: s.full_name })) && run.mutate(async () => unwrap(await api.DELETE('/api/v1/groups/{group_id}/students/{student_id}', { params: { path: { group_id: g.id, student_id: s.id } } })))}>
                   <UserMinus className="h-4 w-4" aria-hidden />
                 </Button>
               </li>
@@ -236,7 +260,7 @@ function Terms({ yearId }: { yearId: string }) {
     });
   };
   return (
-    <div className="space-y-4 border-t border-gray-100 p-6">
+    <div className="space-y-4 border-t border-gray-100 p-4 sm:p-6">
       <h3 className="font-black">{t('groups.terms')}</h3>
       {error && <Alert>{error}</Alert>}
       <ul className="flex flex-wrap gap-2">
@@ -250,7 +274,7 @@ function Terms({ yearId }: { yearId: string }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={submit} className="grid gap-2 md:grid-cols-5">
+      <form onSubmit={submit} className="grid grid-cols-2 gap-2 md:grid-cols-5">
         <TextInput aria-label={t('groups.termName')} placeholder={t('groups.termName')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <TextInput aria-label={t('groups.termOrdinal')} type="number" min={1} max={12} value={form.ordinal} onChange={(e) => setForm({ ...form, ordinal: Number(e.target.value) })} />
         <TextInput aria-label={t('groups.startDate')} type="date" value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
@@ -281,6 +305,145 @@ function NewYearModal({ onClose, onCreate }: { onClose: () => void; onCreate: (b
           <Button type="submit" disabled={!name || !start || !end}>{t('common.create')}</Button>
         </div>
       </form>
+    </Modal>
+  );
+}
+
+function nextYearDefaults(year: Schemas['AcademicYearOut']) {
+  const startYear = Number(year.end_date.slice(0, 4));
+  return { name: `${startYear}-${startYear + 1}`, start: `${startYear}-09-01`, end: `${startYear + 1}-06-30` };
+}
+
+function PromotionModal({
+  year,
+  groups,
+  onClose,
+  onDone,
+}: {
+  year: Schemas['AcademicYearOut'];
+  groups: Schemas['GroupOut'][];
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const tutors = useTutors();
+  const defaults = nextYearDefaults(year);
+  const [name, setName] = useState(defaults.name);
+  const [start, setStart] = useState(defaults.start);
+  const [end, setEnd] = useState(defaults.end);
+  const [excluded, setExcluded] = useState<string[]>([]);
+  const [tutorByGroup, setTutorByGroup] = useState<Record<string, string>>({});
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<Schemas['PromotionOut'] | null>(null);
+  const details = useQuery({
+    queryKey: ['groups', 'promotion', year.id],
+    queryFn: async () =>
+      Promise.all(groups.map(async (g) => unwrap(await api.GET('/api/v1/groups/{group_id}', { params: { path: { group_id: g.id } } })))),
+  });
+  const promote = useMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.POST('/api/v1/academic-years/{year_id}/promote', {
+          params: { path: { year_id: year.id } },
+          body: {
+            name,
+            start_date: start,
+            end_date: end,
+            excluded_student_ids: excluded,
+            tutor_by_group: Object.fromEntries(Object.entries(tutorByGroup).filter(([, v]) => v)),
+          },
+        }),
+      ),
+    onSuccess: (data) => {
+      setResult(data);
+      onDone();
+    },
+    onError: (e) => setError(errorMessage(t, e)),
+  });
+  return (
+    <Modal
+      open
+      wide
+      onClose={onClose}
+      title={t('promotion.title', { year: year.name })}
+      subtitle={t('promotion.subtitle')}
+      footer={
+        result ? (
+          <Button onClick={onClose}>{t('common.close')}</Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+            <Button
+              variant="brand"
+              busy={promote.isPending}
+              disabled={!name || !start || !end}
+              onClick={() => window.confirm(t('promotion.confirm', { year: year.name, next: name })) && promote.mutate()}
+            >
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+              {excluded.length ? t('promotion.submitWithExceptions', { count: excluded.length }) : t('promotion.submit')}
+            </Button>
+          </>
+        )
+      }
+    >
+      {error && <Alert>{error}</Alert>}
+      {result ? (
+        <Alert kind="success">
+          {t('promotion.done', {
+            promoted: result.promoted_students,
+            finished: result.finished_students,
+            withdrawn: result.withdrawn_students,
+            year: result.academic_year.name,
+          })}
+        </Alert>
+      ) : (
+        <div className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label={t('groups.yearName')}>{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
+            <Field label={t('groups.startDate')}>{(id) => <TextInput id={id} type="date" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
+            <Field label={t('groups.endDate')}>{(id) => <TextInput id={id} type="date" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+          </div>
+          <Alert kind="info">{t('promotion.explain')}</Alert>
+          {details.isPending ? (
+            <Spinner />
+          ) : (
+            (details.data ?? []).map((g) => (
+              <section key={g.id} className="rounded-2xl border border-gray-200 p-4">
+                <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="font-black text-gray-900">
+                    {g.name} <span className="text-xs font-bold text-[var(--color-brand)]">{g.level}</span>
+                    {g.level.startsWith('4') && <Badge tone="gray">{t('promotion.finishes')}</Badge>}
+                  </p>
+                  {!g.level.startsWith('4') && (
+                    <Select aria-label={t('promotion.nextTutor', { group: g.name })} value={tutorByGroup[g.id] ?? ''} onChange={(e) => setTutorByGroup({ ...tutorByGroup, [g.id]: e.target.value })} className="sm:max-w-xs">
+                      <option value="">{t('promotion.sameTutor', { name: g.tutor?.full_name ?? '—' })}</option>
+                      {(tutors.data?.items ?? []).map((u) => <option key={u.id} value={u.id}>{u.full_name}</option>)}
+                    </Select>
+                  )}
+                </div>
+                <ul className="grid gap-1 sm:grid-cols-2">
+                  {g.students.map((s) => (
+                    <li key={s.id}>
+                      <label className={`flex min-h-11 items-center gap-3 rounded-xl px-2 text-sm ${excluded.includes(s.id) ? 'bg-red-50 text-red-800' : ''}`}>
+                        <input
+                          type="checkbox"
+                          className="h-5 w-5 accent-indigo-600"
+                          checked={!excluded.includes(s.id)}
+                          onChange={(e) => setExcluded(e.target.checked ? excluded.filter((id) => id !== s.id) : [...excluded, s.id])}
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate font-bold">{s.full_name}</span>
+                          {excluded.includes(s.id) && <span className="text-[11px] font-black uppercase">{t('promotion.willWithdraw')}</span>}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+      )}
     </Modal>
   );
 }

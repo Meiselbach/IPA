@@ -57,7 +57,26 @@
     "spaces": "Rooms",
     "reports": "Reports",
     "settings": "Settings",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "quick": "Quick access",
+    "timetable": "Weekly timetable",
+    "short": {
+      "schedule": "Timetable",
+      "history": "Record",
+      "teaching": "Rooms",
+      "followUp": "Follow-up",
+      "proposals": "Activities",
+      "students": "Students",
+      "slots": "Slots",
+      "dashboard": "Home",
+      "timetable": "Timetable",
+      "users": "Users",
+      "groups": "Groups",
+      "spaces": "Rooms",
+      "reports": "Reports",
+      "settings": "Settings",
+      "audit": "Audit"
+    }
   },
   "auth": {
     "welcome": "Welcome",
@@ -114,29 +133,6 @@
     "sessionsRevoked": "All other sessions were signed out.",
     "roles": "Roles"
   },
-  "status": {
-    "ASSIGNED": "Assigned",
-    "IN_PROGRESS": "In progress",
-    "COMPLETED": "Completed",
-    "INCOMPLETE": "Closed",
-    "DRAFT": "Draft",
-    "PUBLISHED": "Published",
-    "ARCHIVED": "Archived",
-    "INVITED": "Invited",
-    "ACTIVE": "Active",
-    "DEACTIVATED": "Deactivated",
-    "OPEN": "Open",
-    "CANCELLED": "Cancelled"
-  },
-  "statusPlural": {
-    "ASSIGNED": "Assigned",
-    "IN_PROGRESS": "In progress",
-    "COMPLETED": "Completed",
-    "INCOMPLETE": "Closed",
-    "DRAFT": "Drafts",
-    "PUBLISHED": "Published",
-    "ARCHIVED": "Archived"
-  },
   "assignment": {
     "start": "Mark in progress",
     "complete": "Completed",
@@ -153,7 +149,8 @@
     "closedAt": "Closed on",
     "classesDone": "Classes attended",
     "planned": "Planned",
-    "assignedBy": "Assigned by"
+    "assignedBy": "Assigned by",
+    "upcoming": "Upcoming bookings"
   },
   "schedule": {
     "title": {
@@ -200,7 +197,11 @@
     "noInProgress": "You have no activities in progress yet.",
     "classesSummary": "{{done}} classes attended · {{planned}} planned",
     "historyTitle": "My IPA history",
-    "historySubtitle": "All your activities: assigned, in progress, completed and closed."
+    "historySubtitle": "All your activities: assigned, in progress, completed and closed.",
+    "portal": "Student portal",
+    "openProposals": "My ongoing activities",
+    "openProposalsHint": "Choose one when you book a room, or leave it pending: the teacher will decide.",
+    "noOpenProposals": "You have no ongoing activities yet."
   },
   "teaching": {
     "scheduleTitle": "Teaching timetable",
@@ -241,18 +242,29 @@
     "types": {
       "ASSIGNMENT_CREATED": "You have been assigned “{{activity_title}}”. Choose the days on your timetable.",
       "ASSIGNMENT_COMPLETED": "“{{activity_title}}” has been marked as completed.",
-      "ASSIGNMENT_INCOMPLETE": "“{{activity_title}}” has been closed."
+      "ASSIGNMENT_INCOMPLETE": "“{{activity_title}}” has been closed.",
+      "SCHEDULE_CANCELLED": "Your booking on {{date}} in {{space_name}} was cancelled.",
+      "TEACHER_SUBSTITUTION": "On {{date}} in {{space_name}} a substitute teacher will be there: {{teacher_name}}."
     }
   },
   "dashboard": {
     "title": "School dashboard",
-    "subtitle": "{{students}} students · {{placements}} active timetable placements",
-    "activeUsers": "Active users",
+    "subtitle": "Overview of the school and IPA activity.",
     "assignments": "Assigned IPAs",
     "activities": "Activities",
-    "spaces": "Rooms",
     "assignmentsByStatus": "Assignments by status",
-    "activitiesByStatus": "Activities by status"
+    "activitiesByStatus": "Activities by status",
+    "students": "Students",
+    "upcomingBookings": "Upcoming bookings",
+    "attendedSessions": "Sessions attended",
+    "withoutProposal": "Students without an ongoing activity",
+    "withoutProposalHint_one": "{{count}} student",
+    "withoutProposalHint_other": "{{count}} students",
+    "everyoneHasProposal": "Every student has an ongoing activity.",
+    "activeUsers_one": "{{count}} active user",
+    "activeUsers_other": "{{count}} active users",
+    "spaces_one": "{{count}} room",
+    "spaces_other": "{{count}} rooms"
   },
   "users": {
     "title": "Users",
@@ -287,13 +299,16 @@
     "preview": "Preview",
     "importConfirm": "Import and send invitations",
     "importDone_one": "{{count}} user created.",
-    "importDone_other": "{{count}} users created."
+    "importDone_other": "{{count}} users created.",
+    "fullName": "Full name",
+    "group": "Group"
   },
   "import": {
     "email": {
       "invalid": "Invalid email",
       "exists": "Already exists",
-      "duplicate_in_file": "Repeated in file"
+      "duplicate_in_file": "Repeated in file",
+      "required": "Email missing"
     },
     "full_name": {
       "invalid": "Invalid name"
@@ -309,6 +324,19 @@
       "ok": "OK",
       "error": "Error",
       "created": "Created"
+    },
+    "student": {
+      "not_found": "Student not found",
+      "ambiguous": "More than one student has this name"
+    },
+    "date": {
+      "invalid": "Invalid date"
+    },
+    "activity": {
+      "invalid": "Invalid activity"
+    },
+    "minutes": {
+      "invalid": "Invalid minutes"
     }
   },
   "groups": {
@@ -340,7 +368,10 @@
     "members_one": "{{count}} student",
     "members_other": "{{count}} students",
     "noMembers": "This group has no students yet.",
-    "removeStudent": "Remove {{name}} from the group"
+    "removeStudent": "Remove {{name}} from the group",
+    "level": "Level",
+    "noLevel": "No level",
+    "confirmRemoveStudent": "Remove {{name}} from the group? The record is kept."
   },
   "activities": {
     "title": "IPA activities",
@@ -375,7 +406,24 @@
     "followUpSubtitle": "Chosen timetables and IPA status of students.",
     "noAssignments": "No assignments.",
     "timetable": "Timetable",
-    "noTimetable": "No timetable chosen"
+    "noTimetable": "No timetable chosen",
+    "aLaCarta": "A la carta",
+    "aLaCartaTitle": "“A la carta” activities",
+    "aLaCartaSubtitle": "One per area and year. Teachers can choose it in any room of the area.",
+    "aLaCartaHint": "Any room of the area",
+    "aLaCartaFixed": "Title, area and year of an “A la carta” activity follow its area; only the description can change.",
+    "assignedCount_one": "{{count}} student",
+    "assignedCount_other": "{{count}} students",
+    "present": "Present",
+    "start": "Start",
+    "finish": "Finish",
+    "teacherStarts": "A teacher will start it.",
+    "confirmFinish": "Finish “{{title}}”? It can no longer be assigned.",
+    "moved": {
+      "PROPOSED": "Activity presented.",
+      "IN_PROGRESS": "Activity started.",
+      "COMPLETED": "Activity finished."
+    }
   },
   "spaces": {
     "title": "Rooms",
@@ -406,7 +454,22 @@
     "withoutTitle_one": "Students without an active IPA ({{count}})",
     "withoutTitle_other": "Students without an active IPA ({{count}})",
     "withoutSubtitle": "Students with no assigned or in-progress activity.",
-    "allHaveAssignments": "Every student has at least one active IPA."
+    "allHaveAssignments": "Every student has at least one active IPA.",
+    "recordTitle": "A student’s record",
+    "recordSubtitle": "View and export as PDF, Excel or CSV.",
+    "recordSearch": "Search by name, email or IDALU",
+    "exportRecords": "Export records (CSV)",
+    "importTitle": "Import students and history",
+    "importSubtitle": "XLSX template with “Alumnes” and “Historial” sheets.",
+    "importTemplate": "Alumnes: Full name, Email, IDALU, Group, Status. Historial: Email (or IDALU or Student), Date, Activity, Area, Minutes. It is checked first; nothing is saved until you confirm.",
+    "importFile": "XLSX file",
+    "importPreview": "Check the file",
+    "importApply": "Import",
+    "importEmpty": "Choose a file to start.",
+    "importHasErrors_one": "{{count}} row has errors: fix the file.",
+    "importHasErrors_other": "{{count}} rows have errors: fix the file.",
+    "importReady": "All good: {{students}} students and {{sessions}} sessions ready to import.",
+    "importDone": "Import done: {{students}} students and {{sessions}} sessions."
   },
   "settings": {
     "title": "Settings",
@@ -741,5 +804,198 @@
       "has_bookings": "The slot has future bookings: its room cannot change.",
       "not_found": "Slot not found."
     }
+  },
+  "status": {
+    "assignment": {
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Finished",
+      "INCOMPLETE": "Closed"
+    },
+    "activity": {
+      "DRAFT": "Draft",
+      "PROPOSED": "Presented",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Finished"
+    },
+    "user": {
+      "INVITED": "Invited",
+      "ACTIVE": "Active",
+      "DEACTIVATED": "Withdrawn"
+    }
+  },
+  "statusPlural": {
+    "assignment": {
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Finished",
+      "INCOMPLETE": "Closed"
+    },
+    "activity": {
+      "DRAFT": "Drafts",
+      "PROPOSED": "Presented",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Finished"
+    }
+  },
+  "booking": {
+    "intro": "Choose the day you will go to a room. You can leave the activity pending and decide later.",
+    "roomsAvailable_one": "{{count}} room available",
+    "roomsAvailable_other": "{{count}} rooms available",
+    "pastDay": "Past day",
+    "pendingProposal": "Activity still to decide",
+    "noDays": "There are no IPA days this week.",
+    "noRoomsThisDay": "No rooms available on this day.",
+    "proposal": "Activity",
+    "bookHere": "Book here",
+    "saveProposal": "Save activity",
+    "cancel": "Cancel booking",
+    "confirmCancel": "Cancel this booking?",
+    "created": "Booked for {{date}}.",
+    "cancelled": "Booking cancelled. You can choose another slot.",
+    "proposalSaved": "Activity saved on the booking.",
+    "attended": "Attendance recorded"
+  },
+  "timetable": {
+    "title": "Weekly timetable",
+    "subtitle": "Which rooms open each day and with which teacher; one-off closures and substitutions.",
+    "tabWeek": "This week",
+    "tabTemplate": "Base timetable",
+    "closed": "Closed",
+    "full": "Full",
+    "available": "Available",
+    "substitute": "Substitute",
+    "places": "{{occupancy}}/{{capacity}} places",
+    "noSlotsDay": "No slots on this day.",
+    "emptyWeek": "No slots this week. Set up the base timetable.",
+    "changesTitle": "Closures and substitutions",
+    "changesSubtitle": "One-off changes this week.",
+    "noChanges": "No changes this week.",
+    "closedRoom": "room closed",
+    "cancelledSlot": "slot cancelled",
+    "substitutedBy": "substitute: {{name}}",
+    "undo": "Undo",
+    "confirmUndo": "Undo this change? Cancelled bookings are not restored.",
+    "openRoster": "See the student list",
+    "reason": "Reason",
+    "reasonHint": "Shown to the affected students.",
+    "substitution": "Substitute teacher",
+    "substituteTeacher": "Substitute teacher",
+    "saveSubstitute": "Save substitute",
+    "cancelSlot": "Cancel slot",
+    "closeRoom": "Close room",
+    "confirmCancelSlot": "Cancel this slot? Bookings are cancelled and students are notified.",
+    "confirmCloseRoom": "Close the room at this date and time? Bookings are cancelled and students are notified.",
+    "notifyHint": "Students with a booking are notified of every change.",
+    "closureDone_one": "Room closed. {{count}} booking cancelled.",
+    "closureDone_other": "Room closed. {{count}} bookings cancelled.",
+    "slotCancelledDone_one": "Slot cancelled. {{count}} booking cancelled.",
+    "slotCancelledDone_other": "Slot cancelled. {{count}} bookings cancelled.",
+    "substituteDone_one": "Substitute saved. {{count}} student notified.",
+    "substituteDone_other": "Substitute saved. {{count}} students notified.",
+    "templateTitle": "Base timetable per school year",
+    "templateSubtitle": "Each room open on a weekday has a teacher. It repeats every week.",
+    "generate": "Generate missing slots",
+    "generated_one": "{{count}} slot created.",
+    "generated_other": "{{count}} slots created.",
+    "addSlot": "Open the room",
+    "removeSlot": "Remove slot",
+    "confirmRemoveSlot": "Remove this slot? If it has bookings it is deactivated and history is kept.",
+    "reactivate": "Reactivate",
+    "slotSaved": "Slot saved.",
+    "slotRemoved": "Slot removed.",
+    "noRooms": "No rooms available. Create them under “Rooms”.",
+    "teacher": "Teacher"
+  },
+  "teacher": {
+    "portal": "Teacher portal",
+    "scheduleTitle": "My rooms",
+    "scheduleSubtitle": "Pick a day and a room to take attendance and set the activities.",
+    "futureRoster": "Attendance cannot be taken for a future date yet.",
+    "studentsBooked_one": "{{count}} student",
+    "studentsBooked_other": "{{count}} students",
+    "chooseProposal": "Activity for {{name}}",
+    "chooseProposalPlaceholder": "Choose the activity…",
+    "studentProposals": "Student’s activities",
+    "roomProposals": "Other activities in this room",
+    "markPresent": "Mark present",
+    "present": "Present",
+    "finish": "Finish",
+    "close": "Close",
+    "remove": "Remove",
+    "confirmFinish": "Mark the activity as finished?",
+    "confirmClose": "Close the activity without finishing it?",
+    "confirmRemove": "Remove this booking from the slot?",
+    "attendanceSaved": "Attendance recorded.",
+    "attendanceRemoved": "Attendance removed.",
+    "proposalFinished": "Activity finished.",
+    "proposalClosed": "Activity closed.",
+    "bookingRemoved": "Booking removed from the slot.",
+    "noBookings": "No students booked in this slot."
+  },
+  "tutor": {
+    "portal": "Tutor portal",
+    "studentsTitle": "Students",
+    "studentsSubtitle": "All students of the school. Open records and assign rooms for your own group.",
+    "searchPlaceholder": "Search by name or IDALU",
+    "filter": "Group filter",
+    "myGroup": "My group",
+    "allGroups": "All groups",
+    "ownGroup": "My group",
+    "otherTutor": "Another tutor",
+    "record": "Record",
+    "assignRoom": "Assign room",
+    "assignRoomHint": "Choose the rooms the student may go to; they will book the day themselves.",
+    "noRestriction": "With no room selected, the student can book any room.",
+    "places_one": "{{count}} place",
+    "places_other": "{{count}} places",
+    "roomsSaved": "Rooms assigned to {{name}}.",
+    "edit": "Edit",
+    "editStudent": "Academic data",
+    "idaluHint": "Student identifier used by the education department (optional).",
+    "activeStudent": "Active student",
+    "withdrawHint": "Withdrawing deactivates the account; the record is kept.",
+    "studentSaved": "Student data saved.",
+    "noStudents": "No students found.",
+    "scheduleTitle": "IPA slots",
+    "scheduleSubtitle": "Every room of the school per day and who booked it.",
+    "fromMyGroup_one": "{{count}} from your group",
+    "fromMyGroup_other": "{{count}} from your group"
+  },
+  "record": {
+    "title": "IPA record",
+    "myTitle": "My record",
+    "mySubtitle": "Hours count once the teacher records attendance.",
+    "totalHours": "Hours done",
+    "sessions": "Sessions",
+    "proposals": "Activities",
+    "currentGroup": "Current group",
+    "downloadPdf": "Printable PDF",
+    "downloadXlsx": "Excel",
+    "downloadCsv": "CSV",
+    "byAmbit": "Hours per area",
+    "noHours": "No hours recorded yet.",
+    "byCourse": "Record by course",
+    "byCourseHint": "Activities grouped by level.",
+    "dates": "Start: {{start}} · End: {{end}}",
+    "ongoing": "ongoing",
+    "sessionsHours_one": "{{count}} session · {{hours}} h",
+    "sessionsHours_other": "{{count}} sessions · {{hours}} h",
+    "noProposals": "No activities in the record yet.",
+    "sessionsDone": "Sessions attended",
+    "noSessions": "No attendance recorded yet."
+  },
+  "promotion": {
+    "open": "Close the year and promote",
+    "title": "Close school year {{year}}",
+    "subtitle": "Promote students to the next year.",
+    "explain": "The new year is created (as current), the base timetable and “A la carta” activities are copied, each group moves up a level and 4th year finishes. Untick students who do not continue: they are withdrawn. Records are kept.",
+    "finishes": "Finishes",
+    "nextTutor": "Next tutor for {{group}}",
+    "sameTutor": "Same tutor ({{name}})",
+    "willWithdraw": "Does not continue · will be withdrawn",
+    "submit": "Close the year and promote",
+    "submitWithExceptions_one": "Promote · {{count}} exception",
+    "submitWithExceptions_other": "Promote · {{count}} exceptions",
+    "confirm": "Close {{year}} and open {{next}}? This cannot be undone from the app.",
+    "done": "School year {{year}} opened: {{promoted}} students promoted, {{finished}} finished and {{withdrawn}} withdrawn."
   }
 }

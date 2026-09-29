@@ -58,13 +58,22 @@ describe('translations', () => {
     expect(missing).toEqual([]);
   });
 
-  it('translates every permission code and status used by the API', () => {
-    const statuses = ['ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'INCOMPLETE', 'DRAFT', 'PUBLISHED', 'ARCHIVED', 'INVITED', 'ACTIVE', 'DEACTIVATED', 'OPEN', 'CANCELLED'];
-    for (const status of statuses) expect(catalogs.ca.has(`status.${status}`), status).toBe(true);
+  it('translates every status, role and notification type used by the API', () => {
+    const statuses: Record<string, string[]> = {
+      assignment: ['IN_PROGRESS', 'COMPLETED', 'INCOMPLETE'],
+      activity: ['DRAFT', 'PROPOSED', 'IN_PROGRESS', 'COMPLETED'],
+      user: ['INVITED', 'ACTIVE', 'DEACTIVATED'],
+    };
+    for (const [kind, values] of Object.entries(statuses)) {
+      for (const status of values) {
+        expect(catalogs.ca.has(`status.${kind}.${status}`), `${kind}.${status}`).toBe(true);
+        if (kind !== 'user') expect(catalogs.ca.has(`statusPlural.${kind}.${status}`), `plural ${kind}.${status}`).toBe(true);
+      }
+    }
     for (const role of ['SCHOOL_ADMIN', 'TEACHER', 'TUTOR', 'STUDENT']) {
       expect(catalogs.ca.has(`systemRoles.${role}`), role).toBe(true);
     }
-    for (const type of ['ASSIGNMENT_CREATED', 'ASSIGNMENT_COMPLETED', 'ASSIGNMENT_INCOMPLETE']) {
+    for (const type of ['ASSIGNMENT_CREATED', 'ASSIGNMENT_COMPLETED', 'ASSIGNMENT_INCOMPLETE', 'SCHEDULE_CANCELLED', 'TEACHER_SUBSTITUTION']) {
       expect(catalogs.ca.has(`notifications.types.${type}`), type).toBe(true);
     }
   });

@@ -98,3 +98,5 @@ class StudentOut(Schema):
     email: str
     status: str
     groups: list[StudentGroupOut]
+    # True when the student belongs to a group the caller tutors (current academic year).
+    is_tutee: bool

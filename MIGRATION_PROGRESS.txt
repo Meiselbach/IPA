@@ -1,52 +1,66 @@
 IPA PLATFORM - MIGRATION PROGRESS
 =================================
-Last updated: 2026-09-29 (session 1, checkpoint 2)
-Working branch: develop/python-platform   Default branch: main
+Last updated: 2026-09-29 (session 2 start - state as of checkpoint 3, commit 68fbf3d)
+Working branch: develop/python-platform   Default branch: main (nothing merged yet)
 Reference repo (read-only): C:\Users\lukas\Work\IPA  (github.com/Meiselbach/IPA---Angeleta-Ferrer)
 This repo: C:\Users\lukas\Work\ipa-platform  (github.com/Meiselbach/IPA)
 
 CURRENT OBJECTIVE
 -----------------
 Rebuild the IPA application as a secure multi-school product: Django 5.2 LTS + Django Ninja
-backend (Python 3.14), existing React/TypeScript frontend adapted to a generated API client.
+backend (Python 3.14), React/TypeScript frontend on a generated API client.
+Session 2 goals: tutor visibility correction (all students of own school), Catalan then
+Spanish/English translations, build + run frontend against backend, end-to-end workflow
+testing for admin/tutor/teacher/student in both synthetic schools, fix integration errors.
 
 COMPLETED
 ---------
-[x] Inventory of the reference app: docs/migration/feature-inventory.md
-[x] Migration matrix (retain/redesign/replace/remove): docs/migration/migration-matrix.md
-[x] ADRs 0001-0008 (framework, auth, tenancy, authorization, migration, deployment, AI, i18n)
-[x] Backend skeleton: config/ (validated env via pydantic-settings), 10 Django apps under ipa/
-[x] Data model with school_id on every school-owned table (22 tables)
-[x] Isolation migrations: RLS policy per table, composite (school_id, fk) foreign keys,
-    enrollment consistency FKs, append-only audit table (trigger), school table policies
-[x] Least-privilege grants applied after every migrate (ipa/core/grants.py)
-[x] Runtime role safety check at startup in shared envs (config/wsgi.py)
-[x] Request pipeline: request id, security headers (CSP, no-store on /api), one transaction per
-    request with school context (SET LOCAL app.school_id), absolute session lifetime
-[x] Auth: server-side sessions, CSRF, Argon2, activation/reset tokens (hashed, single use,
-    fragment links), login throttling (hashed keys), change password, revoke sessions
-[x] Deny-by-default permissions (@requires / @public), scoped selectors (own/taught/group/all)
-[x] API: 91 operations (see /api/v1/docs when running). Domains: auth, users, roles, school
-    settings, time slots, ambits, academic years, terms, groups, students, spaces, activities,
-    sessions, assignments, enrollments, attendance/presence, schedule (me/board/roster),
-    notifications, reports (dashboard, without-assignment, CSV), audit events
+Backend (checkpoints 1-2)
+[x] Inventory, migration matrix, ADRs 0001-0008 (docs/)
+[x] Django project, validated env (config/env.py), 10 apps under backend/ipa/
+[x] school_id on every school-owned table; RLS policy per table; composite same-school FKs;
+    enrollment consistency FKs; append-only audit table; school table policies
+[x] Least-privilege grants after every migrate; runtime-role safety check at startup
+[x] Request pipeline: request id, CSP/no-store headers, one transaction per request with
+    SET LOCAL app.school_id, absolute session lifetime
+[x] Auth: server-side sessions, CSRF, Argon2, activation/reset tokens (hashed, single-use,
+    URL-fragment links), login throttling, change password, revoke other sessions
+[x] Deny-by-default permissions (@requires/@public) and scoped selectors (own/taught/group/all)
+[x] API: 67 paths / 91 operations covering all reference workflows + new admin features
+[x] Management commands: create_school, seed_demo, delete_school, check_isolation,
+    export_openapi, housekeeping (owner-mode router for platform work)
+[x] 104 tests (91% coverage) incl. RLS, API isolation, authorization matrix, concurrency
+Frontend (checkpoint 3, WIP)
+[x] frontend/: React 19, Vite 8, Tailwind 4, TanStack Query, react-router 8, i18next,
+    openapi-fetch; TypeScript pinned ~5.9 (TS 7 not supported by openapi-typescript/ts-eslint)
+[x] Typed client generated from frontend/openapi.json -> src/api/schema.d.ts
+[x] Pages: school picker, login, activation, forgot/reset, account; student schedule/history;
+    teacher board/follow-up; tutor board/students/assign+start; admin dashboard, users
+    (invite/import/edit), groups (years/terms/groups/members), activities (CRUD, sessions,
+    assign, follow-up), spaces, reports, settings (school, slots, ambits, roles), audit,
+    school-wide schedule board
+[x] tsc --noEmit and eslint clean
 
 DECISIONS (see docs/adr)
 ------------------------
 - Django + Ninja chosen over DRF/FastAPI: typed schemas, OpenAPI 3.1, mature security primitives.
 - Users are school-scoped (unique per school+email). Teachers in 2 schools need 2 accounts (v1).
-- Tutor timetable shows only the tutor's own students (reference showed whole school).
+- Tutor visibility: CHANGED in session 2 per school request -> see "Session 2" below.
 - Capacity not enforced by default (reference behaviour); per-school setting enforce_capacity.
-- Attendance is now per date (reference stored one timestamp per placement).
+- Attendance is per date (reference stored one timestamp per placement).
 - Closing an assignment ends its placements (reference blocked those weekdays forever - bug).
 - Removing a placement keeps the row (removed_at) so attendance history survives.
 - Emails: dict-based ca/es/en templates (no gettext toolchain needed on Windows).
+- CI workflow parked in ci/github-actions-ci.yml: the push credential lacks GitHub's
+  `workflow` permission (see ci/README.md).
 
 LOCAL ENVIRONMENT (this machine)
 --------------------------------
 - Portable PostgreSQL 17.11 at C:\Users\lukas\Work\.ipa-local\postgres (outside both repos),
-  listening on 127.0.0.1:55432. Superuser password in .ipa-local\postgres\superuser.pw.
+  127.0.0.1:55432. Superuser password in .ipa-local\postgres\superuser.pw.
   Start: .ipa-local\postgres\pgsql\bin\pg_ctl.exe -D .ipa-local\postgres\data -l server.log start
+- Portable Node 24.21 (checksum verified) at C:\Users\lukas\Work\.ipa-local\node.
+  Git Bash: export PATH=/c/Users/lukas/Work/.ipa-local/node:$PATH
 - Roles: ipa_owner (migrations), ipa_app (runtime, NOBYPASSRLS). DB: ipa.
 - backend/.env (git-ignored) generated with random secrets; not in any commit.
 - Python via uv (python -m uv ...). Docker is NOT installed on this machine.
@@ -54,28 +68,25 @@ LOCAL ENVIRONMENT (this machine)
 DATABASE MIGRATION STATUS
 -------------------------
 - Local DB 'ipa': all migrations applied (up to assignments.0003).
-- Supabase: untouched. Legacy Prisma tables untouched. No data imported yet.
+- Supabase: untouched. Legacy Prisma tables untouched. No data imported.
 
-COMMANDS RUN / RESULTS
-----------------------
-- ruff format --check / ruff check: clean.  mypy --strict (93 files): no issues.
-- pytest: 104 passed, coverage 91% (auth, route coverage, RLS isolation, API isolation,
-  authorization matrix, workflows, concurrency with real threads, platform/config).
-- pip-audit (runtime deps): no known vulnerabilities.
-- manage.py check_isolation: OK (21 school-scoped tables protected).
-- manage.py seed_demo: creates institut-demo-nord / institut-demo-sud (synthetic, .test domain).
-- OpenAPI exported to frontend/openapi.json (67 paths / 91 operations).
+COMMANDS RUN / RESULTS (end of session 1)
+-----------------------------------------
+- Backend: ruff clean, mypy strict clean, 104 tests passed, pip-audit clean,
+  check_isolation OK (21 tables), seed_demo OK.
+- Frontend: npm audit 0 vulnerabilities, tsc clean, eslint clean. Not yet built or run.
 
 KNOWN PROBLEMS / OPEN ITEMS
 ---------------------------
-- Frontend not migrated yet (CI frontend job is skipped until frontend/package.json exists).
-- import_legacy tool not written yet.
-- CI workflow committed but not yet observed running on GitHub (first push of it).
+- Translation files src/i18n/locales/{ca,es,en}.json are empty placeholders.
+- Frontend not built, not tested, not run against the backend yet.
+- import_legacy tool, Docker files, most docs, FREE_SERVICES.md not written yet.
+- CI not active (workflow permission).
 
 SECURITY CONCERNS
 -----------------
 - Reference repo contains realistic names in prisma/seed.ts and shared password123 accounts;
-  treat the reference Supabase project as test-only. See docs/security (to be written).
+  treat the reference Supabase project as test-only.
 
 ASSUMPTIONS
 -----------
@@ -84,7 +95,7 @@ ASSUMPTIONS
 
 NEXT RECOMMENDED ACTIONS
 ------------------------
-1. Frontend migration (generated client, i18n ca/es/en, cookie sessions, all journeys).
-2. import_legacy tool + tests against a copy of the Prisma schema.
-3. Docker Compose / Dockerfile, documentation set, FREE_SERVICES.md, Supabase guide.
-4. Deployment proposal for synthetic evaluation (requires owner approval).
+1. Tutor visibility correction (backend, docs, frontend, tests).
+2. Translations ca -> es -> en + key-parity test.
+3. Build/run frontend against backend; end-to-end workflows for all roles in both schools.
+4. import_legacy, Docker, docs, FREE_SERVICES.md, CI activation, deployment proposal.

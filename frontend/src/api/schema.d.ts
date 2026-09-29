@@ -2230,6 +2230,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Is Tutee */
+            is_tutee: boolean;
             /** Status */
             status: string;
         };
@@ -9125,6 +9127,7 @@ export interface operations {
                 search?: string | null;
                 group_id?: string | null;
                 academic_year_id?: string | null;
+                tutees_only?: boolean;
             };
             header?: never;
             path?: never;

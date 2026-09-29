@@ -2733,6 +2733,10 @@
             "title": "Id",
             "type": "string"
           },
+          "is_tutee": {
+            "title": "Is Tutee",
+            "type": "boolean"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -2743,7 +2747,8 @@
           "full_name",
           "email",
           "status",
-          "groups"
+          "groups",
+          "is_tutee"
         ],
         "title": "StudentOut",
         "type": "object"
@@ -12212,6 +12217,16 @@
                 }
               ],
               "title": "Academic Year Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tutees_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Tutees Only",
+              "type": "boolean"
             }
           }
         ],

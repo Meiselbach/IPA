@@ -33,6 +33,12 @@ function StartAssigned() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [error, setError] = useState('');
+  const { can } = useAuth();
+  const tutees = useQuery({
+    queryKey: ['students', 'tutees'],
+    queryFn: async () => unwrap(await api.GET('/api/v1/students', { params: { query: { tutees_only: true, limit: 200 } } })),
+    enabled: !can(P.assignmentsStartAll),
+  });
   const assigned = useQuery({
     queryKey: ['assignments', 'assigned'],
     queryFn: async () => unwrap(await api.GET('/api/v1/assignments', { params: { query: { status: 'ASSIGNED', limit: 200 } } })),
@@ -46,7 +52,8 @@ function StartAssigned() {
     },
     onError: (err) => setError(errorMessage(t, err)),
   });
-  const items = assigned.data?.items ?? [];
+  const tuteeIds = new Set((tutees.data?.items ?? []).map((s) => s.id));
+  const items = (assigned.data?.items ?? []).filter((a) => can(P.assignmentsStartAll) || tuteeIds.has(a.student.id));
   return (
     <Card>
       <CardHeader title={t('tutoring.startTitle')} subtitle={t('tutoring.startSubtitle')} />

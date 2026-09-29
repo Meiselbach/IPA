@@ -1,1 +1,601 @@
-{}
+{
+  "app": {
+    "name": "Itineraris Personals d'Aprenentatge",
+    "shortName": "Plataforma"
+  },
+  "common": {
+    "actions": "Accions",
+    "add": "Afegeix",
+    "allGroups": "Tots els grups",
+    "cancel": "Cancel·la",
+    "choose": "Tria…",
+    "close": "Tanca",
+    "continue": "Continua",
+    "create": "Crea",
+    "delete": "Elimina",
+    "deleted": "S'ha eliminat correctament.",
+    "edit": "Edita",
+    "group": "Grup",
+    "loading": "S'està carregant…",
+    "next": "Següent",
+    "noStudents": "No hi ha alumnes per mostrar.",
+    "pendingSpace": "Espai pendent",
+    "previous": "Anterior",
+    "save": "Desa",
+    "saved": "Els canvis s'han desat.",
+    "search": "Cerca",
+    "searchStudents": "Nom, correu o grup…",
+    "selectStudent": "Selecciona un alumne",
+    "student": "Alumne",
+    "total_one": "{{count}} en total",
+    "total_other": "{{count}} en total",
+    "view": "Mostra"
+  },
+  "nav": {
+    "main": "Navegació principal",
+    "skipToContent": "Salta al contingut",
+    "openMenu": "Obre el menú",
+    "section": {
+      "student": "Alumnat",
+      "teaching": "Docència",
+      "tutoring": "Tutoria",
+      "admin": "Administració"
+    },
+    "mySchedule": "El meu horari",
+    "myHistory": "El meu historial",
+    "teachingSchedule": "Horari docent",
+    "followUp": "Seguiment",
+    "myActivities": "Les meves propostes",
+    "tutoringSchedule": "Horari del centre",
+    "tutees": "Alumnat",
+    "assign": "Assignar propostes",
+    "dashboard": "Tauler",
+    "schoolSchedule": "Horari del centre",
+    "users": "Usuaris",
+    "groups": "Cursos i grups",
+    "activities": "Propostes IPA",
+    "spaces": "Espais",
+    "reports": "Informes",
+    "settings": "Configuració",
+    "audit": "Registre d'auditoria"
+  },
+  "auth": {
+    "welcome": "Benvingut/da",
+    "email": "Correu electrònic",
+    "password": "Contrasenya",
+    "login": "Inicia la sessió",
+    "logout": "Tanca la sessió",
+    "forgotPassword": "Has oblidat la contrasenya?",
+    "goToLogin": "Torna a l'inici de sessió",
+    "newPassword": "Contrasenya nova",
+    "confirmPassword": "Repeteix la contrasenya",
+    "passwordHint": "Mínim {{min}} caràcters. Evita contrasenyes habituals o només numèriques.",
+    "passwordMismatch": "Les contrasenyes no coincideixen.",
+    "unknownSchool": "No hem trobat aquest centre. Comprova l'enllaç que t'ha facilitat el centre.",
+    "chooseSchool": "Tria el teu centre",
+    "schoolCode": "Codi del centre",
+    "schoolCodeIntro": "Escriu el codi del teu centre (apareix a l'enllaç d'accés que t'ha enviat el centre).",
+    "privacyNotice": "Aquesta plataforma tracta dades del teu centre educatiu. El centre és el responsable del tractament; consulta'n la informació de protecció de dades.",
+    "activate": {
+      "title": "Activa el teu compte",
+      "intro": "Hola, {{name}}. Tria una contrasenya per activar el teu compte.",
+      "submit": "Activa el compte",
+      "done": "El compte s'ha activat. Ja pots iniciar la sessió.",
+      "askAgain": "Demana al centre que t'enviï un enllaç nou."
+    },
+    "forgot": {
+      "title": "Recupera la contrasenya",
+      "intro": "Escriu el teu correu. Si hi ha un compte associat, rebràs un enllaç per triar una contrasenya nova.",
+      "submit": "Envia l'enllaç",
+      "sent": "Si el correu correspon a un compte, rebràs un missatge amb les instruccions en uns minuts."
+    },
+    "reset": {
+      "title": "Tria una contrasenya nova",
+      "submit": "Desa la contrasenya",
+      "done": "La contrasenya s'ha canviat i s'han tancat totes les sessions obertes."
+    }
+  },
+  "account": {
+    "title": "El meu compte",
+    "preferences": "Preferències",
+    "language": "Idioma",
+    "changePassword": "Canvia la contrasenya",
+    "currentPassword": "Contrasenya actual",
+    "passwordChanged": "La contrasenya s'ha canviat. Les altres sessions s'han tancat.",
+    "security": "Seguretat",
+    "revokeHint": "Tanca la sessió en tots els altres dispositius (per exemple, un ordinador compartit).",
+    "revokeOthers": "Tanca les altres sessions",
+    "sessionsRevoked": "S'han tancat totes les altres sessions.",
+    "roles": "Rols"
+  },
+  "status": {
+    "ASSIGNED": "Assignada",
+    "IN_PROGRESS": "En curs",
+    "COMPLETED": "Finalitzada",
+    "INCOMPLETE": "Tancada",
+    "DRAFT": "Esborrany",
+    "PUBLISHED": "Publicada",
+    "ARCHIVED": "Arxivada",
+    "INVITED": "Convidat",
+    "ACTIVE": "Actiu",
+    "DEACTIVATED": "Desactivat",
+    "OPEN": "Oberta",
+    "CANCELLED": "Cancel·lada"
+  },
+  "statusPlural": {
+    "ASSIGNED": "Assignades",
+    "IN_PROGRESS": "En curs",
+    "COMPLETED": "Finalitzades",
+    "INCOMPLETE": "Tancades",
+    "DRAFT": "Esborranys",
+    "PUBLISHED": "Publicades",
+    "ARCHIVED": "Arxivades"
+  },
+  "assignment": {
+    "start": "Passa a en curs",
+    "complete": "Finalitzada",
+    "incomplete": "Tancada"
+  },
+  "history": {
+    "academicYear": "Curs acadèmic",
+    "allYears": "Tots els cursos",
+    "term": "Trimestre",
+    "allTerms": "Tots els trimestres",
+    "emptyStatus": "Cap proposta en aquest estat.",
+    "assignedAt": "Assignada",
+    "startedAt": "En curs des de",
+    "closedAt": "Tancament",
+    "classesDone": "Classes fetes",
+    "planned": "Planificades",
+    "assignedBy": "Assignada per"
+  },
+  "schedule": {
+    "title": {
+      "teaching": "Horari de les meves aules",
+      "tutoring": "Horari IPA del centre",
+      "school": "Horari IPA del centre"
+    },
+    "subtitle": {
+      "teaching": "Tria un dia i una aula per passar llista.",
+      "tutoring": "Tot l'alumnat del centre. Pots fer el control de presència del teu grup.",
+      "school": "Totes les aules i propostes del centre."
+    },
+    "previousWeek": "Setmana anterior",
+    "nextWeek": "Setmana següent",
+    "currentWeek": "Aquesta setmana",
+    "weekOf": "Setmana del {{date}}",
+    "noSpaces": "No hi ha aules per mostrar.",
+    "noSessions": "No hi ha propostes en aquesta aula aquest dia.",
+    "noStudents": "No hi ha alumnes en aquesta proposta.",
+    "backToProposals": "Torna a les propostes",
+    "studentCount_one": "{{count}} alumne",
+    "studentCount_other": "{{count}} alumnes",
+    "attended": "Ha assistit",
+    "present": "Present",
+    "futureDate": "No es pot passar llista d'una data futura."
+  },
+  "student": {
+    "scheduleTitle": "El meu horari IPA",
+    "scheduleSubtitle": "Col·loca les teves propostes en els dies de la setmana.",
+    "weekTitle": "Horari setmanal",
+    "noTimeSlots": "El centre encara no ha configurat cap franja horària.",
+    "chooseProposal": "Tria una proposta",
+    "emptyDay": "Dia lliure",
+    "removeFromDay": "Treu del dia",
+    "attendedThisWeek": "Has assistit aquesta setmana",
+    "places": "{{enrolled}}/{{capacity}} places",
+    "enrolled_one": "{{count}} inscrit",
+    "enrolled_other": "{{count}} inscrits",
+    "noProposals": "No tens propostes disponibles.",
+    "placed": "Proposta col·locada a l'horari.",
+    "removed": "Proposta retirada del dia.",
+    "inProgressTitle": "Propostes en curs",
+    "inProgressSubtitle": "Les que ja has començat.",
+    "noInProgress": "Encara no tens propostes en curs.",
+    "classesSummary": "{{done}} classes fetes · {{planned}} planificades",
+    "historyTitle": "El meu historial IPA",
+    "historySubtitle": "Totes les teves propostes: assignades, en curs, finalitzades i tancades."
+  },
+  "teaching": {
+    "scheduleTitle": "Horari docent",
+    "scheduleSubtitle": "Les teves aules i propostes. Obre una aula per passar llista.",
+    "followUpTitle": "Seguiment de l'alumnat",
+    "followUpSubtitle": "Alumnes amb propostes de les teves aules.",
+    "onlyYourActivities": "Només es mostren les propostes vinculades a tu."
+  },
+  "tutoring": {
+    "scheduleTitle": "Horari del centre",
+    "scheduleSubtitle": "On és cada alumne del centre durant les IPA.",
+    "studentsTitle": "Alumnat del centre",
+    "studentsSubtitle": "Consulta l'expedient IPA de qualsevol alumne del centre. Les accions només estan disponibles per al teu grup.",
+    "myTutee": "El meu grup",
+    "notYourGroup": "Aquest alumne no és del teu grup: només pots consultar-ne l'expedient.",
+    "assignTitle": "Assignar propostes",
+    "assignSubtitle": "Assigna propostes a l'alumnat del teu grup i marca-les com a en curs.",
+    "startTitle": "Passar a en curs",
+    "startSubtitle": "Propostes assignades al teu grup pendents de començar.",
+    "nothingToStart": "No hi ha propostes pendents de començar."
+  },
+  "assign": {
+    "title": "Assignar una proposta",
+    "subtitle": "Tria un alumne del teu grup i una proposta publicada.",
+    "subtitleAdmin": "Tria qualsevol alumne del centre i una proposta publicada.",
+    "activity": "Proposta IPA",
+    "notes": "Observacions",
+    "notesWarning": "Només observacions pedagògiques. No hi escriguis dades de salut ni altres dades sensibles.",
+    "submit": "Assigna la proposta",
+    "done": "La proposta s'ha assignat a l'alumne."
+  },
+  "notifications": {
+    "title_one": "Notificacions ({{count}} sense llegir)",
+    "title_other": "Notificacions ({{count}} sense llegir)",
+    "heading": "Notificacions",
+    "markAllRead": "Marca-les totes com a llegides",
+    "empty": "No tens notificacions.",
+    "types": {
+      "ASSIGNMENT_CREATED": "T'han assignat la proposta «{{activity_title}}». Tria els dies al teu horari.",
+      "ASSIGNMENT_COMPLETED": "La proposta «{{activity_title}}» s'ha marcat com a finalitzada.",
+      "ASSIGNMENT_INCOMPLETE": "La proposta «{{activity_title}}» s'ha tancat."
+    }
+  },
+  "dashboard": {
+    "title": "Tauler del centre",
+    "subtitle": "{{students}} alumnes · {{placements}} col·locacions actives a l'horari",
+    "activeUsers": "Usuaris actius",
+    "assignments": "IPA assignades",
+    "activities": "Propostes",
+    "spaces": "Espais",
+    "assignmentsByStatus": "Estat de les assignacions",
+    "activitiesByStatus": "Estat de les propostes"
+  },
+  "users": {
+    "title": "Usuaris",
+    "subtitle": "Personal i alumnat del centre. Els usuaris trien la seva pròpia contrasenya.",
+    "invite": "Convida un usuari",
+    "import": "Importa CSV",
+    "searchPlaceholder": "Nom o correu…",
+    "role": "Rol",
+    "roles": "Rols",
+    "allRoles": "Tots els rols",
+    "status": "Estat",
+    "allStatuses": "Tots els estats",
+    "name": "Nom i cognoms",
+    "groups": "Grups",
+    "lastLogin": "Darrer accés",
+    "empty": "No hi ha usuaris que coincideixin amb la cerca.",
+    "inviteExplanation": "L'usuari rebrà un correu amb un enllaç d'un sol ús per triar la seva contrasenya. Tu no la coneixeràs mai.",
+    "noGroup": "Sense grup",
+    "teacherSpaces": "Aules assignades (docents)",
+    "sendInvitation": "Envia la invitació",
+    "edit": "Edita l'usuari",
+    "createdAt": "Creat",
+    "activatedAt": "Activat",
+    "resendInvitation": "Reenvia la invitació",
+    "sendReset": "Envia enllaç de contrasenya nova",
+    "deactivate": "Desactiva",
+    "reactivate": "Reactiva",
+    "confirmDeactivate": "Vols desactivar {{name}}? Es tancaran totes les seves sessions.",
+    "importHelp": "Columnes: correu; nom; rol (STUDENT, TEACHER, TUTOR, SCHOOL_ADMIN o un rol propi); grup (opcional, del curs actual). Primer revisa la previsualització: la importació només es fa si no hi ha cap error.",
+    "importFile": "Fitxer CSV",
+    "importText": "Contingut CSV",
+    "preview": "Previsualitza",
+    "importConfirm": "Importa i envia invitacions",
+    "importDone_one": "S'ha creat {{count}} usuari.",
+    "importDone_other": "S'han creat {{count}} usuaris."
+  },
+  "import": {
+    "email": {
+      "invalid": "Correu no vàlid",
+      "exists": "Ja existeix",
+      "duplicate_in_file": "Repetit al fitxer"
+    },
+    "full_name": { "invalid": "Nom no vàlid" },
+    "role": { "unknown": "Rol desconegut" },
+    "group": { "unknown": "Grup desconegut", "only_students": "Només l'alumnat pot tenir grup" },
+    "status": { "ok": "Correcte", "error": "Error", "created": "Creat" }
+  },
+  "groups": {
+    "title": "Cursos i grups",
+    "subtitle": "Cursos acadèmics, trimestres, grups, tutors i alumnat.",
+    "newYear": "Nou curs acadèmic",
+    "academicYears": "Curs acadèmic",
+    "current": "actual",
+    "makeCurrent": "Marca com a curs actual",
+    "markCurrent": "Curs actual",
+    "yearName": "Nom del curs",
+    "startDate": "Data d'inici",
+    "endDate": "Data de fi",
+    "terms": "Trimestres",
+    "termName": "Nom del trimestre",
+    "termOrdinal": "Ordre",
+    "addTerm": "Afegeix el trimestre",
+    "groups": "Grups",
+    "groupName": "Nom del grup",
+    "tutor": "Tutor/a",
+    "noTutor": "Sense tutor/a",
+    "noGroups": "Aquest curs encara no té grups.",
+    "selectGroup": "Selecciona un grup per veure'n l'alumnat.",
+    "studentCount_one": "{{count}} alumne",
+    "studentCount_other": "{{count}} alumnes",
+    "confirmDelete": "Vols eliminar el grup {{name}}? L'alumnat en quedarà desvinculat.",
+    "addStudents": "Afegeix alumnes",
+    "addStudentsHint": "Escriu almenys dues lletres del nom o del correu.",
+    "members_one": "{{count}} alumne",
+    "members_other": "{{count}} alumnes",
+    "noMembers": "Aquest grup encara no té alumnes.",
+    "removeStudent": "Treu {{name}} del grup"
+  },
+  "activities": {
+    "title": "Propostes IPA",
+    "myTitle": "Les meves propostes",
+    "subtitle": "Crea propostes, publica-les a l'horari IPA i fes-ne el seguiment.",
+    "tabList": "Propostes",
+    "tabAssign": "Assignar",
+    "tabFollowUp": "Seguiment",
+    "allStatuses": "Tots els estats",
+    "new": "Nova proposta",
+    "edit": "Edita la proposta",
+    "empty": "No hi ha propostes.",
+    "counts": "{{assignments}} assignacions · {{sessions}} sessions",
+    "publish": "Publica",
+    "published": "La proposta s'ha publicat i ja apareix a l'horari IPA.",
+    "archive": "Arxiva",
+    "archived": "La proposta s'ha arxivat. Els expedients es conserven.",
+    "confirmArchive": "Vols arxivar «{{title}}»? Es conservarà als expedients.",
+    "confirmDelete": "Vols eliminar «{{title}}»?",
+    "sessions": "Sessions",
+    "titleField": "Títol",
+    "ambit": "Àmbit",
+    "space": "Aula",
+    "spaceHint": "Cal una aula per publicar la proposta.",
+    "description": "Descripció",
+    "createDraft": "Crea l'esborrany",
+    "day": "Dia",
+    "slot": "Franja",
+    "enrolled": "Inscrits",
+    "cancelSession": "Cancel·la",
+    "reopenSession": "Reobre",
+    "followUpSubtitle": "Horaris triats i estat de les IPA de l'alumnat.",
+    "noAssignments": "No hi ha assignacions.",
+    "timetable": "Horari",
+    "noTimetable": "Sense horari triat"
+  },
+  "spaces": {
+    "title": "Espais",
+    "subtitle": "Aules i espais on es fan les IPA.",
+    "new": "Nou espai",
+    "edit": "Edita l'espai",
+    "empty": "No hi ha espais.",
+    "unavailable": "No disponible",
+    "capacity_one": "{{count}} plaça",
+    "capacity_other": "{{count}} places",
+    "teachers": "Docents",
+    "confirmDelete": "Vols eliminar l'espai {{name}}?",
+    "name": "Nom",
+    "kind": "Tipus",
+    "capacityLabel": "Capacitat",
+    "location": "Ubicació",
+    "position": "Ordre a l'horari",
+    "positionHint": "Els números baixos apareixen primer.",
+    "available": "Disponible per a les IPA"
+  },
+  "reports": {
+    "title": "Informes",
+    "subtitle": "Exportacions i alumnat pendent d'assignació.",
+    "exportTitle": "Exportació d'assignacions (CSV)",
+    "exportSubtitle": "Alumnat, propostes, estat, dates i horari triat.",
+    "exportButton": "Descarrega el CSV",
+    "exportPrivacy": "El fitxer conté dades personals d'alumnat menor d'edat. Desa'l només en sistemes del centre i elimina'l quan ja no el necessitis. Cada exportació queda registrada.",
+    "withoutTitle_one": "Alumnat sense IPA activa ({{count}})",
+    "withoutTitle_other": "Alumnat sense IPA activa ({{count}})",
+    "withoutSubtitle": "Alumnes sense cap proposta assignada ni en curs.",
+    "allHaveAssignments": "Tot l'alumnat té almenys una IPA activa."
+  },
+  "settings": {
+    "title": "Configuració",
+    "subtitle": "Dades del centre, franges horàries, àmbits i rols.",
+    "school": "Centre",
+    "timeSlots": "Franges horàries",
+    "ambits": "Àmbits",
+    "roles": "Rols i permisos",
+    "schoolName": "Nom del centre",
+    "defaultLanguage": "Idioma per defecte",
+    "timezone": "Zona horària",
+    "teachingWeekdays": "Dies amb IPA",
+    "enforceCapacity": "Limita les inscripcions a la capacitat de l'aula",
+    "primaryColor": "Color principal",
+    "timeSlotsHint": "Blocs diaris en què es fan les IPA.",
+    "slotName": "Nom de la franja",
+    "start": "Inici",
+    "end": "Fi",
+    "inactive": "Inactiu",
+    "activate": "Activa",
+    "deactivate": "Desactiva",
+    "ambitsHint": "Àmbits per classificar propostes i espais.",
+    "ambitName": "Nom de l'àmbit",
+    "color": "Color",
+    "rolesHint": "Els rols del sistema no es poden modificar. Pots crear rols propis combinant permisos.",
+    "newRole": "Nou rol",
+    "editRole": "Edita el rol",
+    "systemRole": "Sistema",
+    "confirmDeleteRole": "Vols eliminar el rol {{name}}?",
+    "roleCode": "Codi",
+    "roleCodeHint": "Majúscules, xifres i guions baixos (p. ex. COORDINACIO).",
+    "roleName": "Nom",
+    "permissions": "Permisos"
+  },
+  "permissions": {
+    "school": { "manage": "Configurar el centre" },
+    "roles": { "manage": "Gestionar rols" },
+    "audit": { "view": { "all": "Consultar el registre d'auditoria" } },
+    "users": {
+      "view": { "all": "Veure usuaris" },
+      "manage": { "all": "Gestionar usuaris" }
+    },
+    "academics": { "manage": { "all": "Gestionar cursos, trimestres i grups" } },
+    "groups": {
+      "view": { "group": "Veure els grups que tutoritza", "all": "Veure tots els grups" }
+    },
+    "spaces": { "manage": { "all": "Gestionar espais" } },
+    "activities": {
+      "view": "Veure propostes publicades",
+      "manage": { "own": "Gestionar les pròpies propostes", "all": "Gestionar totes les propostes" }
+    },
+    "assignments": {
+      "view": {
+        "own": "Veure el propi historial",
+        "taught": "Veure l'alumnat de les pròpies propostes",
+        "group": "Veure l'alumnat del grup tutoritzat",
+        "all": "Veure tot l'alumnat del centre"
+      },
+      "create": { "group": "Assignar propostes al propi grup", "all": "Assignar propostes a qualsevol alumne" },
+      "start": { "group": "Iniciar propostes del propi grup", "all": "Iniciar qualsevol proposta" },
+      "close": { "taught": "Tancar propostes pròpies", "all": "Tancar qualsevol proposta" }
+    },
+    "enrollments": {
+      "manage": { "own": "Organitzar el propi horari", "all": "Gestionar l'horari de qualsevol alumne" }
+    },
+    "attendance": { "mark": { "taught": "Passar llista a les pròpies sessions", "all": "Passar llista a qualsevol sessió" } },
+    "presence": { "check": { "group": "Control de presència del propi grup", "all": "Control de presència de tot el centre" } },
+    "schedule": {
+      "view": {
+        "taught": "Veure l'horari de les pròpies aules",
+        "group": "Veure l'horari del propi grup",
+        "all": "Veure l'horari de tot el centre"
+      }
+    },
+    "reports": {
+      "view": { "group": "Informes del propi grup", "all": "Informes del centre" },
+      "export": { "all": "Exportar dades (CSV)" }
+    }
+  },
+  "audit": {
+    "title": "Registre d'auditoria",
+    "subtitle": "Accions sensibles: accessos, canvis de permisos, exportacions i consultes d'expedients.",
+    "filter": "Filtra per acció",
+    "filterPlaceholder": "p. ex. auth. o user.",
+    "empty": "No hi ha esdeveniments.",
+    "when": "Data",
+    "action": "Acció",
+    "actor": "Qui",
+    "target": "Objecte",
+    "details": "Detalls"
+  },
+  "errors": {
+    "generic": "S'ha produït un error inesperat. Torna-ho a provar més tard.",
+    "network": "No s'ha pogut connectar amb el servidor. Comprova la connexió.",
+    "forbidden": "No tens permís per fer aquesta acció.",
+    "not_found": "No s'ha trobat l'element o no hi tens accés.",
+    "conflict": "L'acció entra en conflicte amb dades existents.",
+    "validation_error": "Revisa les dades del formulari.",
+    "unauthenticated": "Cal iniciar la sessió.",
+    "csrf_failed": "La sessió ha caducat. Recarrega la pàgina i torna-ho a provar.",
+    "internal_error": "S'ha produït un error inesperat. Torna-ho a provar més tard.",
+    "rule_violation": "Aquesta acció no està permesa.",
+    "auth": {
+      "invalid_credentials": "El correu o la contrasenya no són correctes.",
+      "too_many_attempts": "Massa intents. Espera uns minuts abans de tornar-ho a provar."
+    },
+    "token": { "invalid": "L'enllaç no és vàlid o ha caducat." },
+    "password": {
+      "invalid": "La contrasenya no compleix els requisits.",
+      "current_incorrect": "La contrasenya actual no és correcta.",
+      "password_too_short": "La contrasenya ha de tenir almenys {{min_length}} caràcters.",
+      "password_too_common": "Aquesta contrasenya és massa habitual.",
+      "password_entirely_numeric": "La contrasenya no pot ser només numèrica.",
+      "password_too_similar": "La contrasenya s'assembla massa al teu nom o correu."
+    },
+    "user": {
+      "email_taken": "Ja hi ha un usuari amb aquest correu.",
+      "not_found": "No s'ha trobat l'usuari.",
+      "not_invited": "L'usuari ja ha activat el compte.",
+      "not_active": "L'usuari no està actiu.",
+      "not_deactivated": "L'usuari no està desactivat.",
+      "deactivated": "L'usuari està desactivat.",
+      "cannot_deactivate_self": "No et pots desactivar a tu mateix."
+    },
+    "role": {
+      "not_found": "No s'ha trobat el rol.",
+      "duplicate_code": "Ja existeix un rol amb aquest codi.",
+      "in_use": "El rol està assignat a usuaris. Treu-lo primer.",
+      "system_immutable": "Els rols del sistema no es poden modificar.",
+      "unknown_permissions": "Hi ha permisos desconeguts: {{codes}}.",
+      "cannot_remove_own_admin": "No et pots treure el teu propi rol d'administració."
+    },
+    "time_slot": {
+      "duplicate_start": "Ja hi ha una franja que comença a aquesta hora.",
+      "in_use": "La franja s'està fent servir. Desactiva-la en lloc d'eliminar-la."
+    },
+    "ambit": {
+      "duplicate_name": "Ja existeix un àmbit amb aquest nom.",
+      "in_use": "L'àmbit s'està fent servir. Desactiva'l en lloc d'eliminar-lo."
+    },
+    "academic_year": {
+      "dates_invalid": "La data de fi ha de ser posterior a la d'inici.",
+      "duplicate_name": "Ja existeix un curs amb aquest nom.",
+      "in_use": "El curs té grups o propostes i no es pot eliminar."
+    },
+    "term": {
+      "dates_invalid": "La data de fi no pot ser anterior a la d'inici.",
+      "outside_academic_year": "El trimestre ha d'estar dins del curs acadèmic.",
+      "overlaps": "El trimestre se solapa amb un altre.",
+      "duplicate_ordinal": "Ja hi ha un trimestre amb aquest ordre.",
+      "in_use": "El trimestre no es pot eliminar."
+    },
+    "group": {
+      "not_found": "No s'ha trobat el grup.",
+      "duplicate_name": "Ja existeix un grup amb aquest nom en aquest curs.",
+      "only_students": "Només es poden afegir alumnes a un grup.",
+      "in_use": "El grup no es pot eliminar."
+    },
+    "group_membership": { "not_found": "L'alumne no és d'aquest grup." },
+    "space": {
+      "not_found": "No s'ha trobat l'espai.",
+      "duplicate_name": "Ja existeix un espai amb aquest nom.",
+      "in_use": "L'espai s'està fent servir. Marca'l com a no disponible."
+    },
+    "activity": {
+      "not_found": "No s'ha trobat la proposta.",
+      "archived": "Les propostes arxivades no es poden editar.",
+      "already_archived": "La proposta ja està arxivada.",
+      "not_draft": "Només es poden publicar esborranys.",
+      "space_required": "Assigna una aula a la proposta abans de publicar-la.",
+      "year_locked": "No es pot canviar el curs d'una proposta amb assignacions.",
+      "has_assignments": "La proposta té assignacions: arxiva-la en lloc d'eliminar-la.",
+      "in_use": "La proposta no es pot eliminar."
+    },
+    "session": {
+      "not_found": "No s'ha trobat la sessió.",
+      "has_enrollments": "La sessió té alumnes inscrits: cancel·la-la en lloc d'eliminar-la."
+    },
+    "student": { "not_found": "No s'ha trobat l'alumne o no pots actuar-hi." },
+    "assignment": {
+      "not_found": "No s'ha trobat l'assignació o no pots actuar-hi.",
+      "duplicate": "L'alumne ja té aquesta proposta assignada.",
+      "activity_not_published": "Només es poden assignar propostes publicades.",
+      "not_assigned": "Només es poden iniciar propostes assignades.",
+      "already_closed": "L'assignació ja està tancada."
+    },
+    "enrollment": {
+      "not_found": "No s'ha trobat la inscripció.",
+      "slot_taken": "Ja tens «{{activity_title}}» en aquesta franja.",
+      "already_placed": "Aquesta proposta ja està col·locada en aquest dia.",
+      "session_full": "No hi ha places lliures (capacitat {{capacity}}).",
+      "session_cancelled": "Aquesta sessió està cancel·lada.",
+      "assignment_closed": "Les propostes tancades no es poden col·locar a l'horari.",
+      "activity_not_published": "La proposta no està publicada.",
+      "weekday_not_allowed": "Aquest dia no hi ha IPA.",
+      "time_slot_not_available": "La franja no està disponible."
+    },
+    "attendance": {
+      "wrong_weekday": "La data no correspon al dia de la sessió.",
+      "date_out_of_range": "No es pot passar llista d'aquesta data.",
+      "assignment_closed": "No es pot canviar l'assistència d'una proposta tancada."
+    },
+    "import": {
+      "empty": "El fitxer és buit.",
+      "missing_columns": "Falten columnes obligatòries: correu, nom i rol.",
+      "too_many_rows": "El fitxer té massa files (màxim {{max}})."
+    }
+  }
+}

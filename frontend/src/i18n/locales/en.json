@@ -1,1 +1,601 @@
-{}
+{
+  "app": {
+    "name": "Personal Learning Pathways",
+    "shortName": "Platform"
+  },
+  "common": {
+    "actions": "Actions",
+    "add": "Add",
+    "allGroups": "All groups",
+    "cancel": "Cancel",
+    "choose": "Choose…",
+    "close": "Close",
+    "continue": "Continue",
+    "create": "Create",
+    "delete": "Delete",
+    "deleted": "Deleted successfully.",
+    "edit": "Edit",
+    "group": "Group",
+    "loading": "Loading…",
+    "next": "Next",
+    "noStudents": "No students to show.",
+    "pendingSpace": "Room pending",
+    "previous": "Previous",
+    "save": "Save",
+    "saved": "Your changes have been saved.",
+    "search": "Search",
+    "searchStudents": "Name, email or group…",
+    "selectStudent": "Select a student",
+    "student": "Student",
+    "total_one": "{{count}} in total",
+    "total_other": "{{count}} in total",
+    "view": "View"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "section": {
+      "student": "Student",
+      "teaching": "Teaching",
+      "tutoring": "Tutoring",
+      "admin": "Administration"
+    },
+    "mySchedule": "My timetable",
+    "myHistory": "My history",
+    "teachingSchedule": "Teaching timetable",
+    "followUp": "Follow-up",
+    "myActivities": "My activities",
+    "tutoringSchedule": "School timetable",
+    "tutees": "Students",
+    "assign": "Assign activities",
+    "dashboard": "Dashboard",
+    "schoolSchedule": "School timetable",
+    "users": "Users",
+    "groups": "Years and groups",
+    "activities": "IPA activities",
+    "spaces": "Rooms",
+    "reports": "Reports",
+    "settings": "Settings",
+    "audit": "Audit log"
+  },
+  "auth": {
+    "welcome": "Welcome",
+    "email": "Email",
+    "password": "Password",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "forgotPassword": "Forgot your password?",
+    "goToLogin": "Back to sign in",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the password",
+    "passwordHint": "At least {{min}} characters. Avoid common or numbers-only passwords.",
+    "passwordMismatch": "The passwords do not match.",
+    "unknownSchool": "We could not find this school. Check the link your school gave you.",
+    "chooseSchool": "Choose your school",
+    "schoolCode": "School code",
+    "schoolCodeIntro": "Enter your school's code (it appears in the sign-in link your school sent you).",
+    "privacyNotice": "This platform processes data of your school. The school is the data controller; see its data protection information.",
+    "activate": {
+      "title": "Activate your account",
+      "intro": "Hello, {{name}}. Choose a password to activate your account.",
+      "submit": "Activate account",
+      "done": "Your account is active. You can now sign in.",
+      "askAgain": "Ask your school to send you a new link."
+    },
+    "forgot": {
+      "title": "Recover your password",
+      "intro": "Enter your email. If an account exists, you will receive a link to choose a new password.",
+      "submit": "Send link",
+      "sent": "If the email belongs to an account, you will receive instructions within a few minutes."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Save password",
+      "done": "Your password has been changed and all open sessions were signed out."
+    }
+  },
+  "account": {
+    "title": "My account",
+    "preferences": "Preferences",
+    "language": "Language",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "passwordChanged": "Your password has been changed. Other sessions were signed out.",
+    "security": "Security",
+    "revokeHint": "Sign out on every other device (for example a shared computer).",
+    "revokeOthers": "Sign out other sessions",
+    "sessionsRevoked": "All other sessions were signed out.",
+    "roles": "Roles"
+  },
+  "status": {
+    "ASSIGNED": "Assigned",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed",
+    "INCOMPLETE": "Closed",
+    "DRAFT": "Draft",
+    "PUBLISHED": "Published",
+    "ARCHIVED": "Archived",
+    "INVITED": "Invited",
+    "ACTIVE": "Active",
+    "DEACTIVATED": "Deactivated",
+    "OPEN": "Open",
+    "CANCELLED": "Cancelled"
+  },
+  "statusPlural": {
+    "ASSIGNED": "Assigned",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed",
+    "INCOMPLETE": "Closed",
+    "DRAFT": "Drafts",
+    "PUBLISHED": "Published",
+    "ARCHIVED": "Archived"
+  },
+  "assignment": {
+    "start": "Mark in progress",
+    "complete": "Completed",
+    "incomplete": "Closed"
+  },
+  "history": {
+    "academicYear": "Academic year",
+    "allYears": "All years",
+    "term": "Term",
+    "allTerms": "All terms",
+    "emptyStatus": "No activities in this state.",
+    "assignedAt": "Assigned",
+    "startedAt": "In progress since",
+    "closedAt": "Closed on",
+    "classesDone": "Classes attended",
+    "planned": "Planned",
+    "assignedBy": "Assigned by"
+  },
+  "schedule": {
+    "title": {
+      "teaching": "My rooms' timetable",
+      "tutoring": "School IPA timetable",
+      "school": "School IPA timetable"
+    },
+    "subtitle": {
+      "teaching": "Choose a day and a room to take attendance.",
+      "tutoring": "All students of the school. You can check presence for your own group.",
+      "school": "All rooms and activities of the school."
+    },
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "currentWeek": "This week",
+    "weekOf": "Week of {{date}}",
+    "noSpaces": "No rooms to show.",
+    "noSessions": "No activities in this room on this day.",
+    "noStudents": "No students in this activity.",
+    "backToProposals": "Back to activities",
+    "studentCount_one": "{{count}} student",
+    "studentCount_other": "{{count}} students",
+    "attended": "Attended",
+    "present": "Present",
+    "futureDate": "Attendance cannot be taken for a future date."
+  },
+  "student": {
+    "scheduleTitle": "My IPA timetable",
+    "scheduleSubtitle": "Place your activities on the days of the week.",
+    "weekTitle": "Weekly timetable",
+    "noTimeSlots": "The school has not set up any time slot yet.",
+    "chooseProposal": "Choose an activity",
+    "emptyDay": "Free day",
+    "removeFromDay": "Remove from day",
+    "attendedThisWeek": "You attended this week",
+    "places": "{{enrolled}}/{{capacity}} places",
+    "enrolled_one": "{{count}} enrolled",
+    "enrolled_other": "{{count}} enrolled",
+    "noProposals": "You have no activities available.",
+    "placed": "Activity placed on your timetable.",
+    "removed": "Activity removed from that day.",
+    "inProgressTitle": "Activities in progress",
+    "inProgressSubtitle": "The ones you have already started.",
+    "noInProgress": "You have no activities in progress yet.",
+    "classesSummary": "{{done}} classes attended · {{planned}} planned",
+    "historyTitle": "My IPA history",
+    "historySubtitle": "All your activities: assigned, in progress, completed and closed."
+  },
+  "teaching": {
+    "scheduleTitle": "Teaching timetable",
+    "scheduleSubtitle": "Your rooms and activities. Open a room to take attendance.",
+    "followUpTitle": "Student follow-up",
+    "followUpSubtitle": "Students with activities in your rooms.",
+    "onlyYourActivities": "Only activities linked to you are shown."
+  },
+  "tutoring": {
+    "scheduleTitle": "School timetable",
+    "scheduleSubtitle": "Where every student of the school is during IPA time.",
+    "studentsTitle": "Students of the school",
+    "studentsSubtitle": "View the IPA record of any student of the school. Actions are available only for your own group.",
+    "myTutee": "My group",
+    "notYourGroup": "This student is not in your group: you can only view the record.",
+    "assignTitle": "Assign activities",
+    "assignSubtitle": "Assign activities to students of your group and mark them in progress.",
+    "startTitle": "Mark in progress",
+    "startSubtitle": "Activities assigned to your group that have not started yet.",
+    "nothingToStart": "No activities waiting to start."
+  },
+  "assign": {
+    "title": "Assign an activity",
+    "subtitle": "Choose a student of your group and a published activity.",
+    "subtitleAdmin": "Choose any student of the school and a published activity.",
+    "activity": "IPA activity",
+    "notes": "Notes",
+    "notesWarning": "Educational observations only. Do not write health or other sensitive data.",
+    "submit": "Assign activity",
+    "done": "The activity has been assigned to the student."
+  },
+  "notifications": {
+    "title_one": "Notifications ({{count}} unread)",
+    "title_other": "Notifications ({{count}} unread)",
+    "heading": "Notifications",
+    "markAllRead": "Mark all as read",
+    "empty": "You have no notifications.",
+    "types": {
+      "ASSIGNMENT_CREATED": "You have been assigned “{{activity_title}}”. Choose the days on your timetable.",
+      "ASSIGNMENT_COMPLETED": "“{{activity_title}}” has been marked as completed.",
+      "ASSIGNMENT_INCOMPLETE": "“{{activity_title}}” has been closed."
+    }
+  },
+  "dashboard": {
+    "title": "School dashboard",
+    "subtitle": "{{students}} students · {{placements}} active timetable placements",
+    "activeUsers": "Active users",
+    "assignments": "Assigned IPAs",
+    "activities": "Activities",
+    "spaces": "Rooms",
+    "assignmentsByStatus": "Assignments by status",
+    "activitiesByStatus": "Activities by status"
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Staff and students of the school. Users choose their own password.",
+    "invite": "Invite a user",
+    "import": "Import CSV",
+    "searchPlaceholder": "Name or email…",
+    "role": "Role",
+    "roles": "Roles",
+    "allRoles": "All roles",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "name": "Full name",
+    "groups": "Groups",
+    "lastLogin": "Last sign-in",
+    "empty": "No users match the search.",
+    "inviteExplanation": "The user will receive an email with a single-use link to choose their password. You will never know it.",
+    "noGroup": "No group",
+    "teacherSpaces": "Assigned rooms (teachers)",
+    "sendInvitation": "Send invitation",
+    "edit": "Edit user",
+    "createdAt": "Created",
+    "activatedAt": "Activated",
+    "resendInvitation": "Resend invitation",
+    "sendReset": "Send password reset link",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "confirmDeactivate": "Deactivate {{name}}? All their sessions will be signed out.",
+    "importHelp": "Columns: email; name; role (STUDENT, TEACHER, TUTOR, SCHOOL_ADMIN or a custom role); group (optional, current year). Check the preview first: the import runs only if there are no errors.",
+    "importFile": "CSV file",
+    "importText": "CSV content",
+    "preview": "Preview",
+    "importConfirm": "Import and send invitations",
+    "importDone_one": "{{count}} user created.",
+    "importDone_other": "{{count}} users created."
+  },
+  "import": {
+    "email": {
+      "invalid": "Invalid email",
+      "exists": "Already exists",
+      "duplicate_in_file": "Repeated in file"
+    },
+    "full_name": { "invalid": "Invalid name" },
+    "role": { "unknown": "Unknown role" },
+    "group": { "unknown": "Unknown group", "only_students": "Only students can have a group" },
+    "status": { "ok": "OK", "error": "Error", "created": "Created" }
+  },
+  "groups": {
+    "title": "Years and groups",
+    "subtitle": "Academic years, terms, groups, tutors and students.",
+    "newYear": "New academic year",
+    "academicYears": "Academic year",
+    "current": "current",
+    "makeCurrent": "Make current year",
+    "markCurrent": "Current year",
+    "yearName": "Year name",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "terms": "Terms",
+    "termName": "Term name",
+    "termOrdinal": "Order",
+    "addTerm": "Add term",
+    "groups": "Groups",
+    "groupName": "Group name",
+    "tutor": "Tutor",
+    "noTutor": "No tutor",
+    "noGroups": "This year has no groups yet.",
+    "selectGroup": "Select a group to see its students.",
+    "studentCount_one": "{{count}} student",
+    "studentCount_other": "{{count}} students",
+    "confirmDelete": "Delete the group {{name}}? Its students will be unlinked.",
+    "addStudents": "Add students",
+    "addStudentsHint": "Type at least two letters of the name or email.",
+    "members_one": "{{count}} student",
+    "members_other": "{{count}} students",
+    "noMembers": "This group has no students yet.",
+    "removeStudent": "Remove {{name}} from the group"
+  },
+  "activities": {
+    "title": "IPA activities",
+    "myTitle": "My activities",
+    "subtitle": "Create activities, publish them on the IPA timetable and follow them up.",
+    "tabList": "Activities",
+    "tabAssign": "Assign",
+    "tabFollowUp": "Follow-up",
+    "allStatuses": "All statuses",
+    "new": "New activity",
+    "edit": "Edit activity",
+    "empty": "No activities.",
+    "counts": "{{assignments}} assignments · {{sessions}} sessions",
+    "publish": "Publish",
+    "published": "The activity is published and now appears on the IPA timetable.",
+    "archive": "Archive",
+    "archived": "The activity is archived. Student records are kept.",
+    "confirmArchive": "Archive “{{title}}”? It will be kept in student records.",
+    "confirmDelete": "Delete “{{title}}”?",
+    "sessions": "Sessions",
+    "titleField": "Title",
+    "ambit": "Area",
+    "space": "Room",
+    "spaceHint": "A room is required to publish the activity.",
+    "description": "Description",
+    "createDraft": "Create draft",
+    "day": "Day",
+    "slot": "Time slot",
+    "enrolled": "Enrolled",
+    "cancelSession": "Cancel",
+    "reopenSession": "Reopen",
+    "followUpSubtitle": "Chosen timetables and IPA status of students.",
+    "noAssignments": "No assignments.",
+    "timetable": "Timetable",
+    "noTimetable": "No timetable chosen"
+  },
+  "spaces": {
+    "title": "Rooms",
+    "subtitle": "Rooms and spaces where IPA activities take place.",
+    "new": "New room",
+    "edit": "Edit room",
+    "empty": "No rooms.",
+    "unavailable": "Unavailable",
+    "capacity_one": "{{count}} place",
+    "capacity_other": "{{count}} places",
+    "teachers": "Teachers",
+    "confirmDelete": "Delete the room {{name}}?",
+    "name": "Name",
+    "kind": "Type",
+    "capacityLabel": "Capacity",
+    "location": "Location",
+    "position": "Timetable order",
+    "positionHint": "Lower numbers appear first.",
+    "available": "Available for IPA"
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Exports and students waiting for an assignment.",
+    "exportTitle": "Assignments export (CSV)",
+    "exportSubtitle": "Students, activities, status, dates and chosen timetable.",
+    "exportButton": "Download CSV",
+    "exportPrivacy": "The file contains personal data of minors. Store it only on school systems and delete it when no longer needed. Every export is logged.",
+    "withoutTitle_one": "Students without an active IPA ({{count}})",
+    "withoutTitle_other": "Students without an active IPA ({{count}})",
+    "withoutSubtitle": "Students with no assigned or in-progress activity.",
+    "allHaveAssignments": "Every student has at least one active IPA."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "School details, time slots, areas and roles.",
+    "school": "School",
+    "timeSlots": "Time slots",
+    "ambits": "Areas",
+    "roles": "Roles and permissions",
+    "schoolName": "School name",
+    "defaultLanguage": "Default language",
+    "timezone": "Time zone",
+    "teachingWeekdays": "IPA days",
+    "enforceCapacity": "Limit enrolments to room capacity",
+    "primaryColor": "Main colour",
+    "timeSlotsHint": "Daily blocks in which IPA activities take place.",
+    "slotName": "Slot name",
+    "start": "Start",
+    "end": "End",
+    "inactive": "Inactive",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "ambitsHint": "Areas used to classify activities and rooms.",
+    "ambitName": "Area name",
+    "color": "Colour",
+    "rolesHint": "System roles cannot be changed. You can create custom roles by combining permissions.",
+    "newRole": "New role",
+    "editRole": "Edit role",
+    "systemRole": "System",
+    "confirmDeleteRole": "Delete the role {{name}}?",
+    "roleCode": "Code",
+    "roleCodeHint": "Capital letters, digits and underscores (e.g. COORDINATION).",
+    "roleName": "Name",
+    "permissions": "Permissions"
+  },
+  "permissions": {
+    "school": { "manage": "Configure the school" },
+    "roles": { "manage": "Manage roles" },
+    "audit": { "view": { "all": "View the audit log" } },
+    "users": {
+      "view": { "all": "View users" },
+      "manage": { "all": "Manage users" }
+    },
+    "academics": { "manage": { "all": "Manage years, terms and groups" } },
+    "groups": {
+      "view": { "group": "View groups they tutor", "all": "View all groups" }
+    },
+    "spaces": { "manage": { "all": "Manage rooms" } },
+    "activities": {
+      "view": "View published activities",
+      "manage": { "own": "Manage own activities", "all": "Manage all activities" }
+    },
+    "assignments": {
+      "view": {
+        "own": "View own history",
+        "taught": "View students of own activities",
+        "group": "View students of tutored group",
+        "all": "View all students of the school"
+      },
+      "create": { "group": "Assign activities to own group", "all": "Assign activities to any student" },
+      "start": { "group": "Start activities of own group", "all": "Start any activity" },
+      "close": { "taught": "Close own activities", "all": "Close any activity" }
+    },
+    "enrollments": {
+      "manage": { "own": "Organise own timetable", "all": "Manage any student's timetable" }
+    },
+    "attendance": { "mark": { "taught": "Take attendance in own sessions", "all": "Take attendance in any session" } },
+    "presence": { "check": { "group": "Presence check for own group", "all": "Presence check for the whole school" } },
+    "schedule": {
+      "view": {
+        "taught": "View own rooms' timetable",
+        "group": "View own group's timetable",
+        "all": "View the whole school's timetable"
+      }
+    },
+    "reports": {
+      "view": { "group": "Reports for own group", "all": "School reports" },
+      "export": { "all": "Export data (CSV)" }
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Sensitive actions: sign-ins, permission changes, exports and record views.",
+    "filter": "Filter by action",
+    "filterPlaceholder": "e.g. auth. or user.",
+    "empty": "No events.",
+    "when": "When",
+    "action": "Action",
+    "actor": "Who",
+    "target": "Object",
+    "details": "Details"
+  },
+  "errors": {
+    "generic": "An unexpected error occurred. Please try again later.",
+    "network": "Could not reach the server. Check your connection.",
+    "forbidden": "You are not allowed to do this.",
+    "not_found": "Not found, or you do not have access.",
+    "conflict": "This conflicts with existing data.",
+    "validation_error": "Please check the form data.",
+    "unauthenticated": "Please sign in.",
+    "csrf_failed": "Your session has expired. Reload the page and try again.",
+    "internal_error": "An unexpected error occurred. Please try again later.",
+    "rule_violation": "This action is not allowed.",
+    "auth": {
+      "invalid_credentials": "Incorrect email or password.",
+      "too_many_attempts": "Too many attempts. Wait a few minutes and try again."
+    },
+    "token": { "invalid": "The link is invalid or has expired." },
+    "password": {
+      "invalid": "The password does not meet the requirements.",
+      "current_incorrect": "The current password is incorrect.",
+      "password_too_short": "The password must have at least {{min_length}} characters.",
+      "password_too_common": "This password is too common.",
+      "password_entirely_numeric": "The password cannot be numbers only.",
+      "password_too_similar": "The password is too similar to your name or email."
+    },
+    "user": {
+      "email_taken": "A user with this email already exists.",
+      "not_found": "User not found.",
+      "not_invited": "The user has already activated the account.",
+      "not_active": "The user is not active.",
+      "not_deactivated": "The user is not deactivated.",
+      "deactivated": "The user is deactivated.",
+      "cannot_deactivate_self": "You cannot deactivate yourself."
+    },
+    "role": {
+      "not_found": "Role not found.",
+      "duplicate_code": "A role with this code already exists.",
+      "in_use": "The role is assigned to users. Remove it from them first.",
+      "system_immutable": "System roles cannot be changed.",
+      "unknown_permissions": "Unknown permissions: {{codes}}.",
+      "cannot_remove_own_admin": "You cannot remove your own administration role."
+    },
+    "time_slot": {
+      "duplicate_start": "A time slot already starts at this time.",
+      "in_use": "The time slot is in use. Deactivate it instead of deleting it."
+    },
+    "ambit": {
+      "duplicate_name": "An area with this name already exists.",
+      "in_use": "The area is in use. Deactivate it instead of deleting it."
+    },
+    "academic_year": {
+      "dates_invalid": "The end date must be after the start date.",
+      "duplicate_name": "An academic year with this name already exists.",
+      "in_use": "The year has groups or activities and cannot be deleted."
+    },
+    "term": {
+      "dates_invalid": "The end date cannot be before the start date.",
+      "outside_academic_year": "The term must fall within the academic year.",
+      "overlaps": "The term overlaps another term.",
+      "duplicate_ordinal": "A term with this order already exists.",
+      "in_use": "The term cannot be deleted."
+    },
+    "group": {
+      "not_found": "Group not found.",
+      "duplicate_name": "A group with this name already exists in this year.",
+      "only_students": "Only students can be added to a group.",
+      "in_use": "The group cannot be deleted."
+    },
+    "group_membership": { "not_found": "The student is not in this group." },
+    "space": {
+      "not_found": "Room not found.",
+      "duplicate_name": "A room with this name already exists.",
+      "in_use": "The room is in use. Mark it as unavailable instead."
+    },
+    "activity": {
+      "not_found": "Activity not found.",
+      "archived": "Archived activities cannot be edited.",
+      "already_archived": "The activity is already archived.",
+      "not_draft": "Only drafts can be published.",
+      "space_required": "Assign a room to the activity before publishing it.",
+      "year_locked": "The year of an activity with assignments cannot change.",
+      "has_assignments": "The activity has assignments: archive it instead of deleting it.",
+      "in_use": "The activity cannot be deleted."
+    },
+    "session": {
+      "not_found": "Session not found.",
+      "has_enrollments": "The session has enrolled students: cancel it instead of deleting it."
+    },
+    "student": { "not_found": "Student not found, or you cannot act on them." },
+    "assignment": {
+      "not_found": "Assignment not found, or you cannot act on it.",
+      "duplicate": "The student already has this activity.",
+      "activity_not_published": "Only published activities can be assigned.",
+      "not_assigned": "Only assigned activities can be started.",
+      "already_closed": "The assignment is already closed."
+    },
+    "enrollment": {
+      "not_found": "Placement not found.",
+      "slot_taken": "You already have “{{activity_title}}” in this slot.",
+      "already_placed": "This activity is already placed on this day.",
+      "session_full": "No places left (capacity {{capacity}}).",
+      "session_cancelled": "This session is cancelled.",
+      "assignment_closed": "Closed activities cannot be placed on the timetable.",
+      "activity_not_published": "The activity is not published.",
+      "weekday_not_allowed": "There is no IPA on this day.",
+      "time_slot_not_available": "The time slot is not available."
+    },
+    "attendance": {
+      "wrong_weekday": "The date does not match the session's weekday.",
+      "date_out_of_range": "Attendance cannot be taken for this date.",
+      "assignment_closed": "Attendance cannot change on a closed activity."
+    },
+    "import": {
+      "empty": "The file is empty.",
+      "missing_columns": "Required columns are missing: email, name and role.",
+      "too_many_rows": "The file has too many rows (maximum {{max}})."
+    }
+  }
+}

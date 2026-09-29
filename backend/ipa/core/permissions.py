@@ -107,17 +107,20 @@ ROLE_TEMPLATES: dict[RoleTemplate, dict[str, object]] = {
             Perm.SCHEDULE_VIEW_TAUGHT,
         ],
     },
+    # Tutors SEE every student of their own school (explicit school request, 2026-09-29);
+    # they still ACT (assign, start, presence checks) only on students of their own groups.
+    # Row-Level Security keeps other schools invisible in every case.
     RoleTemplate.TUTOR: {
         "name": "Tutor/a",
         "permissions": [
             Perm.ACTIVITIES_VIEW,
-            Perm.GROUPS_VIEW_GROUP,
-            Perm.ASSIGNMENTS_VIEW_GROUP,
+            Perm.GROUPS_VIEW_ALL,
+            Perm.ASSIGNMENTS_VIEW_ALL,
             Perm.ASSIGNMENTS_CREATE_GROUP,
             Perm.ASSIGNMENTS_START_GROUP,
             Perm.PRESENCE_CHECK_GROUP,
-            Perm.SCHEDULE_VIEW_GROUP,
-            Perm.REPORTS_VIEW_GROUP,
+            Perm.SCHEDULE_VIEW_ALL,
+            Perm.REPORTS_VIEW_ALL,
         ],
     },
     RoleTemplate.SCHOOL_ADMIN: {

@@ -1,1 +1,601 @@
-{}
+{
+  "app": {
+    "name": "Itinerarios Personales de Aprendizaje",
+    "shortName": "Plataforma"
+  },
+  "common": {
+    "actions": "Acciones",
+    "add": "Añadir",
+    "allGroups": "Todos los grupos",
+    "cancel": "Cancelar",
+    "choose": "Elige…",
+    "close": "Cerrar",
+    "continue": "Continuar",
+    "create": "Crear",
+    "delete": "Eliminar",
+    "deleted": "Se ha eliminado correctamente.",
+    "edit": "Editar",
+    "group": "Grupo",
+    "loading": "Cargando…",
+    "next": "Siguiente",
+    "noStudents": "No hay alumnos para mostrar.",
+    "pendingSpace": "Espacio pendiente",
+    "previous": "Anterior",
+    "save": "Guardar",
+    "saved": "Los cambios se han guardado.",
+    "search": "Buscar",
+    "searchStudents": "Nombre, correo o grupo…",
+    "selectStudent": "Selecciona un alumno",
+    "student": "Alumno",
+    "total_one": "{{count}} en total",
+    "total_other": "{{count}} en total",
+    "view": "Ver"
+  },
+  "nav": {
+    "main": "Navegación principal",
+    "skipToContent": "Saltar al contenido",
+    "openMenu": "Abrir el menú",
+    "section": {
+      "student": "Alumnado",
+      "teaching": "Docencia",
+      "tutoring": "Tutoría",
+      "admin": "Administración"
+    },
+    "mySchedule": "Mi horario",
+    "myHistory": "Mi historial",
+    "teachingSchedule": "Horario docente",
+    "followUp": "Seguimiento",
+    "myActivities": "Mis propuestas",
+    "tutoringSchedule": "Horario del centro",
+    "tutees": "Alumnado",
+    "assign": "Asignar propuestas",
+    "dashboard": "Panel",
+    "schoolSchedule": "Horario del centro",
+    "users": "Usuarios",
+    "groups": "Cursos y grupos",
+    "activities": "Propuestas IPA",
+    "spaces": "Espacios",
+    "reports": "Informes",
+    "settings": "Configuración",
+    "audit": "Registro de auditoría"
+  },
+  "auth": {
+    "welcome": "Bienvenido/a",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "forgotPassword": "¿Has olvidado la contraseña?",
+    "goToLogin": "Volver al inicio de sesión",
+    "newPassword": "Contraseña nueva",
+    "confirmPassword": "Repite la contraseña",
+    "passwordHint": "Mínimo {{min}} caracteres. Evita contraseñas habituales o solo numéricas.",
+    "passwordMismatch": "Las contraseñas no coinciden.",
+    "unknownSchool": "No hemos encontrado este centro. Comprueba el enlace que te ha facilitado el centro.",
+    "chooseSchool": "Elige tu centro",
+    "schoolCode": "Código del centro",
+    "schoolCodeIntro": "Escribe el código de tu centro (aparece en el enlace de acceso que te ha enviado el centro).",
+    "privacyNotice": "Esta plataforma trata datos de tu centro educativo. El centro es el responsable del tratamiento; consulta su información de protección de datos.",
+    "activate": {
+      "title": "Activa tu cuenta",
+      "intro": "Hola, {{name}}. Elige una contraseña para activar tu cuenta.",
+      "submit": "Activar la cuenta",
+      "done": "La cuenta se ha activado. Ya puedes iniciar sesión.",
+      "askAgain": "Pide al centro que te envíe un enlace nuevo."
+    },
+    "forgot": {
+      "title": "Recuperar la contraseña",
+      "intro": "Escribe tu correo. Si hay una cuenta asociada, recibirás un enlace para elegir una contraseña nueva.",
+      "submit": "Enviar el enlace",
+      "sent": "Si el correo corresponde a una cuenta, recibirás un mensaje con las instrucciones en unos minutos."
+    },
+    "reset": {
+      "title": "Elige una contraseña nueva",
+      "submit": "Guardar la contraseña",
+      "done": "La contraseña se ha cambiado y se han cerrado todas las sesiones abiertas."
+    }
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "preferences": "Preferencias",
+    "language": "Idioma",
+    "changePassword": "Cambiar la contraseña",
+    "currentPassword": "Contraseña actual",
+    "passwordChanged": "La contraseña se ha cambiado. Las demás sesiones se han cerrado.",
+    "security": "Seguridad",
+    "revokeHint": "Cierra la sesión en todos los demás dispositivos (por ejemplo, un ordenador compartido).",
+    "revokeOthers": "Cerrar las demás sesiones",
+    "sessionsRevoked": "Se han cerrado todas las demás sesiones.",
+    "roles": "Roles"
+  },
+  "status": {
+    "ASSIGNED": "Asignada",
+    "IN_PROGRESS": "En curso",
+    "COMPLETED": "Finalizada",
+    "INCOMPLETE": "Cerrada",
+    "DRAFT": "Borrador",
+    "PUBLISHED": "Publicada",
+    "ARCHIVED": "Archivada",
+    "INVITED": "Invitado",
+    "ACTIVE": "Activo",
+    "DEACTIVATED": "Desactivado",
+    "OPEN": "Abierta",
+    "CANCELLED": "Cancelada"
+  },
+  "statusPlural": {
+    "ASSIGNED": "Asignadas",
+    "IN_PROGRESS": "En curso",
+    "COMPLETED": "Finalizadas",
+    "INCOMPLETE": "Cerradas",
+    "DRAFT": "Borradores",
+    "PUBLISHED": "Publicadas",
+    "ARCHIVED": "Archivadas"
+  },
+  "assignment": {
+    "start": "Pasar a en curso",
+    "complete": "Finalizada",
+    "incomplete": "Cerrada"
+  },
+  "history": {
+    "academicYear": "Curso académico",
+    "allYears": "Todos los cursos",
+    "term": "Trimestre",
+    "allTerms": "Todos los trimestres",
+    "emptyStatus": "Ninguna propuesta en este estado.",
+    "assignedAt": "Asignada",
+    "startedAt": "En curso desde",
+    "closedAt": "Cierre",
+    "classesDone": "Clases hechas",
+    "planned": "Planificadas",
+    "assignedBy": "Asignada por"
+  },
+  "schedule": {
+    "title": {
+      "teaching": "Horario de mis aulas",
+      "tutoring": "Horario IPA del centro",
+      "school": "Horario IPA del centro"
+    },
+    "subtitle": {
+      "teaching": "Elige un día y un aula para pasar lista.",
+      "tutoring": "Todo el alumnado del centro. Puedes hacer el control de presencia de tu grupo.",
+      "school": "Todas las aulas y propuestas del centro."
+    },
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "currentWeek": "Esta semana",
+    "weekOf": "Semana del {{date}}",
+    "noSpaces": "No hay aulas para mostrar.",
+    "noSessions": "No hay propuestas en esta aula este día.",
+    "noStudents": "No hay alumnos en esta propuesta.",
+    "backToProposals": "Volver a las propuestas",
+    "studentCount_one": "{{count}} alumno",
+    "studentCount_other": "{{count}} alumnos",
+    "attended": "Ha asistido",
+    "present": "Presente",
+    "futureDate": "No se puede pasar lista de una fecha futura."
+  },
+  "student": {
+    "scheduleTitle": "Mi horario IPA",
+    "scheduleSubtitle": "Coloca tus propuestas en los días de la semana.",
+    "weekTitle": "Horario semanal",
+    "noTimeSlots": "El centro todavía no ha configurado ninguna franja horaria.",
+    "chooseProposal": "Elige una propuesta",
+    "emptyDay": "Día libre",
+    "removeFromDay": "Quitar del día",
+    "attendedThisWeek": "Has asistido esta semana",
+    "places": "{{enrolled}}/{{capacity}} plazas",
+    "enrolled_one": "{{count}} inscrito",
+    "enrolled_other": "{{count}} inscritos",
+    "noProposals": "No tienes propuestas disponibles.",
+    "placed": "Propuesta colocada en el horario.",
+    "removed": "Propuesta retirada del día.",
+    "inProgressTitle": "Propuestas en curso",
+    "inProgressSubtitle": "Las que ya has empezado.",
+    "noInProgress": "Todavía no tienes propuestas en curso.",
+    "classesSummary": "{{done}} clases hechas · {{planned}} planificadas",
+    "historyTitle": "Mi historial IPA",
+    "historySubtitle": "Todas tus propuestas: asignadas, en curso, finalizadas y cerradas."
+  },
+  "teaching": {
+    "scheduleTitle": "Horario docente",
+    "scheduleSubtitle": "Tus aulas y propuestas. Abre un aula para pasar lista.",
+    "followUpTitle": "Seguimiento del alumnado",
+    "followUpSubtitle": "Alumnos con propuestas de tus aulas.",
+    "onlyYourActivities": "Solo se muestran las propuestas vinculadas a ti."
+  },
+  "tutoring": {
+    "scheduleTitle": "Horario del centro",
+    "scheduleSubtitle": "Dónde está cada alumno del centro durante las IPA.",
+    "studentsTitle": "Alumnado del centro",
+    "studentsSubtitle": "Consulta el expediente IPA de cualquier alumno del centro. Las acciones solo están disponibles para tu grupo.",
+    "myTutee": "Mi grupo",
+    "notYourGroup": "Este alumno no es de tu grupo: solo puedes consultar su expediente.",
+    "assignTitle": "Asignar propuestas",
+    "assignSubtitle": "Asigna propuestas al alumnado de tu grupo y márcalas como en curso.",
+    "startTitle": "Pasar a en curso",
+    "startSubtitle": "Propuestas asignadas a tu grupo pendientes de empezar.",
+    "nothingToStart": "No hay propuestas pendientes de empezar."
+  },
+  "assign": {
+    "title": "Asignar una propuesta",
+    "subtitle": "Elige un alumno de tu grupo y una propuesta publicada.",
+    "subtitleAdmin": "Elige cualquier alumno del centro y una propuesta publicada.",
+    "activity": "Propuesta IPA",
+    "notes": "Observaciones",
+    "notesWarning": "Solo observaciones pedagógicas. No escribas datos de salud ni otros datos sensibles.",
+    "submit": "Asignar la propuesta",
+    "done": "La propuesta se ha asignado al alumno."
+  },
+  "notifications": {
+    "title_one": "Notificaciones ({{count}} sin leer)",
+    "title_other": "Notificaciones ({{count}} sin leer)",
+    "heading": "Notificaciones",
+    "markAllRead": "Marcarlas todas como leídas",
+    "empty": "No tienes notificaciones.",
+    "types": {
+      "ASSIGNMENT_CREATED": "Te han asignado la propuesta «{{activity_title}}». Elige los días en tu horario.",
+      "ASSIGNMENT_COMPLETED": "La propuesta «{{activity_title}}» se ha marcado como finalizada.",
+      "ASSIGNMENT_INCOMPLETE": "La propuesta «{{activity_title}}» se ha cerrado."
+    }
+  },
+  "dashboard": {
+    "title": "Panel del centro",
+    "subtitle": "{{students}} alumnos · {{placements}} colocaciones activas en el horario",
+    "activeUsers": "Usuarios activos",
+    "assignments": "IPA asignadas",
+    "activities": "Propuestas",
+    "spaces": "Espacios",
+    "assignmentsByStatus": "Estado de las asignaciones",
+    "activitiesByStatus": "Estado de las propuestas"
+  },
+  "users": {
+    "title": "Usuarios",
+    "subtitle": "Personal y alumnado del centro. Los usuarios eligen su propia contraseña.",
+    "invite": "Invitar a un usuario",
+    "import": "Importar CSV",
+    "searchPlaceholder": "Nombre o correo…",
+    "role": "Rol",
+    "roles": "Roles",
+    "allRoles": "Todos los roles",
+    "status": "Estado",
+    "allStatuses": "Todos los estados",
+    "name": "Nombre y apellidos",
+    "groups": "Grupos",
+    "lastLogin": "Último acceso",
+    "empty": "No hay usuarios que coincidan con la búsqueda.",
+    "inviteExplanation": "El usuario recibirá un correo con un enlace de un solo uso para elegir su contraseña. Tú no la conocerás nunca.",
+    "noGroup": "Sin grupo",
+    "teacherSpaces": "Aulas asignadas (docentes)",
+    "sendInvitation": "Enviar la invitación",
+    "edit": "Editar el usuario",
+    "createdAt": "Creado",
+    "activatedAt": "Activado",
+    "resendInvitation": "Reenviar la invitación",
+    "sendReset": "Enviar enlace de contraseña nueva",
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "confirmDeactivate": "¿Quieres desactivar a {{name}}? Se cerrarán todas sus sesiones.",
+    "importHelp": "Columnas: correo; nombre; rol (STUDENT, TEACHER, TUTOR, SCHOOL_ADMIN o un rol propio); grupo (opcional, del curso actual). Revisa primero la vista previa: la importación solo se hace si no hay ningún error.",
+    "importFile": "Archivo CSV",
+    "importText": "Contenido CSV",
+    "preview": "Vista previa",
+    "importConfirm": "Importar y enviar invitaciones",
+    "importDone_one": "Se ha creado {{count}} usuario.",
+    "importDone_other": "Se han creado {{count}} usuarios."
+  },
+  "import": {
+    "email": {
+      "invalid": "Correo no válido",
+      "exists": "Ya existe",
+      "duplicate_in_file": "Repetido en el archivo"
+    },
+    "full_name": { "invalid": "Nombre no válido" },
+    "role": { "unknown": "Rol desconocido" },
+    "group": { "unknown": "Grupo desconocido", "only_students": "Solo el alumnado puede tener grupo" },
+    "status": { "ok": "Correcto", "error": "Error", "created": "Creado" }
+  },
+  "groups": {
+    "title": "Cursos y grupos",
+    "subtitle": "Cursos académicos, trimestres, grupos, tutores y alumnado.",
+    "newYear": "Nuevo curso académico",
+    "academicYears": "Curso académico",
+    "current": "actual",
+    "makeCurrent": "Marcar como curso actual",
+    "markCurrent": "Curso actual",
+    "yearName": "Nombre del curso",
+    "startDate": "Fecha de inicio",
+    "endDate": "Fecha de fin",
+    "terms": "Trimestres",
+    "termName": "Nombre del trimestre",
+    "termOrdinal": "Orden",
+    "addTerm": "Añadir el trimestre",
+    "groups": "Grupos",
+    "groupName": "Nombre del grupo",
+    "tutor": "Tutor/a",
+    "noTutor": "Sin tutor/a",
+    "noGroups": "Este curso todavía no tiene grupos.",
+    "selectGroup": "Selecciona un grupo para ver su alumnado.",
+    "studentCount_one": "{{count}} alumno",
+    "studentCount_other": "{{count}} alumnos",
+    "confirmDelete": "¿Quieres eliminar el grupo {{name}}? Su alumnado quedará desvinculado.",
+    "addStudents": "Añadir alumnos",
+    "addStudentsHint": "Escribe al menos dos letras del nombre o del correo.",
+    "members_one": "{{count}} alumno",
+    "members_other": "{{count}} alumnos",
+    "noMembers": "Este grupo todavía no tiene alumnos.",
+    "removeStudent": "Quitar a {{name}} del grupo"
+  },
+  "activities": {
+    "title": "Propuestas IPA",
+    "myTitle": "Mis propuestas",
+    "subtitle": "Crea propuestas, publícalas en el horario IPA y haz su seguimiento.",
+    "tabList": "Propuestas",
+    "tabAssign": "Asignar",
+    "tabFollowUp": "Seguimiento",
+    "allStatuses": "Todos los estados",
+    "new": "Nueva propuesta",
+    "edit": "Editar la propuesta",
+    "empty": "No hay propuestas.",
+    "counts": "{{assignments}} asignaciones · {{sessions}} sesiones",
+    "publish": "Publicar",
+    "published": "La propuesta se ha publicado y ya aparece en el horario IPA.",
+    "archive": "Archivar",
+    "archived": "La propuesta se ha archivado. Los expedientes se conservan.",
+    "confirmArchive": "¿Quieres archivar «{{title}}»? Se conservará en los expedientes.",
+    "confirmDelete": "¿Quieres eliminar «{{title}}»?",
+    "sessions": "Sesiones",
+    "titleField": "Título",
+    "ambit": "Ámbito",
+    "space": "Aula",
+    "spaceHint": "Hace falta un aula para publicar la propuesta.",
+    "description": "Descripción",
+    "createDraft": "Crear el borrador",
+    "day": "Día",
+    "slot": "Franja",
+    "enrolled": "Inscritos",
+    "cancelSession": "Cancelar",
+    "reopenSession": "Reabrir",
+    "followUpSubtitle": "Horarios elegidos y estado de las IPA del alumnado.",
+    "noAssignments": "No hay asignaciones.",
+    "timetable": "Horario",
+    "noTimetable": "Sin horario elegido"
+  },
+  "spaces": {
+    "title": "Espacios",
+    "subtitle": "Aulas y espacios donde se hacen las IPA.",
+    "new": "Nuevo espacio",
+    "edit": "Editar el espacio",
+    "empty": "No hay espacios.",
+    "unavailable": "No disponible",
+    "capacity_one": "{{count}} plaza",
+    "capacity_other": "{{count}} plazas",
+    "teachers": "Docentes",
+    "confirmDelete": "¿Quieres eliminar el espacio {{name}}?",
+    "name": "Nombre",
+    "kind": "Tipo",
+    "capacityLabel": "Capacidad",
+    "location": "Ubicación",
+    "position": "Orden en el horario",
+    "positionHint": "Los números bajos aparecen primero.",
+    "available": "Disponible para las IPA"
+  },
+  "reports": {
+    "title": "Informes",
+    "subtitle": "Exportaciones y alumnado pendiente de asignación.",
+    "exportTitle": "Exportación de asignaciones (CSV)",
+    "exportSubtitle": "Alumnado, propuestas, estado, fechas y horario elegido.",
+    "exportButton": "Descargar el CSV",
+    "exportPrivacy": "El archivo contiene datos personales de alumnado menor de edad. Guárdalo solo en sistemas del centro y elimínalo cuando ya no lo necesites. Cada exportación queda registrada.",
+    "withoutTitle_one": "Alumnado sin IPA activa ({{count}})",
+    "withoutTitle_other": "Alumnado sin IPA activa ({{count}})",
+    "withoutSubtitle": "Alumnos sin ninguna propuesta asignada ni en curso.",
+    "allHaveAssignments": "Todo el alumnado tiene al menos una IPA activa."
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Datos del centro, franjas horarias, ámbitos y roles.",
+    "school": "Centro",
+    "timeSlots": "Franjas horarias",
+    "ambits": "Ámbitos",
+    "roles": "Roles y permisos",
+    "schoolName": "Nombre del centro",
+    "defaultLanguage": "Idioma por defecto",
+    "timezone": "Zona horaria",
+    "teachingWeekdays": "Días con IPA",
+    "enforceCapacity": "Limitar las inscripciones a la capacidad del aula",
+    "primaryColor": "Color principal",
+    "timeSlotsHint": "Bloques diarios en los que se hacen las IPA.",
+    "slotName": "Nombre de la franja",
+    "start": "Inicio",
+    "end": "Fin",
+    "inactive": "Inactivo",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "ambitsHint": "Ámbitos para clasificar propuestas y espacios.",
+    "ambitName": "Nombre del ámbito",
+    "color": "Color",
+    "rolesHint": "Los roles del sistema no se pueden modificar. Puedes crear roles propios combinando permisos.",
+    "newRole": "Nuevo rol",
+    "editRole": "Editar el rol",
+    "systemRole": "Sistema",
+    "confirmDeleteRole": "¿Quieres eliminar el rol {{name}}?",
+    "roleCode": "Código",
+    "roleCodeHint": "Mayúsculas, cifras y guiones bajos (p. ej. COORDINACION).",
+    "roleName": "Nombre",
+    "permissions": "Permisos"
+  },
+  "permissions": {
+    "school": { "manage": "Configurar el centro" },
+    "roles": { "manage": "Gestionar roles" },
+    "audit": { "view": { "all": "Consultar el registro de auditoría" } },
+    "users": {
+      "view": { "all": "Ver usuarios" },
+      "manage": { "all": "Gestionar usuarios" }
+    },
+    "academics": { "manage": { "all": "Gestionar cursos, trimestres y grupos" } },
+    "groups": {
+      "view": { "group": "Ver los grupos que tutoriza", "all": "Ver todos los grupos" }
+    },
+    "spaces": { "manage": { "all": "Gestionar espacios" } },
+    "activities": {
+      "view": "Ver propuestas publicadas",
+      "manage": { "own": "Gestionar las propias propuestas", "all": "Gestionar todas las propuestas" }
+    },
+    "assignments": {
+      "view": {
+        "own": "Ver el propio historial",
+        "taught": "Ver al alumnado de las propias propuestas",
+        "group": "Ver al alumnado del grupo tutorizado",
+        "all": "Ver a todo el alumnado del centro"
+      },
+      "create": { "group": "Asignar propuestas al propio grupo", "all": "Asignar propuestas a cualquier alumno" },
+      "start": { "group": "Iniciar propuestas del propio grupo", "all": "Iniciar cualquier propuesta" },
+      "close": { "taught": "Cerrar propuestas propias", "all": "Cerrar cualquier propuesta" }
+    },
+    "enrollments": {
+      "manage": { "own": "Organizar el propio horario", "all": "Gestionar el horario de cualquier alumno" }
+    },
+    "attendance": { "mark": { "taught": "Pasar lista en las propias sesiones", "all": "Pasar lista en cualquier sesión" } },
+    "presence": { "check": { "group": "Control de presencia del propio grupo", "all": "Control de presencia de todo el centro" } },
+    "schedule": {
+      "view": {
+        "taught": "Ver el horario de las propias aulas",
+        "group": "Ver el horario del propio grupo",
+        "all": "Ver el horario de todo el centro"
+      }
+    },
+    "reports": {
+      "view": { "group": "Informes del propio grupo", "all": "Informes del centro" },
+      "export": { "all": "Exportar datos (CSV)" }
+    }
+  },
+  "audit": {
+    "title": "Registro de auditoría",
+    "subtitle": "Acciones sensibles: accesos, cambios de permisos, exportaciones y consultas de expedientes.",
+    "filter": "Filtrar por acción",
+    "filterPlaceholder": "p. ej. auth. o user.",
+    "empty": "No hay eventos.",
+    "when": "Fecha",
+    "action": "Acción",
+    "actor": "Quién",
+    "target": "Objeto",
+    "details": "Detalles"
+  },
+  "errors": {
+    "generic": "Se ha producido un error inesperado. Vuelve a intentarlo más tarde.",
+    "network": "No se ha podido conectar con el servidor. Comprueba la conexión.",
+    "forbidden": "No tienes permiso para realizar esta acción.",
+    "not_found": "No se ha encontrado el elemento o no tienes acceso.",
+    "conflict": "La acción entra en conflicto con datos existentes.",
+    "validation_error": "Revisa los datos del formulario.",
+    "unauthenticated": "Debes iniciar sesión.",
+    "csrf_failed": "La sesión ha caducado. Recarga la página y vuelve a intentarlo.",
+    "internal_error": "Se ha producido un error inesperado. Vuelve a intentarlo más tarde.",
+    "rule_violation": "Esta acción no está permitida.",
+    "auth": {
+      "invalid_credentials": "El correo o la contraseña no son correctos.",
+      "too_many_attempts": "Demasiados intentos. Espera unos minutos antes de volver a intentarlo."
+    },
+    "token": { "invalid": "El enlace no es válido o ha caducado." },
+    "password": {
+      "invalid": "La contraseña no cumple los requisitos.",
+      "current_incorrect": "La contraseña actual no es correcta.",
+      "password_too_short": "La contraseña debe tener al menos {{min_length}} caracteres.",
+      "password_too_common": "Esta contraseña es demasiado habitual.",
+      "password_entirely_numeric": "La contraseña no puede ser solo numérica.",
+      "password_too_similar": "La contraseña se parece demasiado a tu nombre o correo."
+    },
+    "user": {
+      "email_taken": "Ya hay un usuario con este correo.",
+      "not_found": "No se ha encontrado el usuario.",
+      "not_invited": "El usuario ya ha activado la cuenta.",
+      "not_active": "El usuario no está activo.",
+      "not_deactivated": "El usuario no está desactivado.",
+      "deactivated": "El usuario está desactivado.",
+      "cannot_deactivate_self": "No te puedes desactivar a ti mismo."
+    },
+    "role": {
+      "not_found": "No se ha encontrado el rol.",
+      "duplicate_code": "Ya existe un rol con este código.",
+      "in_use": "El rol está asignado a usuarios. Quítalo primero.",
+      "system_immutable": "Los roles del sistema no se pueden modificar.",
+      "unknown_permissions": "Hay permisos desconocidos: {{codes}}.",
+      "cannot_remove_own_admin": "No te puedes quitar tu propio rol de administración."
+    },
+    "time_slot": {
+      "duplicate_start": "Ya hay una franja que empieza a esta hora.",
+      "in_use": "La franja se está utilizando. Desactívala en lugar de eliminarla."
+    },
+    "ambit": {
+      "duplicate_name": "Ya existe un ámbito con este nombre.",
+      "in_use": "El ámbito se está utilizando. Desactívalo en lugar de eliminarlo."
+    },
+    "academic_year": {
+      "dates_invalid": "La fecha de fin debe ser posterior a la de inicio.",
+      "duplicate_name": "Ya existe un curso con este nombre.",
+      "in_use": "El curso tiene grupos o propuestas y no se puede eliminar."
+    },
+    "term": {
+      "dates_invalid": "La fecha de fin no puede ser anterior a la de inicio.",
+      "outside_academic_year": "El trimestre debe estar dentro del curso académico.",
+      "overlaps": "El trimestre se solapa con otro.",
+      "duplicate_ordinal": "Ya hay un trimestre con este orden.",
+      "in_use": "El trimestre no se puede eliminar."
+    },
+    "group": {
+      "not_found": "No se ha encontrado el grupo.",
+      "duplicate_name": "Ya existe un grupo con este nombre en este curso.",
+      "only_students": "Solo se pueden añadir alumnos a un grupo.",
+      "in_use": "El grupo no se puede eliminar."
+    },
+    "group_membership": { "not_found": "El alumno no es de este grupo." },
+    "space": {
+      "not_found": "No se ha encontrado el espacio.",
+      "duplicate_name": "Ya existe un espacio con este nombre.",
+      "in_use": "El espacio se está utilizando. Márcalo como no disponible."
+    },
+    "activity": {
+      "not_found": "No se ha encontrado la propuesta.",
+      "archived": "Las propuestas archivadas no se pueden editar.",
+      "already_archived": "La propuesta ya está archivada.",
+      "not_draft": "Solo se pueden publicar borradores.",
+      "space_required": "Asigna un aula a la propuesta antes de publicarla.",
+      "year_locked": "No se puede cambiar el curso de una propuesta con asignaciones.",
+      "has_assignments": "La propuesta tiene asignaciones: archívala en lugar de eliminarla.",
+      "in_use": "La propuesta no se puede eliminar."
+    },
+    "session": {
+      "not_found": "No se ha encontrado la sesión.",
+      "has_enrollments": "La sesión tiene alumnos inscritos: cancélala en lugar de eliminarla."
+    },
+    "student": { "not_found": "No se ha encontrado el alumno o no puedes actuar sobre él." },
+    "assignment": {
+      "not_found": "No se ha encontrado la asignación o no puedes actuar sobre ella.",
+      "duplicate": "El alumno ya tiene esta propuesta asignada.",
+      "activity_not_published": "Solo se pueden asignar propuestas publicadas.",
+      "not_assigned": "Solo se pueden iniciar propuestas asignadas.",
+      "already_closed": "La asignación ya está cerrada."
+    },
+    "enrollment": {
+      "not_found": "No se ha encontrado la inscripción.",
+      "slot_taken": "Ya tienes «{{activity_title}}» en esta franja.",
+      "already_placed": "Esta propuesta ya está colocada en este día.",
+      "session_full": "No quedan plazas libres (capacidad {{capacity}}).",
+      "session_cancelled": "Esta sesión está cancelada.",
+      "assignment_closed": "Las propuestas cerradas no se pueden colocar en el horario.",
+      "activity_not_published": "La propuesta no está publicada.",
+      "weekday_not_allowed": "Este día no hay IPA.",
+      "time_slot_not_available": "La franja no está disponible."
+    },
+    "attendance": {
+      "wrong_weekday": "La fecha no corresponde al día de la sesión.",
+      "date_out_of_range": "No se puede pasar lista de esta fecha.",
+      "assignment_closed": "No se puede cambiar la asistencia de una propuesta cerrada."
+    },
+    "import": {
+      "empty": "El archivo está vacío.",
+      "missing_columns": "Faltan columnas obligatorias: correo, nombre y rol.",
+      "too_many_rows": "El archivo tiene demasiadas filas (máximo {{max}})."
+    }
+  }
+}

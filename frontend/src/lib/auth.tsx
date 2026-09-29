@@ -118,10 +118,13 @@ export const P = {
   reportsExport: 'reports.export.all',
 } as const;
 
+/** Tutor tools: acting on students of one's own group (visibility itself is school-wide). */
+export const TUTOR_ACTIONS = [P.presenceGroup, P.assignmentsCreateGroup, P.assignmentsStartGroup];
+
 /** First page a user should land on, based on what they can do. */
 export function homePath(can: AuthValue['can']): string {
-  if (can(P.reportsAll)) return '/app/admin';
-  if (can(P.scheduleGroup)) return '/app/tutoring/schedule';
+  if (can(P.usersView)) return '/app/admin';
+  if (can(...TUTOR_ACTIONS)) return '/app/tutoring/schedule';
   if (can(P.scheduleTaught)) return '/app/teaching/schedule';
   if (can(P.enrollmentsSelf)) return '/app/student/schedule';
   return '/app/account';

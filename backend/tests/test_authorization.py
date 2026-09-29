@@ -142,16 +142,62 @@ def test_teacher_board_limited_to_own_sessions(world_a: SchoolWorld) -> None:
 # ------------------------------------------------------------------ tutors
 
 
-def test_tutor_sees_only_own_group(world_a: SchoolWorld) -> None:
+def _place_outsider(world: SchoolWorld) -> str:
+    """Put the non-tutee student into a timetable session; returns the session id."""
+    from ipa.assignments.models import Enrollment
+    from ipa.core.owner import owner_mode
+    from ipa.core.tenancy import school_context
+
+    with owner_mode(), school_context(world.school.id):
+        session = world.other_activity.sessions.get(weekday=0, time_slot=world.slot)
+        Enrollment.objects.create(
+            assignment=world.other_assignment,
+            session=session,
+            student=world.outsider_student,
+            activity=world.other_activity,
+            weekday=0,
+            time_slot=world.slot,
+            enrolled_by=world.outsider_student,
+        )
+    return str(session.id)
+
+
+def test_tutor_sees_all_groups_and_students_of_own_school(world_a: SchoolWorld) -> None:
+    """School request: tutors see every student of their own school (not only their group)."""
     api = ApiClient(world_a.tutor)
-    assert ids(api.get("groups").json()) == {str(world_a.group.id)}
-    assert api.get(f"groups/{world_a.other_group.id}").status_code == 404
-    students = ids(api.get("students").json()["items"])
-    assert students == {str(world_a.student.id), str(world_a.other_student.id)}
-    assert api.get(f"assignments/{world_a.other_assignment.id}").status_code == 404
+    assert ids(api.get("groups").json()) == {str(world_a.group.id), str(world_a.other_group.id)}
+    assert api.get(f"groups/{world_a.other_group.id}").status_code == 200
+    students = {s["id"]: s for s in api.get("students").json()["items"]}
+    assert set(students) == {
+        str(world_a.student.id),
+        str(world_a.other_student.id),
+        str(world_a.outsider_student.id),
+    }
+    assert students[str(world_a.student.id)]["is_tutee"] is True
+    assert students[str(world_a.outsider_student.id)]["is_tutee"] is False
+    tutees = ids(api.get("students", tutees_only="true").json()["items"])
+    assert tutees == {str(world_a.student.id), str(world_a.other_student.id)}
+    # Histories of every student of the school, including teacher notes (staff view).
+    outsider = api.get(f"assignments/{world_a.other_assignment.id}")
+    assert outsider.status_code == 200
+    assert api.get("assignments").json()["count"] == 2
 
 
-def test_tutor_assigns_only_to_own_students(world_a: SchoolWorld) -> None:
+def test_tutor_never_sees_other_school(world_a: SchoolWorld, world_b: SchoolWorld) -> None:
+    api = ApiClient(world_a.tutor)
+    student_ids = ids(api.get("students").json()["items"])
+    assert str(world_b.student.id) not in student_ids
+    assert api.get(f"groups/{world_b.group.id}").status_code == 404
+    assert api.get(f"assignments/{world_b.assignment.id}").status_code == 404
+    assert api.get("assignments", student_id=str(world_b.student.id)).json()["count"] == 0
+    monday = last_monday().isoformat()
+    roster = api.get(f"schedule/sessions/{world_b.enrollment.session_id}/roster", date=monday)
+    assert roster.status_code == 404
+    board = api.get("schedule/board").json()
+    assert str(world_b.activity.id) not in {s["activity"]["id"] for s in board["sessions"]}
+
+
+def test_tutor_acts_only_on_own_group(world_a: SchoolWorld) -> None:
     api = ApiClient(world_a.tutor)
     denied = api.post(
         "assignments",
@@ -164,23 +210,45 @@ def test_tutor_assigns_only_to_own_students(world_a: SchoolWorld) -> None:
     )
     assert ok.status_code == 201
     assert ok.json()["status"] == "ASSIGNED"
+    assert api.post(f"assignments/{world_a.other_assignment.id}/start").status_code == 404
+    assert api.post(f"assignments/{world_a.assignment.id}/start").status_code == 200
 
 
-def test_tutor_roster_shows_only_tutees(world_a: SchoolWorld) -> None:
+def test_tutor_board_and_roster_cover_whole_school(world_a: SchoolWorld) -> None:
+    session_id = _place_outsider(world_a)
+    api = ApiClient(world_a.tutor)
+    board = api.get("schedule/board").json()
+    activity_ids = {s["activity"]["id"] for s in board["sessions"]}
+    assert {str(world_a.activity.id), str(world_a.other_activity.id)} <= activity_ids
     monday = last_monday().isoformat()
-    response = ApiClient(world_a.tutor).get(
-        f"schedule/sessions/{world_a.enrollment.session_id}/roster", date=monday
+    roster = api.get(f"schedule/sessions/{session_id}/roster", date=monday).json()
+    entry = next(
+        e for e in roster["entries"] if e["student"]["id"] == str(world_a.outsider_student.id)
     )
-    assert response.status_code == 200
-    entries = response.json()["entries"]
-    assert [e["student"]["id"] for e in entries] == [str(world_a.student.id)]
-    assert entries[0]["can_check_presence"] is True
+    assert entry["can_check_presence"] is False  # visible, but not the tutor's own student
+    assert entry["can_mark_attendance"] is False
+    own = api.get(f"schedule/sessions/{world_a.enrollment.session_id}/roster", date=monday).json()
+    assert own["entries"][0]["can_check_presence"] is True
+    denied = api.put(
+        f"enrollments/{roster['entries'][0]['enrollment_id']}/presence/{monday}", {"present": True}
+    )
+    assert denied.status_code == 404
 
 
-def test_tutor_reports_limited_to_group(world_a: SchoolWorld) -> None:
-    listed = ApiClient(world_a.tutor).get("reports/students-without-active-assignment").json()
-    assert ids(listed) <= {str(world_a.student.id), str(world_a.other_student.id)}
-    assert str(world_a.outsider_student.id) not in ids(listed)
+def test_tutor_reports_cover_whole_school(world_a: SchoolWorld) -> None:
+    listed = ids(ApiClient(world_a.tutor).get("reports/students-without-active-assignment").json())
+    assert str(world_a.other_student.id) in listed
+    assert ApiClient(world_a.tutor).get("reports/assignments.csv").status_code == 403
+
+
+def test_tutor_role_migration_matches_template() -> None:
+    import importlib
+
+    from ipa.core.permissions import ROLE_TEMPLATES, RoleTemplate
+
+    migration = importlib.import_module("ipa.accounts.migrations.0003_tutor_school_wide_visibility")
+    template = sorted(str(p) for p in ROLE_TEMPLATES[RoleTemplate.TUTOR]["permissions"])  # type: ignore[attr-defined]
+    assert template == sorted(migration.TUTOR_PERMISSIONS)
 
 
 # ------------------------------------------------------------------ administrators

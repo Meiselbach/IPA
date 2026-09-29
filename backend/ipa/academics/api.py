@@ -233,8 +233,11 @@ def list_students(
     search: str | None = None,
     group_id: uuid.UUID | None = None,
     academic_year_id: uuid.UUID | None = None,
+    tutees_only: bool = False,
 ) -> dict[str, object]:
-    qs = selectors.visible_students(principal(request)).prefetch_related(
+    caller = principal(request)
+    tutees = set(selectors.tutored_student_ids(caller.user_id).values_list("student_id", flat=True))
+    qs = selectors.visible_students(caller).prefetch_related(
         Prefetch("group_memberships", queryset=GroupMembership.objects.select_related("group"))
     )
     if search:
@@ -245,6 +248,8 @@ def list_students(
         qs = qs.filter(group_memberships__group_id=group_id)
     if academic_year_id:
         qs = qs.filter(group_memberships__group__academic_year_id=academic_year_id)
+    if tutees_only:
+        qs = qs.filter(pk__in=tutees)
     result = paginate(qs.distinct().order_by("full_name", "id"), page)
     result["items"] = [
         {
@@ -260,6 +265,7 @@ def list_students(
                 }
                 for m in s.group_memberships.all()
             ],
+            "is_tutee": s.id in tutees,
         }
         for s in result["items"]  # type: ignore[attr-defined]
     ]

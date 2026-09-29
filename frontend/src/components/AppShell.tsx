@@ -20,7 +20,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { P, useAuth } from '../lib/auth';
+import { P, TUTOR_ACTIONS, useAuth } from '../lib/auth';
 import { NotificationBell } from './NotificationBell';
 
 interface NavItem {
@@ -60,8 +60,8 @@ export function AppShell() {
     {
       title: t('nav.section.tutoring'),
       items: [
-        { to: '/app/tutoring/schedule', label: t('nav.tutoringSchedule'), icon: CalendarDays, any: [P.scheduleGroup] },
-        { to: '/app/tutoring/students', label: t('nav.tutees'), icon: Users, any: [P.assignmentsViewGroup] },
+        { to: '/app/tutoring/schedule', label: t('nav.tutoringSchedule'), icon: CalendarDays, any: [...TUTOR_ACTIONS, P.scheduleGroup] },
+        { to: '/app/tutoring/students', label: t('nav.tutees'), icon: Users, any: [...TUTOR_ACTIONS, P.assignmentsViewGroup] },
         { to: '/app/tutoring/assign', label: t('nav.assign'), icon: Send, any: [P.assignmentsCreateGroup] },
       ],
     },
@@ -69,7 +69,7 @@ export function AppShell() {
       title: t('nav.section.admin'),
       items: [
         { to: '/app/admin', label: t('nav.dashboard'), icon: LayoutDashboard, any: [P.reportsAll] },
-        { to: '/app/admin/schedule', label: t('nav.schoolSchedule'), icon: CalendarDays, any: [P.scheduleAll] },
+        { to: '/app/admin/schedule', label: t('nav.schoolSchedule'), icon: CalendarDays, any: can(...TUTOR_ACTIONS) ? [] : [P.scheduleAll] },
         { to: '/app/admin/users', label: t('nav.users'), icon: Users, any: [P.usersView] },
         { to: '/app/admin/groups', label: t('nav.groups'), icon: GraduationCap, any: [P.academicsManage] },
         { to: '/app/activities', label: t('nav.activities'), icon: BookOpen, any: [P.activitiesManageAll] },

@@ -12,7 +12,7 @@ export function StudentPicker({
   withGroupFilter = false,
 }: {
   selectedId: string | null;
-  onSelect: (id: string | null, name: string) => void;
+  onSelect: (id: string | null, name: string, isTutee: boolean) => void;
   withGroupFilter?: boolean;
 }) {
   const { t } = useTranslation();
@@ -44,7 +44,7 @@ export function StudentPicker({
   const first = items[0];
   useEffect(() => {
     // Preselect the first student so the history panel is never empty on arrival.
-    if (!selectedId && first) onSelect(first.id, first.full_name);
+    if (!selectedId && first) onSelect(first.id, first.full_name, first.is_tutee);
   }, [first, selectedId, onSelect]);
 
   return (
@@ -73,7 +73,7 @@ export function StudentPicker({
             <li key={s.id}>
               <button
                 type="button"
-                onClick={() => onSelect(s.id, s.full_name)}
+                onClick={() => onSelect(s.id, s.full_name, s.is_tutee)}
                 aria-pressed={selectedId === s.id}
                 className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left ${
                   selectedId === s.id ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-gray-100 bg-gray-50 hover:bg-white'
@@ -81,7 +81,14 @@ export function StudentPicker({
               >
                 <Initials name={s.full_name} />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-black">{s.full_name}</span>
+                  <span className="block truncate text-sm font-black">
+                    {s.full_name}
+                    {s.is_tutee && (
+                      <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${selectedId === s.id ? 'bg-white/20' : 'bg-emerald-100 text-emerald-700'}`}>
+                        {t('tutoring.myTutee')}
+                      </span>
+                    )}
+                  </span>
                   <span className={`block truncate text-xs ${selectedId === s.id ? 'text-indigo-100' : 'text-gray-500'}`}>
                     {s.groups.map((g) => g.name).join(', ') || s.email}
                   </span>

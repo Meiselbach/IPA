@@ -56,12 +56,13 @@ behaviour/model · **Replace** = different mechanism · **Remove** = not carried
 | — | New | School settings, time slots, àmbits, roles & permissions, audit log viewer, health checks |
 | Student timetable + history | Retain | Same interactions, server-side filters, per-date view |
 | Teacher board + follow-up | Retain | Same, with per-date attendance |
-| Tutor board + students + assign/start | Retain/Redesign | Tutor board shows **only the tutor's own students** (privacy by default) |
+| Tutor board + students + assign/start | Retain | Tutors see **all students of their own school** (school request 2026-09-29); assign/start/presence only for their own group |
 | Admin dashboard, users, activities, spaces, reports | Retain | Same screens, plus groups/academic-year management |
 
 ## Deliberate behaviour changes needing product confirmation
 
-1. The tutor timetable is limited to the tutor's own students (reference: whole school).
+1. ~~Tutor timetable limited to own students~~ — reverted on 2026-09-29 at the school's request:
+   tutors see every student of their own school (never other schools); actions stay group-scoped.
 2. Capacity is shown but not enforced by default (reference behaviour); schools can enable
    enforcement in settings.
 3. A teacher's scope is "activities I created + activities/sessions in my assigned spaces".

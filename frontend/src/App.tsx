@@ -24,7 +24,7 @@ import { SchoolSchedulePage, TeacherSchedulePage } from './features/teaching/Tea
 import { TutorAssignPage } from './features/tutoring/TutorAssignPage';
 import { TutorSchedulePage } from './features/tutoring/TutorSchedulePage';
 import { TutorStudentsPage } from './features/tutoring/TutorStudentsPage';
-import { homePath, P, useAuth } from './lib/auth';
+import { homePath, P, TUTOR_ACTIONS, useAuth } from './lib/auth';
 import { prefs } from './lib/prefs';
 
 function RootRedirect() {
@@ -69,8 +69,8 @@ export default function App() {
           <Route path="student/history" element={<Guard any={[P.assignmentsViewOwn]}><StudentHistoryPage /></Guard>} />
           <Route path="teaching/schedule" element={<Guard any={[P.scheduleTaught]}><TeacherSchedulePage /></Guard>} />
           <Route path="teaching/follow-up" element={<Guard any={[P.assignmentsViewTaught]}><TeacherFollowUpPage /></Guard>} />
-          <Route path="tutoring/schedule" element={<Guard any={[P.scheduleGroup]}><TutorSchedulePage /></Guard>} />
-          <Route path="tutoring/students" element={<Guard any={[P.assignmentsViewGroup]}><TutorStudentsPage /></Guard>} />
+          <Route path="tutoring/schedule" element={<Guard any={[...TUTOR_ACTIONS, P.scheduleGroup]}><TutorSchedulePage /></Guard>} />
+          <Route path="tutoring/students" element={<Guard any={[...TUTOR_ACTIONS, P.assignmentsViewGroup]}><TutorStudentsPage /></Guard>} />
           <Route path="tutoring/assign" element={<Guard any={[P.assignmentsCreateGroup, P.assignmentsStartGroup]}><TutorAssignPage /></Guard>} />
           <Route path="activities" element={<Guard any={[P.activitiesManageOwn, P.activitiesManageAll]}><ActivitiesPage /></Guard>} />
           <Route path="admin" element={<Guard any={[P.reportsAll]}><DashboardPage /></Guard>} />

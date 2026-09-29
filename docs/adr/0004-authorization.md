@@ -27,10 +27,17 @@ student's data to every logged-in user.
   enumerates all routes and fails if one has neither.
 - **Object-level checks**: a lookup for an object outside the caller's scope returns **404**
   (not 403), so existence is not revealed.
-- Permission and role changes are audited and rotate the affected user's session stamp.
+- Permission and role changes are audited and apply on the user's next request (permissions
+  are loaded per request, so no re-login is needed).
 
 ## Consequences
 
 - Adding a role or adjusting what a role can do is a data change.
 - Adding a genuinely new capability still requires code (a new permission code and its
   enforcement), which is intended.
+
+## Amendment 2026-09-29
+
+The TUTOR system role now has school-wide *view* scope (groups, students' histories,
+timetable, reports) at the school's explicit request; tutor *actions* remain group-scoped.
+See docs/security/authorization-matrix.md.

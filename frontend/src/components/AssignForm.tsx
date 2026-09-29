@@ -3,6 +3,7 @@ import { Send } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../api/client';
+import { P, useAuth } from '../lib/auth';
 import { errorMessage } from '../lib/errors';
 import { Alert, Button, Field, Select, TextArea } from './ui';
 
@@ -10,6 +11,9 @@ import { Alert, Button, Field, Select, TextArea } from './ui';
 export function AssignForm({ allowNotes = true }: { allowNotes?: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { can } = useAuth();
+  // Tutors may only assign to students of their own groups (the API enforces this too).
+  const tuteesOnly = !can(P.assignmentsCreateAll);
   const [groupId, setGroupId] = useState('');
   const [studentId, setStudentId] = useState('');
   const [activityId, setActivityId] = useState('');
@@ -18,8 +22,13 @@ export function AssignForm({ allowNotes = true }: { allowNotes?: boolean }) {
 
   const groups = useQuery({ queryKey: ['groups'], queryFn: async () => unwrap(await api.GET('/api/v1/groups')) });
   const students = useQuery({
-    queryKey: ['students', '', groupId],
-    queryFn: async () => unwrap(await api.GET('/api/v1/students', { params: { query: { group_id: groupId || undefined, limit: 200 } } })),
+    queryKey: ['students', '', groupId, tuteesOnly],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/v1/students', {
+          params: { query: { group_id: groupId || undefined, tutees_only: tuteesOnly, limit: 200 } },
+        }),
+      ),
   });
   const activities = useQuery({
     queryKey: ['activities', 'published'],

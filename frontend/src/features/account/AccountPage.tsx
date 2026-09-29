@@ -91,7 +91,7 @@ export function AccountPage() {
         </div>
       </Card>
       <p className="text-xs text-gray-500">
-        {t('account.roles')}: {me.roles.join(', ')} · {me.school.name}
+        {t('account.roles')}: {me.roles.map((code) => t(`systemRoles.${code}`, { defaultValue: code })).join(', ')} · {me.school.name}
       </p>
     </div>
   );

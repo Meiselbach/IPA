@@ -26,7 +26,11 @@ student's data to every logged-in user.
 - **Deny by default**: every API operation must declare `@requires(...)` or `@public`. A test
   enumerates all routes and fails if one has neither.
 - **Object-level checks**: a lookup for an object outside the caller's scope returns **404**
-  (not 403), so existence is not revealed.
+  (not 403), so existence is not revealed. Exception (2026-09-29): when the caller can
+  already *see* the object but may not act on it (e.g. a tutor and another group's
+  student), the API answers **403** with a specific code (`student.out_of_scope`,
+  `assignment.out_of_scope`, `enrollment.out_of_scope`); nothing new is revealed and the
+  user gets an accurate message. Other schools' objects are always 404.
 - Permission and role changes are audited and apply on the user's next request (permissions
   are loaded per request, so no re-login is needed).
 

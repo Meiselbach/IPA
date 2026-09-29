@@ -203,14 +203,17 @@ def test_tutor_acts_only_on_own_group(world_a: SchoolWorld) -> None:
         "assignments",
         {"student_id": str(world_a.outsider_student.id), "activity_id": str(world_a.activity.id)},
     )
-    assert denied.status_code == 404
+    assert denied.status_code == 403  # visible school-wide, but not the tutor's own group
+    assert denied.json()["error"]["code"] == "student.out_of_scope"
     ok = api.post(
         "assignments",
         {"student_id": str(world_a.other_student.id), "activity_id": str(world_a.activity.id)},
     )
     assert ok.status_code == 201
     assert ok.json()["status"] == "ASSIGNED"
-    assert api.post(f"assignments/{world_a.other_assignment.id}/start").status_code == 404
+    other_start = api.post(f"assignments/{world_a.other_assignment.id}/start")
+    assert other_start.status_code == 403
+    assert other_start.json()["error"]["code"] == "assignment.out_of_scope"
     assert api.post(f"assignments/{world_a.assignment.id}/start").status_code == 200
 
 
@@ -232,7 +235,8 @@ def test_tutor_board_and_roster_cover_whole_school(world_a: SchoolWorld) -> None
     denied = api.put(
         f"enrollments/{roster['entries'][0]['enrollment_id']}/presence/{monday}", {"present": True}
     )
-    assert denied.status_code == 404
+    assert denied.status_code == 403
+    assert denied.json()["error"]["code"] == "enrollment.out_of_scope"
 
 
 def test_tutor_reports_cover_whole_school(world_a: SchoolWorld) -> None:

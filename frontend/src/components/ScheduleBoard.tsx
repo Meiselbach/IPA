@@ -220,6 +220,7 @@ function Roster({ sessionId, date, title }: { sessionId: string; date: string; t
                       className="h-4 w-4 accent-indigo-600"
                       checked={entry.class_attended}
                       disabled={future || mark.isPending}
+                      aria-label={`${t('schedule.attended')}: ${entry.student.full_name}`}
                       onChange={(e) => mark.mutate({ enrollmentId: entry.enrollment_id, kind: 'attendance', present: e.target.checked })}
                     />
                     {t('schedule.attended')}
@@ -232,6 +233,7 @@ function Roster({ sessionId, date, title }: { sessionId: string; date: string; t
                       className="h-4 w-4 accent-indigo-600"
                       checked={entry.presence_checked}
                       disabled={future || mark.isPending}
+                      aria-label={`${t('schedule.present')}: ${entry.student.full_name}`}
                       onChange={(e) => mark.mutate({ enrollmentId: entry.enrollment_id, kind: 'presence', present: e.target.checked })}
                     />
                     {t('schedule.present')}

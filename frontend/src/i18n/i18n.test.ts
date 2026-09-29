@@ -61,6 +61,9 @@ describe('translations', () => {
   it('translates every permission code and status used by the API', () => {
     const statuses = ['ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'INCOMPLETE', 'DRAFT', 'PUBLISHED', 'ARCHIVED', 'INVITED', 'ACTIVE', 'DEACTIVATED', 'OPEN', 'CANCELLED'];
     for (const status of statuses) expect(catalogs.ca.has(`status.${status}`), status).toBe(true);
+    for (const role of ['SCHOOL_ADMIN', 'TEACHER', 'TUTOR', 'STUDENT']) {
+      expect(catalogs.ca.has(`systemRoles.${role}`), role).toBe(true);
+    }
     for (const type of ['ASSIGNMENT_CREATED', 'ASSIGNMENT_COMPLETED', 'ASSIGNMENT_INCOMPLETE']) {
       expect(catalogs.ca.has(`notifications.types.${type}`), type).toBe(true);
     }

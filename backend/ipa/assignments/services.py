@@ -23,7 +23,7 @@ from ipa.activities.selectors import taught_activity_ids, teacher_space_ids
 from ipa.assignments import selectors
 from ipa.assignments.models import Assignment, AssignmentEvent, Attendance, Enrollment
 from ipa.audit import services as audit
-from ipa.core.errors import BusinessRuleViolation, Conflict, NotFound
+from ipa.core.errors import BusinessRuleViolation, Conflict, Forbidden, NotFound
 from ipa.core.permissions import Perm, Scope
 from ipa.core.security import Principal
 from ipa.notifications.services import notify
@@ -67,6 +67,9 @@ def create_assignment(
         and student.id
         in set(tutored_student_ids(caller.user_id).values_list("student_id", flat=True))
     ):
+        if Scope.ALL in caller.scopes("assignments.view"):
+            # The caller already sees every student (e.g. tutors): explain, don't hide.
+            raise Forbidden("student.out_of_scope", "You can only assign to your own students")
         raise NotFound("student.not_found", "Student not found")
     activity = Activity.objects.filter(pk=activity_id).first()
     if activity is None:
@@ -107,8 +110,12 @@ def create_assignment(
 
 
 def _require_scope(caller: Principal, family: str, assignment: Assignment) -> None:
-    if not selectors.in_scope(caller, family, assignment):
-        raise NotFound("assignment.not_found")
+    """403 when the caller can see the assignment but not act on it; 404 when it is hidden."""
+    if selectors.in_scope(caller, family, assignment):
+        return
+    if selectors.in_scope(caller, "assignments.view", assignment):
+        raise Forbidden("assignment.out_of_scope", "You cannot perform this action")
+    raise NotFound("assignment.not_found")
 
 
 @transaction.atomic
@@ -389,6 +396,8 @@ def set_attendance(
         else _may_check_presence(caller, enrollment)
     )
     if not allowed:
+        if selectors.in_scope(caller, "assignments.view", enrollment.assignment):
+            raise Forbidden("enrollment.out_of_scope", "You cannot mark this student")
         raise NotFound("enrollment.not_found")
     assignment = _locked(enrollment.assignment_id)
     if not assignment.is_open:

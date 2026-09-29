@@ -95,6 +95,12 @@
       "done": "La contrasenya s'ha canviat i s'han tancat totes les sessions obertes."
     }
   },
+  "systemRoles": {
+    "SCHOOL_ADMIN": "Administració del centre",
+    "TEACHER": "Docent",
+    "TUTOR": "Tutor/a",
+    "STUDENT": "Alumne/a"
+  },
   "account": {
     "title": "El meu compte",
     "preferences": "Preferències",
@@ -568,8 +574,12 @@
       "not_found": "No s'ha trobat la sessió.",
       "has_enrollments": "La sessió té alumnes inscrits: cancel·la-la en lloc d'eliminar-la."
     },
-    "student": { "not_found": "No s'ha trobat l'alumne o no pots actuar-hi." },
+    "student": {
+      "not_found": "No s'ha trobat l'alumne o no pots actuar-hi.",
+      "out_of_scope": "Pots veure aquest alumne, però només pots assignar propostes al teu alumnat."
+    },
     "assignment": {
+      "out_of_scope": "Pots veure aquesta assignació, però no pots fer aquesta acció sobre ella.",
       "not_found": "No s'ha trobat l'assignació o no pots actuar-hi.",
       "duplicate": "L'alumne ja té aquesta proposta assignada.",
       "activity_not_published": "Només es poden assignar propostes publicades.",
@@ -577,6 +587,7 @@
       "already_closed": "L'assignació ja està tancada."
     },
     "enrollment": {
+      "out_of_scope": "Pots veure aquest alumne a la llista, però no pots marcar-lo.",
       "not_found": "No s'ha trobat la inscripció.",
       "slot_taken": "Ja tens «{{activity_title}}» en aquesta franja.",
       "already_placed": "Aquesta proposta ja està col·locada en aquest dia.",

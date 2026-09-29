@@ -95,6 +95,12 @@
       "done": "La contraseña se ha cambiado y se han cerrado todas las sesiones abiertas."
     }
   },
+  "systemRoles": {
+    "SCHOOL_ADMIN": "Administración del centro",
+    "TEACHER": "Docente",
+    "TUTOR": "Tutor/a",
+    "STUDENT": "Alumno/a"
+  },
   "account": {
     "title": "Mi cuenta",
     "preferences": "Preferencias",
@@ -568,8 +574,12 @@
       "not_found": "No se ha encontrado la sesión.",
       "has_enrollments": "La sesión tiene alumnos inscritos: cancélala en lugar de eliminarla."
     },
-    "student": { "not_found": "No se ha encontrado el alumno o no puedes actuar sobre él." },
+    "student": {
+      "not_found": "No se ha encontrado el alumno o no puedes actuar sobre él.",
+      "out_of_scope": "Puedes ver a este alumno, pero solo puedes asignar propuestas a tu alumnado."
+    },
     "assignment": {
+      "out_of_scope": "Puedes ver esta asignación, pero no puedes realizar esta acción sobre ella.",
       "not_found": "No se ha encontrado la asignación o no puedes actuar sobre ella.",
       "duplicate": "El alumno ya tiene esta propuesta asignada.",
       "activity_not_published": "Solo se pueden asignar propuestas publicadas.",
@@ -577,6 +587,7 @@
       "already_closed": "La asignación ya está cerrada."
     },
     "enrollment": {
+      "out_of_scope": "Puedes ver a este alumno en la lista, pero no puedes marcarlo.",
       "not_found": "No se ha encontrado la inscripción.",
       "slot_taken": "Ya tienes «{{activity_title}}» en esta franja.",
       "already_placed": "Esta propuesta ya está colocada en este día.",

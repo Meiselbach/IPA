@@ -44,6 +44,9 @@ tutors in the current academic year · **all** = the whole (own) school.
   every student can create a custom role combining the `.all` permissions.
   Applied to existing schools by migration `accounts.0003_tutor_school_wide_visibility`.
   The UI marks each student with `is_tutee` so action buttons appear only where allowed.
+  Acting on a visible student outside the tutor's group returns 403 `*.out_of_scope`
+  (not 404, since the student is visible); foreign-school ids stay 404.
+  End-to-end coverage on both demo schools: `backend/tests/test_demo_journeys.py`.
 
 ## Custom roles
 

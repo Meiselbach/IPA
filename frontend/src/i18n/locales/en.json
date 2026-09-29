@@ -95,6 +95,12 @@
       "done": "Your password has been changed and all open sessions were signed out."
     }
   },
+  "systemRoles": {
+    "SCHOOL_ADMIN": "School administrator",
+    "TEACHER": "Teacher",
+    "TUTOR": "Tutor",
+    "STUDENT": "Student"
+  },
   "account": {
     "title": "My account",
     "preferences": "Preferences",
@@ -568,8 +574,12 @@
       "not_found": "Session not found.",
       "has_enrollments": "The session has enrolled students: cancel it instead of deleting it."
     },
-    "student": { "not_found": "Student not found, or you cannot act on them." },
+    "student": {
+      "not_found": "Student not found, or you cannot act on them.",
+      "out_of_scope": "You can see this student, but you can only assign activities to your own students."
+    },
     "assignment": {
+      "out_of_scope": "You can see this assignment, but you cannot perform this action on it.",
       "not_found": "Assignment not found, or you cannot act on it.",
       "duplicate": "The student already has this activity.",
       "activity_not_published": "Only published activities can be assigned.",
@@ -577,6 +587,7 @@
       "already_closed": "The assignment is already closed."
     },
     "enrollment": {
+      "out_of_scope": "You can see this student on the roster, but you cannot mark them.",
       "not_found": "Placement not found.",
       "slot_taken": "You already have “{{activity_title}}” in this slot.",
       "already_placed": "This activity is already placed on this day.",

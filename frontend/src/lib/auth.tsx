@@ -33,7 +33,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setMe = useCallback(
     (value: Me | null) => {
       if (value === null) {
-        queryClient.clear(); // drop every cached personal record (shared computers)
+        // Drop every cached personal record (shared computers) but keep the `me` query
+        // itself, so its observers are not orphaned while a request is in flight.
+        void queryClient.cancelQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
+        queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
       }
       queryClient.setQueryData(['me'], value);
       if (value) {

@@ -11,6 +11,7 @@ from ipa.activities import selectors, services
 from ipa.activities.models import Activity, ActivitySession
 from ipa.activities.schemas import ActivityIn, ActivityOut, ActivityPatch, SessionOut, SessionPatch
 from ipa.core.errors import NotFound
+from ipa.core.ordering import by_text
 from ipa.core.permissions import Perm
 from ipa.core.schemas import ERRORS, OkOut
 from ipa.core.security import Principal, principal, requires
@@ -110,7 +111,7 @@ def list_activities(
         qs = qs.filter(created_by_id=caller.user_id)
     if search:
         qs = qs.filter(Q(title__icontains=search) | Q(description__icontains=search))
-    qs = selectors.with_details(qs).order_by("title", "id")[:500]
+    qs = selectors.with_details(qs).order_by(by_text("title"), "id")[:500]
     return [activity_payload(a, caller) for a in qs]
 
 

@@ -15,6 +15,7 @@ from ipa.assignments import selectors as assignment_selectors
 from ipa.assignments.models import Assignment, Enrollment
 from ipa.audit import services as audit
 from ipa.core.csv_safe import render_csv
+from ipa.core.ordering import by_text
 from ipa.core.permissions import Perm, Scope
 from ipa.core.schemas import ERRORS
 from ipa.core.security import principal, requires
@@ -146,7 +147,7 @@ def students_without_active_assignment(
                 if m.group.academic_year_id is not None
             ],
         }
-        for s in qs.distinct().order_by("full_name")[:2000]
+        for s in qs.distinct().order_by(by_text("full_name"))[:2000]
     ]
 
 
@@ -169,7 +170,9 @@ def export_assignments(
         group_id=group_id,
         statuses=[s for s in (status or "").split(",") if s],
     )
-    qs = assignment_selectors.with_details(qs).order_by("student__full_name", "assigned_at")
+    qs = assignment_selectors.with_details(qs).order_by(
+        by_text("student__full_name"), "assigned_at"
+    )
 
     def fmt(value: object) -> str:
         return timezone.localtime(value).strftime("%Y-%m-%d") if value else ""  # type: ignore[arg-type]

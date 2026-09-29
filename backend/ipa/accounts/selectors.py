@@ -6,6 +6,7 @@ from django.db.models import Prefetch, Q, QuerySet
 
 from ipa.academics.models import GroupMembership
 from ipa.accounts.models import User, UserRole
+from ipa.core.ordering import by_text
 from ipa.core.permissions import RoleTemplate
 
 
@@ -37,7 +38,7 @@ def search_users(
         qs = qs.filter(status=status)
     if group_id:
         qs = qs.filter(group_memberships__group_id=group_id)
-    return qs.distinct().order_by("full_name", "id")
+    return qs.distinct().order_by(by_text("full_name"), "id")
 
 
 def students() -> QuerySet[User]:

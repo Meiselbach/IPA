@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import logging
 import os
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -14,8 +15,10 @@ from django.test import Client
 from pydantic import SecretStr
 
 from config.env import Env, _format_errors, database_config
+from ipa.accounts.models import User
 from ipa.core.csv_safe import render_csv, safe_cell
 from ipa.core.logging import RedactionFilter, redact
+from ipa.core.tenancy import school_context
 from tests.conftest import ApiClient, SchoolWorld
 
 SECRET = "super-secret-database-password"
@@ -220,3 +223,28 @@ def test_housekeeping_runs(world_a: SchoolWorld) -> None:
     out = io.StringIO()
     call_command("housekeeping", stdout=out)
     assert "Removed" in out.getvalue()
+
+
+def test_spa_fallback_never_serves_html_for_assets(
+    db: object, tmp_path: object, settings: object
+) -> None:
+    from pathlib import Path
+
+    dist = Path(str(tmp_path))
+    (dist / "index.html").write_text("<!doctype html><title>IPA</title>", encoding="utf-8")
+    settings.IPA_FRONTEND_DIST_DIR = dist  # type: ignore[attr-defined]
+    client = Client()
+    assert client.get("/institut-demo/login").status_code == 200
+    assert client.get("/app/admin/users").status_code == 200
+    assert client.get("/assets/index-missing.js").status_code == 404
+    assert client.get("/favicon-missing.svg").status_code == 404
+
+
+def test_names_sort_naturally_regardless_of_database_collation(world_a: Any, as_user: Any) -> None:
+    # The local database uses the C locale, which would put "Èric" after "Tomàs".
+    with school_context(world_a.school.id):
+        for name, email in [("Tomàs Prova", "t"), ("Èric Prova", "e"), ("Àlex Prova", "a")]:
+            User.objects.create(email=f"{email}@escola-a.test", full_name=name)
+    names = [u["full_name"] for u in as_user(world_a.admin).get("users", limit=200).json()["items"]]
+    wanted = ["Àlex Prova", "Èric Prova", "Tomàs Prova"]
+    assert [n for n in names if n in wanted] == wanted

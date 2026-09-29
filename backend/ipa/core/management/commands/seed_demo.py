@@ -51,7 +51,7 @@ class Command(BaseCommand):
             for slug, name, seed in DEMO_SCHOOLS:
                 demo = build_demo_school(slug, name, seed=seed, password=password)
                 summaries.append(
-                    f"{slug}: admin {demo.admin.email}; teacher {demo.teachers[0].email}; "
+                    f"{slug}: admin {demo.admin.email}; teacher {demo.teachers[-1].email}; "
                     f"tutor+teacher {demo.tutors[0].email}; student {demo.students[0].email}"
                 )
         target = Path(BACKEND_DIR) / ".local" / "demo-credentials.txt"

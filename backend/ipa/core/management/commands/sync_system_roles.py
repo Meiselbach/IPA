@@ -27,4 +27,6 @@ class Command(BaseCommand):
             for school in schools:
                 with school_context(school.id):
                     seed_system_roles()
-        self.stdout.write(self.style.SUCCESS(f"System roles synchronised for {len(schools)} school(s)."))
+        self.stdout.write(
+            self.style.SUCCESS(f"System roles synchronised for {len(schools)} school(s).")
+        )

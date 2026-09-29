@@ -24,6 +24,7 @@ from ipa.academics.schemas import (
     TermPatch,
 )
 from ipa.audit import services as audit
+from ipa.core.ordering import by_text
 from ipa.core.permissions import Perm
 from ipa.core.schemas import ERRORS, OkOut, Page, PageParams, paginate
 from ipa.core.security import principal, requires
@@ -142,7 +143,7 @@ def list_groups(request: HttpRequest, academic_year_id: uuid.UUID | None = None)
     qs = selectors.visible_groups(principal(request))
     if academic_year_id:
         qs = qs.filter(academic_year_id=academic_year_id)
-    return [_group_out(g) for g in qs.order_by("academic_year__start_date", "name")]
+    return [_group_out(g) for g in qs.order_by("academic_year__start_date", by_text("name"))]
 
 
 @router.get("/groups/{uuid:group_id}", response={200: GroupDetailOut, **ERRORS})
@@ -153,7 +154,7 @@ def get_group(request: HttpRequest, group_id: uuid.UUID) -> dict[str, object]:
             Prefetch(
                 "memberships",
                 queryset=GroupMembership.objects.select_related("student").order_by(
-                    "student__full_name"
+                    by_text("student__full_name")
                 ),
             )
         ),
@@ -250,7 +251,7 @@ def list_students(
         qs = qs.filter(group_memberships__group__academic_year_id=academic_year_id)
     if tutees_only:
         qs = qs.filter(pk__in=tutees)
-    result = paginate(qs.distinct().order_by("full_name", "id"), page)
+    result = paginate(qs.distinct().order_by(by_text("full_name"), "id"), page)
     result["items"] = [
         {
             "id": s.id,

@@ -42,7 +42,9 @@ export function onUnauthorized(listener: UnauthorizedListener): () => void {
 
 const authMiddleware: Middleware = {
   onResponse({ response, request }) {
-    if (response.status === 401 && !request.url.includes('/auth/login')) {
+    // /auth/me and /auth/login report 401 as a normal answer ("not signed in").
+    const own = request.url.includes('/auth/login') || request.url.includes('/auth/me');
+    if (response.status === 401 && !own) {
       unauthorizedListeners.forEach((listener) => listener());
     }
     return response;

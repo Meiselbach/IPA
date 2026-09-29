@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from config.env import BACKEND_DIR, EmailMode, database_config, get_env
+from config.env import BACKEND_DIR, EmailMode, Environment, database_config, get_env
 
 ENV = get_env()
 
@@ -47,6 +47,8 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "config.urls"
+# The API and the SPA use exact paths; slash-appending redirects would mask 404s.
+APPEND_SLASH = False
 WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [
@@ -155,6 +157,8 @@ STORAGES = {
 IPA_FRONTEND_DIST_DIR = ENV.FRONTEND_DIST_DIR
 if ENV.FRONTEND_DIST_DIR is not None:
     WHITENOISE_ROOT = ENV.FRONTEND_DIST_DIR
+# Local development only: pick up new frontend builds without restarting the server.
+WHITENOISE_AUTOREFRESH = ENV.IPA_ENV is Environment.LOCAL
 
 # ------------------------------------------------------------------ email
 DEFAULT_FROM_EMAIL = ENV.DEFAULT_FROM_EMAIL

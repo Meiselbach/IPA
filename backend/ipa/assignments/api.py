@@ -27,6 +27,7 @@ from ipa.assignments.schemas import (
 )
 from ipa.audit import services as audit
 from ipa.core.errors import BusinessRuleViolation, NotFound
+from ipa.core.ordering import by_text
 from ipa.core.permissions import Perm, Scope
 from ipa.core.schemas import ERRORS, OkOut, Page, PageParams, paginate
 from ipa.core.security import Principal, principal, requires
@@ -342,7 +343,7 @@ def board(request: HttpRequest, week: dt.date | None = None) -> dict[str, object
                 distinct=True,
             ),
         )
-        .order_by("weekday", "time_slot__start_time", "activity__title")
+        .order_by("weekday", "time_slot__start_time", by_text("activity__title"))
     )
     my_spaces = set(teacher_space_ids(caller.user_id).values_list("space_id", flat=True))
     if Scope.ALL in caller.scopes("schedule.view"):
@@ -414,7 +415,7 @@ def roster(request: HttpRequest, session_id: uuid.UUID, date: dt.date) -> dict[s
                 to_attr="current_memberships",
             )
         )
-        .order_by("student__full_name")
+        .order_by(by_text("student__full_name"))
     )
     marks = set(
         Attendance.objects.filter(enrollment__in=enrollments, date=date).values_list(

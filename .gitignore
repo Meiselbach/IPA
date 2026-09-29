@@ -25,6 +25,7 @@ frontend/dist/
 frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/
+*.tsbuildinfo
 
 # Database dumps and exports (may contain personal data)
 *.dump

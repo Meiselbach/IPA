@@ -692,6 +692,13 @@ def proposal_options(booking: Booking) -> list[dict[str, object]]:
     return options
 
 
+def own_slots_condition(user_id: uuid.UUID) -> Q:
+    """Weekly slots the user teaches, or substitutes on some date."""
+    return Q(teacher_id=user_id) | Q(
+        pk__in=SlotOverride.objects.filter(substitute_id=user_id).values("slot_id")
+    )
+
+
 def visible_slots_condition(caller: Principal) -> Q | None:
     """Weekly slots whose occurrences the caller sees (``None`` = all)."""
     scopes = caller.scopes("schedule.view")

@@ -801,3 +801,17 @@ def test_space_management_and_teacher_assignment(world_a: SchoolWorld) -> None:
     assert [s["name"] for s in mine if s["assigned_to_me"]] == ["Hort"]
     assert admin.delete(f"spaces/{world_a.space.id}").status_code == 409  # in use
     assert admin.delete(f"spaces/{space_id}").status_code == 200
+
+
+def test_teaching_calendar_shows_only_own_slots_for_a_tutor(world_a: SchoolWorld) -> None:
+    """The tutor also teaches: the school-wide view is for tutoring, "mine" for teaching."""
+    admin = ApiClient(world_a.admin)
+    admin.patch(
+        f"timetable/slots/{world_a.other_weekly_slot.id}", {"teacher_id": str(world_a.tutor.id)}
+    )
+    tutor = ApiClient(world_a.tutor)
+    monday = str(next_monday())
+    everything = tutor.get("timetable/calendar", start=monday, end=monday).json()
+    assert len(everything["occurrences"]) == 2
+    own = tutor.get("timetable/calendar", start=monday, end=monday, mine="true").json()
+    assert [o["space"]["name"] for o in own["occurrences"]] == ["Biblioteca"]

@@ -96,7 +96,8 @@ export function TeacherSchedulePage() {
   const { t } = useTranslation();
   const [week, setWeek] = useState(currentMonday);
   const [open, setOpen] = useState<Occurrence | null>(null);
-  const calendar = useWeekCalendar(week);
+  // Tutors who also teach see only their own slots here (the school-wide view is in Tutoria).
+  const calendar = useWeekCalendar(week, { mine: true });
   const days = byDate(calendar.data);
   return (
     <div>

@@ -67,9 +67,11 @@ def _student_mode(caller: Principal) -> bool:
     return caller.has(Perm.BOOKINGS_OWN) and not caller.scopes("schedule.view")
 
 
-def calendar(
-    caller: Principal, *, school: School, start: dt.date, end: dt.date
+def calendar(  # noqa: PLR0912, PLR0915 - one pass building every occurrence
+    caller: Principal, *, school: School, start: dt.date, end: dt.date, mine: bool = False
 ) -> dict[str, object]:
+    """Occurrences of the week; ``mine`` keeps only the caller's own slots (as teacher or as
+    the date's substitute), e.g. the teaching screen of someone who is also a tutor."""
     if end < start or (end - start).days > MAX_RANGE_DAYS:
         raise BusinessRuleViolation("calendar.invalid_range")
     today = services.school_today(school)
@@ -91,6 +93,8 @@ def calendar(
         condition = services.visible_slots_condition(caller)
         if condition is not None:
             slots_qs = slots_qs.filter(condition)
+        if mine:
+            slots_qs = slots_qs.filter(services.own_slots_condition(caller.user_id))
     slots = list(slots_qs.order_by("time_slot__start_time", "space__position", "space__name"))
     slot_ids = [s.id for s in slots]
 
@@ -112,7 +116,7 @@ def calendar(
     booked: dict[tuple[Any, dt.date], int] = defaultdict(int)
     attended: dict[tuple[Any, dt.date], int] = defaultdict(int)
     own_group: dict[tuple[Any, dt.date], int] = defaultdict(int)
-    mine: dict[tuple[Any, dt.date], Booking] = {}
+    my_bookings: dict[tuple[Any, dt.date], Booking] = {}
     my_times: set[tuple[dt.date, uuid.UUID]] = set()
     tutees = set(tutored_student_ids(caller.user_id).values_list("student_id", flat=True))
     for b in bookings:
@@ -121,7 +125,7 @@ def calendar(
         attended[key] += int(b.attended_at is not None)
         own_group[key] += int(b.student_id in tutees)
         if b.student_id == caller.user_id:
-            mine[key] = b
+            my_bookings[key] = b
             my_times.add((b.date, b.time_slot_id))  # type: ignore[arg-type]
     if student_mode:
         # Bookings in rooms the student can no longer see still block that time.
@@ -142,7 +146,7 @@ def calendar(
             teacher = override.substitute if override and override.substitute else slot.teacher
             if (
                 not student_mode
-                and not view_all
+                and (not view_all or mine)
                 and caller.user_id not in (teacher.id, slot.teacher_id)
             ):
                 continue
@@ -151,7 +155,7 @@ def calendar(
             key = (slot.id, date)
             count = booked[key]
             capacity = slot.space.capacity
-            my_booking = mine.get(key)
+            my_booking = my_bookings.get(key)
             occurrences.append(
                 {
                     "id": f"{slot.id}:{date.isoformat()}",

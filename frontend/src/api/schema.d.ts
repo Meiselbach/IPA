@@ -9951,6 +9951,7 @@ export interface operations {
             query: {
                 start: string;
                 end: string;
+                mine?: boolean;
             };
             header?: never;
             path?: never;

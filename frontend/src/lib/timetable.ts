@@ -8,14 +8,14 @@ export type Roster = Schemas['RosterOut'];
 export type RosterEntry = Schemas['RosterEntryOut'];
 export type StudentRecord = Schemas['StudentRecordOut'];
 
-/** Calendar of one week (the API keeps only the school's teaching days). */
-export function useWeekCalendar(monday: string, enabled = true) {
+/** Calendar of one week (the API keeps only the school's teaching days).
+ * `mine`: only the caller's own slots as teacher or substitute (teaching screen). */
+export function useWeekCalendar(monday: string, { mine = false }: { mine?: boolean } = {}) {
   const end = toIsoDate(addDays(parseIsoDate(monday), 6));
   return useQuery({
-    queryKey: ['calendar', monday],
-    enabled,
+    queryKey: ['calendar', monday, mine],
     queryFn: async () =>
-      unwrap(await api.GET('/api/v1/timetable/calendar', { params: { query: { start: monday, end } } })),
+      unwrap(await api.GET('/api/v1/timetable/calendar', { params: { query: { start: monday, end, mine } } })),
   });
 }
 

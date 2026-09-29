@@ -58,8 +58,10 @@ def _school() -> School:
 
 @timetable_router.get("/calendar", response={200: CalendarOut, **ERRORS})
 @requires(*CALENDAR)
-def calendar(request: HttpRequest, start: dt.date, end: dt.date) -> dict[str, object]:
-    return selectors.calendar(principal(request), school=_school(), start=start, end=end)
+def calendar(
+    request: HttpRequest, start: dt.date, end: dt.date, mine: bool = False
+) -> dict[str, object]:
+    return selectors.calendar(principal(request), school=_school(), start=start, end=end, mine=mine)
 
 
 @timetable_router.get("/occurrences/{uuid:slot_id}/{date}", response={200: RosterOut, **ERRORS})

@@ -33,6 +33,12 @@ class Command(BaseCommand):
         parser.add_argument(
             "--replace", action="store_true", help="Delete existing demo schools first"
         )
+        parser.add_argument(
+            "--credentials-file",
+            type=Path,
+            default=Path(BACKEND_DIR) / ".local" / "demo-credentials.txt",
+            help="Where to write the generated demo password (default: backend/.local/)",
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         if settings.IPA_ENV not in {Environment.LOCAL, Environment.TEST, Environment.DEMO}:
@@ -54,7 +60,7 @@ class Command(BaseCommand):
                     f"{slug}: admin {demo.admin.email}; teacher {demo.teachers[-1].email}; "
                     f"tutor+teacher {demo.tutors[0].email}; student {demo.students[0].email}"
                 )
-        target = Path(BACKEND_DIR) / ".local" / "demo-credentials.txt"
+        target: Path = options["credentials_file"]
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             "SYNTHETIC DEMO ACCOUNTS - not for real data\n"

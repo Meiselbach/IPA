@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import logging
 import os
+from pathlib import Path
 from typing import Any
 from unittest import mock
 
@@ -151,8 +152,11 @@ def test_check_isolation_command(db: object) -> None:
 
 def test_seed_demo_and_delete_school(db: object, tmp_path: object) -> None:
     out = io.StringIO()
-    call_command("seed_demo", stdout=out)
+    # Never touch the developer's real backend/.local/demo-credentials.txt from a test.
+    credentials = Path(str(tmp_path)) / "demo-credentials.txt"
+    call_command("seed_demo", credentials_file=credentials, stdout=out)
     assert "institut-demo-nord" in out.getvalue()
+    assert "Shared demo password" in credentials.read_text(encoding="utf-8")
     call_command("delete_school", slug="institut-demo-sud", confirm="institut-demo-sud", stdout=out)
     from ipa.core.owner import owner_mode
     from ipa.schools.models import School

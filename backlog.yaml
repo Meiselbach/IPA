@@ -42,7 +42,9 @@ milestones:
       - {id: M5.1, title: Carry over React app, generated OpenAPI client, status: done}
       - {id: M5.2, title: i18n (ca default, es, en), status: done}
       - {id: M5.3, title: Auth flows (login, activation, forgot/reset, change password), status: done}
-      - {id: M5.4, title: Student, teacher, tutor, admin journeys, status: in_progress}  # API journeys both schools done; browser walkthrough of tutor + Sud accounts pending
+      - {id: M5.4, title: Student, teacher, tutor, admin journeys, status: in_progress}  # rebuilt for codex/upload-clean; API journeys both schools done; manual browser pass pending
+      - {id: M5.5, title: Realign with codex/upload-clean (timetable, bookings, A la carta, records, promotion), status: done}
+      - {id: M5.6, title: Mobile-first layout (bottom navigation, sheets, touch targets), status: done}
   - id: M6
     title: Data migration and operations
     tasks:

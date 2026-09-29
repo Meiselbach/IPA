@@ -1,6 +1,6 @@
 IPA PLATFORM - MIGRATION PROGRESS
 =================================
-Last updated: 2026-09-29 (end of session 2 - checkpoint 5)
+Last updated: 2026-09-29 (session 3 - checkpoint 6: realignment with codex/upload-clean)
 Working branch: develop/python-platform   Default branch: main (nothing merged yet)
 Reference repo (read-only): C:\Users\lukas\Work\IPA  (github.com/Meiselbach/IPA---Angeleta-Ferrer)
 This repo: C:\Users\lukas\Work\ipa-platform  (github.com/Meiselbach/IPA)
@@ -9,9 +9,10 @@ CURRENT OBJECTIVE
 -----------------
 Rebuild the IPA application as a secure multi-school product: Django 5.2 LTS + Django Ninja
 backend (Python 3.14), React/TypeScript frontend on a generated API client.
-Session 2 goals: tutor visibility correction, ca/es/en translations, build + run the frontend
-against the backend, end-to-end workflows for every role in both synthetic schools, fix
-integration errors.
+Session 3 (current): the product owner confirmed that the reference is the branch
+`codex/upload-clean` of the reference repo (not `main`, which sessions 1-2 used). Every
+functional difference was adopted: see docs/migration/upload-clean-delta.md. Also required:
+works well on phones (many users), polish allowed but keep the colours.
 
 COMPLETED
 ---------
@@ -84,8 +85,33 @@ BROWSER WORKFLOW RESULTS (institut-demo-nord, synthetic data)
   (backend/.local/demo-credentials.txt, git-ignored). These journeys are covered at API level
   by test_demo_journeys.py for both schools; a manual browser pass is still recommended.
 
+Session 3 (checkpoint 6) - realignment with `codex/upload-clean`
+[x] Gap analysis: docs/migration/upload-clean-delta.md (model, roles, statuses, records,
+    promotion, UI; deliberate deviations and non-adopted items with reasons)
+[x] Backend: new app ipa.scheduling (WeeklySlot, SlotOverride, SpaceClosure,
+    StudentSpaceAccess, Booking) with RLS + same-school keys; ActivitySession, Enrollment,
+    Attendance removed (migrations convert existing rows); proposals DRAFT/PROPOSED/
+    IN_PROGRESS/COMPLETED (teachers only start); "A la carta" per ambit and year (usable in
+    any room of the ambit); assignments start En curs; teachers create them at attendance;
+    hours per ambit only after attendance; closures/substitutions notify students; IDALU,
+    group level, membership history, promotion, student records with PDF/XLSX/CSV export,
+    XLSX import (all-or-nothing). Libraries added: openpyxl, fpdf2, defusedxml (MIT/LGPL/PSF,
+    free); pip-audit clean.
+[x] Permissions: new codes and role templates; migration accounts.0005 updates existing
+    schools; authorization matrix rewritten.
+[x] Frontend rebuilt for the new workflows, mobile-first (bottom tab bar, bottom sheets,
+    44 px targets, safe areas, card lists), colours unchanged, route code splitting;
+    ca/es/en complete.
+[x] Fixed on the way: delete_school missed the new tables (now guarded by a test).
+
 DECISIONS (see docs/adr)
 ------------------------
+- Reference = codex/upload-clean; where its plan and latest code disagree the code wins.
+- Bookings are per date (reference stored pending bookings as weekly plans: phantom
+  occupancy); A la carta is usable in any room of its ambit (reference bug made new ambits'
+  A la carta unusable); capacity is always enforced for bookings.
+- Tutors keep school-wide visibility (session 2 instruction) but lose assignment creation
+  and manual start (reference); schools can still grant them via custom roles.
 - Django + Ninja chosen over DRF/FastAPI: typed schemas, OpenAPI 3.1, mature security primitives.
 - Users are school-scoped (unique per school+email). Teachers in 2 schools need 2 accounts (v1).
 - Tutors: school-wide visibility, own-group actions (2026-09-29, school request).
@@ -122,22 +148,24 @@ DATABASE MIGRATION STATUS
 - Local DB 'ipa': all migrations applied (up to accounts.0003, assignments.0003).
 - Supabase: untouched. Legacy Prisma tables untouched. No data imported.
 
-COMMANDS RUN / RESULTS (end of session 2)
------------------------------------------
-- Backend: ruff format --check OK, ruff check OK, mypy strict OK (95 files),
-  pytest 113 passed, makemigrations --check: no changes, check_isolation OK (21 tables),
-  export_openapi identical to frontend/openapi.json.
-- Frontend: tsc -b OK, eslint OK, vitest 7 passed (2 files), npm run build OK,
-  npm audit 0 vulnerabilities.
+COMMANDS RUN / RESULTS (session 3, checkpoint 6)
+-------------------------------------------------
+- Backend: ruff format/check OK, mypy strict OK (104 files), pytest 127 passed (incl.
+  concurrency and two-school demo journeys), makemigrations --check clean, migrate applied
+  on the local demo DB (data converted), check_isolation OK (23 tables), pip-audit clean.
+- Frontend: tsc OK, eslint OK, vitest 7 passed, build OK (largest chunk 440 kB after
+  route splitting).
+- Demo data reseeded (seed_demo --replace); login page checked at phone size.
 
 KNOWN PROBLEMS / OPEN ITEMS
 ---------------------------
-- Browser pass for tutor + institut-demo-sud accounts still to do (see above).
-- Main JS chunk is ~545 kB (build warning): route-level code splitting with React.lazy.
+- Browser walkthrough of the new screens with real logins not done by the agent: it may
+  not read the demo password file. API journeys for all roles in both schools are covered
+  by tests; a manual pass on a phone and a desktop is recommended.
+- Main JS chunk 440 kB (framework + three locale catalogues); locales could be lazy-loaded.
 - Notification bell does not mark items read when opened (only "mark all as read").
-- Risk register (M1.4) not written; authorization matrix done.
-- import_legacy tool, Docker files, remaining docs, FREE_SERVICES.md, Supabase guide.
-- CI not active (workflow permission).
+- Risk register (M1.4) not written; import_legacy, Docker files, FREE_SERVICES.md,
+  Supabase guide still to do. CI not active (workflow permission).
 
 SECURITY CONCERNS
 -----------------
@@ -153,8 +181,10 @@ ASSUMPTIONS
 
 NEXT RECOMMENDED ACTIONS
 ------------------------
-1. Manual browser pass: tutor (institut-demo-nord) and all four roles in institut-demo-sud.
-2. Route-level code splitting; notification bell read-on-open.
-3. import_legacy (dry-run first), Docker files, FREE_SERVICES.md, Supabase guide, risk register.
-4. CI activation (needs a token with the `workflow` scope) and a deployment proposal
-   (needs explicit approval before creating any external resource).
+1. Manual pass with the demo accounts on a phone: student booking, teacher attendance with
+   A la carta, tutor rooms/records, admin timetable (substitution, closure) and promotion.
+2. Confirm with the school the deliberate deviations listed in upload-clean-delta.md §1-2.
+3. import_legacy (maps codex/upload-clean data: StudentSpacePlan -> Booking per date,
+   isCustom -> is_a_la_carta), Docker files, FREE_SERVICES.md, Supabase guide, risk register.
+4. CI activation (token with the `workflow` scope) and a deployment proposal (needs
+   explicit approval before creating any external resource).

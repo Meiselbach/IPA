@@ -1,6 +1,6 @@
 IPA PLATFORM - MIGRATION PROGRESS
 =================================
-Last updated: 2026-09-29 (session 2 start - state as of checkpoint 3, commit 68fbf3d)
+Last updated: 2026-09-29 (end of session 2 - checkpoint 5)
 Working branch: develop/python-platform   Default branch: main (nothing merged yet)
 Reference repo (read-only): C:\Users\lukas\Work\IPA  (github.com/Meiselbach/IPA---Angeleta-Ferrer)
 This repo: C:\Users\lukas\Work\ipa-platform  (github.com/Meiselbach/IPA)
@@ -9,9 +9,9 @@ CURRENT OBJECTIVE
 -----------------
 Rebuild the IPA application as a secure multi-school product: Django 5.2 LTS + Django Ninja
 backend (Python 3.14), React/TypeScript frontend on a generated API client.
-Session 2 goals: tutor visibility correction (all students of own school), Catalan then
-Spanish/English translations, build + run frontend against backend, end-to-end workflow
-testing for admin/tutor/teacher/student in both synthetic schools, fix integration errors.
+Session 2 goals: tutor visibility correction, ca/es/en translations, build + run the frontend
+against the backend, end-to-end workflows for every role in both synthetic schools, fix
+integration errors.
 
 COMPLETED
 ---------
@@ -28,65 +28,123 @@ Backend (checkpoints 1-2)
 [x] Deny-by-default permissions (@requires/@public) and scoped selectors (own/taught/group/all)
 [x] API: 67 paths / 91 operations covering all reference workflows + new admin features
 [x] Management commands: create_school, seed_demo, delete_school, check_isolation,
-    export_openapi, housekeeping (owner-mode router for platform work)
-[x] 104 tests (91% coverage) incl. RLS, API isolation, authorization matrix, concurrency
-Frontend (checkpoint 3, WIP)
-[x] frontend/: React 19, Vite 8, Tailwind 4, TanStack Query, react-router 8, i18next,
-    openapi-fetch; TypeScript pinned ~5.9 (TS 7 not supported by openapi-typescript/ts-eslint)
+    export_openapi, housekeeping, sync_system_roles (owner-mode router for platform work)
+Frontend (checkpoint 3)
+[x] React 19, Vite 8, Tailwind 4, TanStack Query, react-router 8, i18next, openapi-fetch;
+    TypeScript pinned ~5.9 (TS 7 not yet supported by openapi-typescript/ts-eslint)
 [x] Typed client generated from frontend/openapi.json -> src/api/schema.d.ts
-[x] Pages: school picker, login, activation, forgot/reset, account; student schedule/history;
-    teacher board/follow-up; tutor board/students/assign+start; admin dashboard, users
-    (invite/import/edit), groups (years/terms/groups/members), activities (CRUD, sessions,
-    assign, follow-up), spaces, reports, settings (school, slots, ambits, roles), audit,
-    school-wide schedule board
-[x] tsc --noEmit and eslint clean
+[x] Pages for every role (student, teacher, tutor, admin) + auth flows + account
+Session 2 (checkpoints 4-5)
+[x] TUTOR CORRECTION (school request): tutors see ALL students/groups/assignments/schedule/
+    reports of their OWN school; never another school's (RLS + tests). Actions stay limited
+    to their own group (create/start assignments, presence check).
+    - permissions.py TUTOR template; data migration accounts.0003_tutor_school_wide_visibility
+      (reversible); `manage.py sync_system_roles`
+    - /students returns is_tutee and accepts tutees_only; UI shows an "El meu grup" badge and
+      offers actions only for tutees
+    - Acting on a visible student outside the tutor's group: 403 with specific codes
+      student.out_of_scope / assignment.out_of_scope / enrollment.out_of_scope (was 404,
+      misleading once the student is visible). Foreign-school ids remain 404.
+    - docs/security/authorization-matrix.md (new, with change log), ADR 0004 amended,
+      migration matrix updated
+[x] Translations: complete ca (reference), es, en catalogues; i18n tests check key parity,
+    placeholder parity, no empty strings, every static t('...') key exists, statuses,
+    notification types, system role names. Backend test ensures every API error code has a
+    Catalan translation.
+[x] Frontend built (npm run build) and served by Django (FRONTEND_DIST_DIR) on
+    http://127.0.0.1:8000; browser-tested with the built-in browser.
+[x] Integration fixes found while testing:
+    - Login hung on "S'està carregant..." after an initial 401 (queryClient.clear() orphaned
+      the `me` query). Fixed; regression test src/lib/auth.test.tsx (fails on old code).
+    - Rebuilt JS bundles were served as text/html (SPA catch-all matched /assets/*): SPA
+      route now excludes asset-like paths; WhiteNoise autorefresh in local env;
+      APPEND_SLASH=False. Test: test_spa_fallback_never_serves_html_for_assets.
+    - Accented names sorted after Z on C-locale databases: ordering now uses the ICU root
+      collation (ipa/core/ordering.py, by_text). Test: test_names_sort_naturally_...
+    - Account page showed raw role codes (TEACHER): now translated (systemRoles.*).
+    - Roster checkboxes all announced the same label: aria-label includes the student name.
+    - seed_demo summary now lists a teacher-only account.
+[x] End-to-end API journeys on BOTH demo schools (tests/test_demo_journeys.py): admin,
+    tutor, teacher, student sign in through /auth/login and run their main workflow; every
+    step asserts that the other school's ids are invisible (404) and cross-school login fails.
+
+BROWSER WORKFLOW RESULTS (institut-demo-nord, synthetic data)
+-------------------------------------------------------------
+- Admin: dashboard, users, groups/terms, activities, spaces, reports; invited a user ->
+  activation email (file backend) -> activation page (token removed from URL, translated
+  password errors) -> activated; assigned an activity; logout.
+- Student: schedule, placed an activity (occupancy shown), history, notification;
+  admin URLs redirect to the student home.
+- Teacher: board shows only own rooms; marked attendance (assignment -> In progress);
+  follow-up -> closed as Finalitzada; future-date roster locked with message;
+  account page language switch ca -> es -> en -> ca persisted (PATCH /auth/me) and applied
+  to dates/labels.
+- NOT YET DONE IN THE BROWSER: tutor journey and all institut-demo-sud accounts. Reason: the
+  agent was not permitted to read the generated demo password file
+  (backend/.local/demo-credentials.txt, git-ignored). These journeys are covered at API level
+  by test_demo_journeys.py for both schools; a manual browser pass is still recommended.
 
 DECISIONS (see docs/adr)
 ------------------------
 - Django + Ninja chosen over DRF/FastAPI: typed schemas, OpenAPI 3.1, mature security primitives.
 - Users are school-scoped (unique per school+email). Teachers in 2 schools need 2 accounts (v1).
-- Tutor visibility: CHANGED in session 2 per school request -> see "Session 2" below.
+- Tutors: school-wide visibility, own-group actions (2026-09-29, school request).
+- Out-of-scope actions on visible objects -> 403 with a specific code; hidden objects -> 404.
 - Capacity not enforced by default (reference behaviour); per-school setting enforce_capacity.
 - Attendance is per date (reference stored one timestamp per placement).
 - Closing an assignment ends its placements (reference blocked those weekdays forever - bug).
 - Removing a placement keeps the row (removed_at) so attendance history survives.
 - Emails: dict-based ca/es/en templates (no gettext toolchain needed on Windows).
+- Name/title ordering uses ICU collation "und-x-icu" (available in PostgreSQL with ICU,
+  including Supabase) so results don't depend on the database locale.
 - CI workflow parked in ci/github-actions-ci.yml: the push credential lacks GitHub's
   `workflow` permission (see ci/README.md).
 
 LOCAL ENVIRONMENT (this machine)
 --------------------------------
 - Portable PostgreSQL 17.11 at C:\Users\lukas\Work\.ipa-local\postgres (outside both repos),
-  127.0.0.1:55432. Superuser password in .ipa-local\postgres\superuser.pw.
+  127.0.0.1:55432, database collation C (ICU collations available).
   Start: .ipa-local\postgres\pgsql\bin\pg_ctl.exe -D .ipa-local\postgres\data -l server.log start
-- Portable Node 24.21 (checksum verified) at C:\Users\lukas\Work\.ipa-local\node.
+- Portable Node 24.21 at C:\Users\lukas\Work\.ipa-local\node.
   Git Bash: export PATH=/c/Users/lukas/Work/.ipa-local/node:$PATH
 - Roles: ipa_owner (migrations), ipa_app (runtime, NOBYPASSRLS). DB: ipa.
 - backend/.env (git-ignored) generated with random secrets; not in any commit.
+- Demo accounts: `manage.py seed_demo --replace`; account list + run password are written to
+  backend/.local/demo-credentials.txt (git-ignored). Never paste it anywhere.
+- Run the app: npm run build (frontend), then in backend/:
+  FRONTEND_DIST_DIR=<repo>/frontend/dist PUBLIC_BASE_URL=http://127.0.0.1:8000 \
+    python -m uv run python manage.py runserver 127.0.0.1:8000
+  Emails land in backend/.local/emails (EMAIL_MODE=file).
 - Python via uv (python -m uv ...). Docker is NOT installed on this machine.
 
 DATABASE MIGRATION STATUS
 -------------------------
-- Local DB 'ipa': all migrations applied (up to assignments.0003).
+- Local DB 'ipa': all migrations applied (up to accounts.0003, assignments.0003).
 - Supabase: untouched. Legacy Prisma tables untouched. No data imported.
 
-COMMANDS RUN / RESULTS (end of session 1)
+COMMANDS RUN / RESULTS (end of session 2)
 -----------------------------------------
-- Backend: ruff clean, mypy strict clean, 104 tests passed, pip-audit clean,
-  check_isolation OK (21 tables), seed_demo OK.
-- Frontend: npm audit 0 vulnerabilities, tsc clean, eslint clean. Not yet built or run.
+- Backend: ruff format --check OK, ruff check OK, mypy strict OK (95 files),
+  pytest 113 passed, makemigrations --check: no changes, check_isolation OK (21 tables),
+  export_openapi identical to frontend/openapi.json.
+- Frontend: tsc -b OK, eslint OK, vitest 7 passed (2 files), npm run build OK,
+  npm audit 0 vulnerabilities.
 
 KNOWN PROBLEMS / OPEN ITEMS
 ---------------------------
-- Translation files src/i18n/locales/{ca,es,en}.json are empty placeholders.
-- Frontend not built, not tested, not run against the backend yet.
-- import_legacy tool, Docker files, most docs, FREE_SERVICES.md not written yet.
+- Browser pass for tutor + institut-demo-sud accounts still to do (see above).
+- Main JS chunk is ~545 kB (build warning): route-level code splitting with React.lazy.
+- Notification bell does not mark items read when opened (only "mark all as read").
+- Risk register (M1.4) not written; authorization matrix done.
+- import_legacy tool, Docker files, remaining docs, FREE_SERVICES.md, Supabase guide.
 - CI not active (workflow permission).
 
 SECURITY CONCERNS
 -----------------
 - Reference repo contains realistic names in prisma/seed.ts and shared password123 accounts;
   treat the reference Supabase project as test-only.
+- 403 *.out_of_scope is only returned when the caller can already see the object
+  (assignments.view.all or the object is in their view scope), so it reveals nothing new.
 
 ASSUMPTIONS
 -----------
@@ -95,7 +153,8 @@ ASSUMPTIONS
 
 NEXT RECOMMENDED ACTIONS
 ------------------------
-1. Tutor visibility correction (backend, docs, frontend, tests).
-2. Translations ca -> es -> en + key-parity test.
-3. Build/run frontend against backend; end-to-end workflows for all roles in both schools.
-4. import_legacy, Docker, docs, FREE_SERVICES.md, CI activation, deployment proposal.
+1. Manual browser pass: tutor (institut-demo-nord) and all four roles in institut-demo-sud.
+2. Route-level code splitting; notification bell read-on-open.
+3. import_legacy (dry-run first), Docker files, FREE_SERVICES.md, Supabase guide, risk register.
+4. CI activation (needs a token with the `workflow` scope) and a deployment proposal
+   (needs explicit approval before creating any external resource).

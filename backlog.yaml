@@ -7,7 +7,7 @@ milestones:
       - {id: M1.1, title: Feature inventory of reference app, status: done}
       - {id: M1.2, title: Migration matrix, status: done}
       - {id: M1.3, title: ADRs 0001-0008, status: done}
-      - {id: M1.4, title: Risk register and authorization matrix, status: todo}
+      - {id: M1.4, title: Risk register and authorization matrix, status: in_progress}  # matrix done (docs/security/authorization-matrix.md); risk register todo
   - id: M2
     title: Backend foundation (identity, tenancy, authorization, audit, isolation)
     tasks:
@@ -39,10 +39,10 @@ milestones:
   - id: M5
     title: Frontend
     tasks:
-      - {id: M5.1, title: Carry over React app, generated OpenAPI client, status: todo}
-      - {id: M5.2, title: i18n (ca default, es, en), status: todo}
-      - {id: M5.3, title: Auth flows (login, activation, forgot/reset, change password), status: todo}
-      - {id: M5.4, title: Student, teacher, tutor, admin journeys, status: todo}
+      - {id: M5.1, title: Carry over React app, generated OpenAPI client, status: done}
+      - {id: M5.2, title: i18n (ca default, es, en), status: done}
+      - {id: M5.3, title: Auth flows (login, activation, forgot/reset, change password), status: done}
+      - {id: M5.4, title: Student, teacher, tutor, admin journeys, status: in_progress}  # API journeys both schools done; browser walkthrough of tutor + Sud accounts pending
   - id: M6
     title: Data migration and operations
     tasks:

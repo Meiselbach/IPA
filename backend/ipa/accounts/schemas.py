@@ -98,6 +98,7 @@ class UserListOut(Schema):
     id: uuid.UUID
     email: str
     full_name: str
+    idalu: str
     status: str
     roles: list[Ref]
     groups: list[UserGroupOut]
@@ -115,6 +116,7 @@ class UserInviteIn(Schema):
     email: SchoolEmail
     full_name: str = Field(min_length=2, max_length=200)
     role_ids: list[uuid.UUID] = Field(min_length=1, max_length=10)
+    idalu: str = Field("", max_length=40)
     group_id: uuid.UUID | None = None
     space_ids: list[uuid.UUID] = Field(default_factory=list, max_length=100)
     send_invitation: bool = True
@@ -123,6 +125,7 @@ class UserInviteIn(Schema):
 class UserPatch(Schema):
     full_name: str | None = Field(None, min_length=2, max_length=200)
     email: SchoolEmail | None = None
+    idalu: str | None = Field(None, max_length=40)
 
 
 class RoleIdsIn(Schema):

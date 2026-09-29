@@ -295,10 +295,21 @@
       "exists": "Ya existe",
       "duplicate_in_file": "Repetido en el archivo"
     },
-    "full_name": { "invalid": "Nombre no válido" },
-    "role": { "unknown": "Rol desconocido" },
-    "group": { "unknown": "Grupo desconocido", "only_students": "Solo el alumnado puede tener grupo" },
-    "status": { "ok": "Correcto", "error": "Error", "created": "Creado" }
+    "full_name": {
+      "invalid": "Nombre no válido"
+    },
+    "role": {
+      "unknown": "Rol desconocido"
+    },
+    "group": {
+      "unknown": "Grupo desconocido",
+      "only_students": "Solo el alumnado puede tener grupo"
+    },
+    "status": {
+      "ok": "Correcto",
+      "error": "Error",
+      "created": "Creado"
+    }
   },
   "groups": {
     "title": "Cursos y grupos",
@@ -431,21 +442,48 @@
     "permissions": "Permisos"
   },
   "permissions": {
-    "school": { "manage": "Configurar el centro" },
-    "roles": { "manage": "Gestionar roles" },
-    "audit": { "view": { "all": "Consultar el registro de auditoría" } },
+    "school": {
+      "manage": "Configurar el centro"
+    },
+    "roles": {
+      "manage": "Gestionar roles"
+    },
+    "audit": {
+      "view": {
+        "all": "Consultar el registro de auditoría"
+      }
+    },
     "users": {
-      "view": { "all": "Ver usuarios" },
-      "manage": { "all": "Gestionar usuarios" }
+      "view": {
+        "all": "Ver usuarios"
+      },
+      "manage": {
+        "all": "Gestionar usuarios"
+      }
     },
-    "academics": { "manage": { "all": "Gestionar cursos, trimestres y grupos" } },
+    "academics": {
+      "manage": {
+        "all": "Gestionar cursos, trimestres y grupos"
+      }
+    },
     "groups": {
-      "view": { "group": "Ver los grupos que tutoriza", "all": "Ver todos los grupos" }
+      "view": {
+        "group": "Ver los grupos que tutoriza",
+        "all": "Ver todos los grupos"
+      }
     },
-    "spaces": { "manage": { "all": "Gestionar espacios" } },
+    "spaces": {
+      "manage": {
+        "all": "Gestionar espacios"
+      }
+    },
     "activities": {
       "view": "Ver propuestas publicadas",
-      "manage": { "own": "Gestionar las propias propuestas", "all": "Gestionar todas las propuestas" }
+      "manage": {
+        "own": "Gestionar las propias propuestas",
+        "all": "Gestionar todas las propuestas"
+      },
+      "start": "Poner propuestas en curso (docentes)"
     },
     "assignments": {
       "view": {
@@ -454,25 +492,67 @@
         "group": "Ver al alumnado del grupo tutorizado",
         "all": "Ver a todo el alumnado del centro"
       },
-      "create": { "group": "Asignar propuestas al propio grupo", "all": "Asignar propuestas a cualquier alumno" },
-      "start": { "group": "Iniciar propuestas del propio grupo", "all": "Iniciar cualquier propuesta" },
-      "close": { "taught": "Cerrar propuestas propias", "all": "Cerrar cualquier propuesta" }
+      "create": {
+        "all": "Asignar propuestas a cualquier alumno",
+        "taught": "Asignar propuestas al alumnado de sus franjas"
+      },
+      "close": {
+        "taught": "Cerrar propuestas propias",
+        "all": "Cerrar cualquier propuesta"
+      }
     },
-    "enrollments": {
-      "manage": { "own": "Organizar el propio horario", "all": "Gestionar el horario de cualquier alumno" }
+    "attendance": {
+      "mark": {
+        "taught": "Pasar lista en las propias sesiones",
+        "all": "Pasar lista en cualquier sesión"
+      }
     },
-    "attendance": { "mark": { "taught": "Pasar lista en las propias sesiones", "all": "Pasar lista en cualquier sesión" } },
-    "presence": { "check": { "group": "Control de presencia del propio grupo", "all": "Control de presencia de todo el centro" } },
     "schedule": {
       "view": {
         "taught": "Ver el horario de las propias aulas",
-        "group": "Ver el horario del propio grupo",
         "all": "Ver el horario de todo el centro"
       }
     },
     "reports": {
-      "view": { "group": "Informes del propio grupo", "all": "Informes del centro" },
-      "export": { "all": "Exportar datos (CSV)" }
+      "view": {
+        "all": "Informes del centro"
+      },
+      "export": {
+        "all": "Exportar datos (CSV)"
+      }
+    },
+    "bookings": {
+      "manage": {
+        "own": "Reservar las propias franjas",
+        "group": "Reservar franjas para el alumnado de su grupo",
+        "all": "Gestionar todas las reservas"
+      }
+    },
+    "records": {
+      "view": {
+        "own": "Ver el propio expediente",
+        "group": "Ver el expediente del alumnado de su grupo",
+        "all": "Ver todos los expedientes"
+      },
+      "import": {
+        "all": "Importar alumnado e historial (XLSX)"
+      }
+    },
+    "space_access": {
+      "manage": {
+        "group": "Asignar aulas al alumnado de su grupo",
+        "all": "Asignar aulas a todo el alumnado"
+      }
+    },
+    "students": {
+      "edit": {
+        "all": "Editar datos académicos y grupos del alumnado"
+      }
+    },
+    "timetable": {
+      "manage": {
+        "all": "Gestionar el horario semanal, cierres y sustituciones"
+      }
     }
   },
   "audit": {
@@ -502,7 +582,9 @@
       "invalid_credentials": "El correo o la contraseña no son correctos.",
       "too_many_attempts": "Demasiados intentos. Espera unos minutos antes de volver a intentarlo."
     },
-    "token": { "invalid": "El enlace no es válido o ha caducado." },
+    "token": {
+      "invalid": "El enlace no es válido o ha caducado."
+    },
     "password": {
       "invalid": "La contraseña no cumple los requisitos.",
       "current_incorrect": "La contraseña actual no es correcta.",
@@ -518,7 +600,8 @@
       "not_active": "El usuario no está activo.",
       "not_deactivated": "El usuario no está desactivado.",
       "deactivated": "El usuario está desactivado.",
-      "cannot_deactivate_self": "No te puedes desactivar a ti mismo."
+      "cannot_deactivate_self": "No te puedes desactivar a ti mismo.",
+      "idalu_taken": "Otro alumno ya tiene este IDALU."
     },
     "role": {
       "not_found": "No se ha encontrado el rol.",
@@ -530,7 +613,8 @@
     },
     "time_slot": {
       "duplicate_start": "Ya hay una franja que empieza a esta hora.",
-      "in_use": "La franja se está utilizando. Desactívala en lugar de eliminarla."
+      "in_use": "La franja se está utilizando. Desactívala en lugar de eliminarla.",
+      "not_found": "No se ha encontrado la franja horaria."
     },
     "ambit": {
       "duplicate_name": "Ya existe un ámbito con este nombre.",
@@ -539,7 +623,8 @@
     "academic_year": {
       "dates_invalid": "La fecha de fin debe ser posterior a la de inicio.",
       "duplicate_name": "Ya existe un curso con este nombre.",
-      "in_use": "El curso tiene grupos o propuestas y no se puede eliminar."
+      "in_use": "El curso tiene grupos o propuestas y no se puede eliminar.",
+      "not_found": "No se ha encontrado el curso académico."
     },
     "term": {
       "dates_invalid": "La fecha de fin no puede ser anterior a la de inicio.",
@@ -554,7 +639,9 @@
       "only_students": "Solo se pueden añadir alumnos a un grupo.",
       "in_use": "El grupo no se puede eliminar."
     },
-    "group_membership": { "not_found": "El alumno no es de este grupo." },
+    "group_membership": {
+      "not_found": "El alumno no es de este grupo."
+    },
     "space": {
       "not_found": "No se ha encontrado el espacio.",
       "duplicate_name": "Ya existe un espacio con este nombre.",
@@ -568,7 +655,13 @@
       "space_required": "Asigna un aula a la propuesta antes de publicarla.",
       "year_locked": "No se puede cambiar el curso de una propuesta con asignaciones.",
       "has_assignments": "La propuesta tiene asignaciones: archívala en lugar de eliminarla.",
-      "in_use": "La propuesta no se puede eliminar."
+      "in_use": "La propuesta no se puede eliminar.",
+      "a_la_carta_fixed": "La propuesta «A la carta» es permanente y sigue a su ámbito.",
+      "completed": "Las propuestas acabadas no se pueden modificar.",
+      "invalid_status": "Este estado no es válido.",
+      "invalid_transition": "La propuesta no puede pasar a este estado desde el estado actual.",
+      "not_in_your_rooms": "Esta propuesta no se hace en tus aulas.",
+      "start_teacher_only": "Solo un docente puede poner una propuesta en curso."
     },
     "session": {
       "not_found": "No se ha encontrado la sesión.",
@@ -576,7 +669,9 @@
     },
     "student": {
       "not_found": "No se ha encontrado el alumno o no puedes actuar sobre él.",
-      "out_of_scope": "Puedes ver a este alumno, pero solo puedes asignar propuestas a tu alumnado."
+      "out_of_scope": "Puedes ver a este alumno, pero solo puedes asignar propuestas a tu alumnado.",
+      "deactivated": "Este alumno está dado de baja.",
+      "self_edit": "No puedes modificar tus propios datos académicos."
     },
     "assignment": {
       "out_of_scope": "Puedes ver esta asignación, pero no puedes realizar esta acción sobre ella.",
@@ -584,7 +679,8 @@
       "duplicate": "El alumno ya tiene esta propuesta asignada.",
       "activity_not_published": "Solo se pueden asignar propuestas publicadas.",
       "not_assigned": "Solo se pueden iniciar propuestas asignadas.",
-      "already_closed": "La asignación ya está cerrada."
+      "already_closed": "La asignación ya está cerrada.",
+      "activity_not_available": "Solo se pueden asignar propuestas presentadas o en curso."
     },
     "enrollment": {
       "out_of_scope": "Puedes ver a este alumno en la lista, pero no puedes marcarlo.",
@@ -601,12 +697,49 @@
     "attendance": {
       "wrong_weekday": "La fecha no corresponde al día de la sesión.",
       "date_out_of_range": "No se puede pasar lista de esta fecha.",
-      "assignment_closed": "No se puede cambiar la asistencia de una propuesta cerrada."
+      "assignment_closed": "No se puede cambiar la asistencia de una propuesta cerrada.",
+      "not_your_slot": "Solo el docente de esta franja puede pasar lista."
     },
     "import": {
       "empty": "El archivo está vacío.",
       "missing_columns": "Faltan columnas obligatorias: correo, nombre y rol.",
-      "too_many_rows": "El archivo tiene demasiadas filas (máximo {{max}})."
+      "too_many_rows": "El archivo tiene demasiadas filas (máximo {{max}}).",
+      "file_too_large": "El archivo es demasiado grande (máximo {{max_mb}} MB).",
+      "invalid_file": "El archivo no es una hoja de cálculo XLSX válida.",
+      "missing_sheets": "El archivo necesita la hoja «Alumnos» o «Historial».",
+      "no_current_year": "Hace falta un curso académico actual para importar el historial."
+    },
+    "booking": {
+      "already_attended": "Esta reserva ya tiene la asistencia marcada.",
+      "assignment_closed": "Esta propuesta ya está cerrada.",
+      "closed": "El aula está cerrada en esta fecha.",
+      "full": "No quedan plazas libres (capacidad {{capacity}}).",
+      "not_found": "No se ha encontrado la reserva.",
+      "other_year": "Esta franja no es de tu curso académico.",
+      "past_date": "No se puede reservar ni cancelar en una fecha pasada.",
+      "proposal_not_in_room": "Esta propuesta no se puede hacer en esta aula.",
+      "proposal_required": "Elige la propuesta antes de marcar la asistencia.",
+      "room_not_assigned": "Tu tutor no te ha asignado esta aula.",
+      "time_taken": "Ya tienes una reserva a esta hora.",
+      "wrong_weekday": "La fecha no coincide con el día de la franja."
+    },
+    "calendar": {
+      "invalid_range": "El intervalo de fechas no es válido (máximo seis semanas)."
+    },
+    "closure": {
+      "duplicate": "El aula ya está cerrada en esta fecha y franja."
+    },
+    "export": {
+      "invalid_format": "Formato de exportación no válido."
+    },
+    "override": {
+      "no_effect": "Indica un sustituto o cancela la franja.",
+      "wrong_weekday": "La fecha no coincide con el día de la franja."
+    },
+    "weekly_slot": {
+      "duplicate": "Esta aula ya tiene esta franja semanal.",
+      "has_bookings": "La franja tiene reservas futuras: no se puede cambiar de aula.",
+      "not_found": "No se ha encontrado la franja."
     }
   }
 }

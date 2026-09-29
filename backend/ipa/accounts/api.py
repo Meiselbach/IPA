@@ -6,6 +6,7 @@ import uuid
 from django.contrib.auth import authenticate, update_session_auth_hash
 from django.contrib.auth import login as django_login
 from django.contrib.auth import logout as django_logout
+from django.db import IntegrityError, transaction
 from django.http import HttpRequest
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
@@ -296,6 +297,8 @@ def invite_user(request: HttpRequest, payload: UserInviteIn) -> Status:
         role_ids=payload.role_ids,
         send_email=payload.send_invitation,
     )
+    if payload.idalu.strip():
+        academics_services.update_student(user, {"idalu": payload.idalu}, actor=actor)
     if payload.group_id:
         academics_services.add_students_to_group(payload.group_id, [user.id], actor=actor)
     if payload.space_ids:
@@ -319,8 +322,15 @@ def update_user(request: HttpRequest, user_id: uuid.UUID, payload: UserPatch) ->
             user.email = email
             user.rotate_security_stamp()
             changed.extend(["email", "security_stamp"])
+    if payload.idalu is not None and payload.idalu.strip() != user.idalu:
+        user.idalu = payload.idalu.strip()
+        changed.append("idalu")
     if changed:
-        user.save(update_fields=[*changed, "updated_at"])
+        try:
+            with transaction.atomic():
+                user.save(update_fields=[*changed, "updated_at"])
+        except IntegrityError:
+            raise Conflict("user.idalu_taken", "Another student has this IDALU") from None
         audit.record(
             "user.updated",
             request=request,

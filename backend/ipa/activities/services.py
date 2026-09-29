@@ -8,11 +8,13 @@ from django.utils import timezone
 
 from ipa.academics.models import AcademicYear
 from ipa.accounts.models import User
-from ipa.activities.models import Activity, ActivitySession
+from ipa.activities.models import Activity
 from ipa.audit import services as audit
 from ipa.core.errors import BusinessRuleViolation, Conflict, NotFound
-from ipa.schools.models import Ambit, School, TimeSlot
+from ipa.schools.models import Ambit
 from ipa.spaces.models import Space
+
+A_LA_CARTA_TITLE = "A la carta — {ambit}"
 
 
 def _resolve(model: Any, pk: uuid.UUID | None, code: str) -> Any:
@@ -48,31 +50,25 @@ def create_activity(
 
 
 def update_activity(activity: Activity, changes: dict[str, Any], *, actor: User) -> Activity:
-    if activity.status == Activity.Status.ARCHIVED:
-        raise BusinessRuleViolation("activity.archived", "Archived activities cannot be edited")
-    old_space_id = activity.space_id
-    if changes.get("title") is not None:
+    if activity.status == Activity.Status.COMPLETED:
+        raise BusinessRuleViolation("activity.completed", "Finished proposals cannot be edited")
+    if changes.get("title") is not None and not activity.is_a_la_carta:
         activity.title = changes["title"].strip()
     if changes.get("description") is not None:
         activity.description = changes["description"].strip()
-    if changes.get("ambit_id") is not None:
+    if changes.get("ambit_id") is not None and not activity.is_a_la_carta:
         activity.ambit = _resolve(Ambit, changes["ambit_id"], "ambit.not_found")
     new_year = changes.get("academic_year_id")
     if new_year is not None and new_year != activity.academic_year_id:
-        if activity.assignments.exists():
+        if activity.assignments.exists() or activity.is_a_la_carta:
             raise BusinessRuleViolation("activity.year_locked")
         activity.academic_year = _resolve(AcademicYear, new_year, "academic_year.not_found")
-    if changes.get("space_id") is not None:
-        activity.space = _resolve(Space, changes["space_id"], "space.not_found")
+    if "space_id" in changes and not activity.is_a_la_carta:
+        space_id = changes["space_id"]
+        if space_id is None and activity.status != Activity.Status.DRAFT:
+            raise BusinessRuleViolation("activity.space_required", "Assign a room first")
+        activity.space = _resolve(Space, space_id, "space.not_found")
     activity.save()
-    if activity.space_id != old_space_id and activity.space_id is not None:
-        # Sessions that used the previous default space follow the activity.
-        previous = (
-            activity.sessions.filter(space__isnull=True)
-            if old_space_id is None
-            else activity.sessions.filter(space_id=old_space_id)
-        )
-        previous.update(space_id=activity.space_id)
     audit.record(
         "activity.updated",
         actor_id=actor.id,
@@ -83,64 +79,49 @@ def update_activity(activity: Activity, changes: dict[str, Any], *, actor: User)
     return activity
 
 
-def ensure_sessions(activity: Activity, school: School) -> int:
-    """Create the weekly sessions (school weekdays x active time slots) that are missing."""
-    existing = set(activity.sessions.values_list("weekday", "time_slot_id"))
-    to_create = [
-        ActivitySession(
-            activity=activity,
-            weekday=weekday,
-            time_slot=slot,
-            space_id=activity.space_id,
-            instructor_id=activity.created_by_id,
-        )
-        for weekday in school.teaching_weekdays
-        for slot in TimeSlot.objects.filter(is_active=True)
-        if (weekday, slot.id) not in existing
-    ]
-    ActivitySession.objects.bulk_create(to_create)
-    return len(to_create)
+TRANSITIONS: dict[str, tuple[str, str]] = {
+    # target: (required current status, timestamp field)
+    Activity.Status.PROPOSED: (Activity.Status.DRAFT, "proposed_at"),
+    Activity.Status.IN_PROGRESS: (Activity.Status.PROPOSED, "started_at"),
+    Activity.Status.COMPLETED: (Activity.Status.IN_PROGRESS, "completed_at"),
+}
 
 
 @transaction.atomic
-def publish_activity(activity: Activity, *, actor: User, school: School) -> Activity:
+def change_status(activity: Activity, target: str, *, actor: User) -> Activity:
+    """DRAFT → PROPOSED → IN_PROGRESS → COMPLETED (permissions are checked by the caller)."""
     activity = Activity.objects.select_for_update().get(pk=activity.pk)
-    if activity.status != Activity.Status.DRAFT:
-        raise BusinessRuleViolation("activity.not_draft", "Only drafts can be published")
-    if activity.space_id is None:
-        raise BusinessRuleViolation("activity.space_required", "Assign a space first")
-    activity.status = Activity.Status.PUBLISHED
-    activity.published_at = timezone.now()
+    if activity.is_a_la_carta:
+        raise BusinessRuleViolation("activity.a_la_carta_fixed")
+    if target not in TRANSITIONS:
+        raise BusinessRuleViolation("activity.invalid_status")
+    required, field = TRANSITIONS[target]
+    if activity.status != required:
+        raise BusinessRuleViolation(
+            "activity.invalid_transition", params={"from": activity.status, "to": target}
+        )
+    if target == Activity.Status.PROPOSED and activity.space_id is None:
+        raise BusinessRuleViolation("activity.space_required", "Assign a room first")
+    activity.status = target
+    setattr(activity, field, timezone.now())
     activity.save()
-    created = ensure_sessions(activity, school)
     audit.record(
-        "activity.published",
+        "activity.status_changed",
         actor_id=actor.id,
         target_type="activity",
         target_id=activity.id,
-        metadata={"sessions_created": created},
-    )
-    return activity
-
-
-def archive_activity(activity: Activity, *, actor: User) -> Activity:
-    if activity.status == Activity.Status.ARCHIVED:
-        raise BusinessRuleViolation("activity.already_archived")
-    activity.status = Activity.Status.ARCHIVED
-    activity.archived_at = timezone.now()
-    activity.save()
-    audit.record(
-        "activity.archived", actor_id=actor.id, target_type="activity", target_id=activity.id
+        metadata={"status": target},
     )
     return activity
 
 
 def delete_activity(activity: Activity, *, actor: User) -> None:
+    if activity.is_a_la_carta:
+        raise BusinessRuleViolation("activity.a_la_carta_fixed")
     if activity.assignments.exists():
-        raise Conflict("activity.has_assignments", "Archive the activity instead")
+        raise Conflict("activity.has_assignments", "Finish the proposal instead")
     try:
         with transaction.atomic():
-            activity.sessions.all().delete()
             activity.delete()
     except IntegrityError:
         raise Conflict("activity.in_use") from None
@@ -149,33 +130,64 @@ def delete_activity(activity: Activity, *, actor: User) -> None:
     )
 
 
-def update_session(
-    session: ActivitySession, changes: dict[str, Any], *, actor: User
-) -> ActivitySession:
-    if changes.get("space_id") is not None:
-        session.space = _resolve(Space, changes["space_id"], "space.not_found")
-    if changes.get("instructor_id") is not None:
-        instructor = _resolve(User, changes["instructor_id"], "user.not_found")
-        if instructor.status == User.Status.DEACTIVATED:
-            raise BusinessRuleViolation("user.deactivated")
-        session.instructor = instructor
-    if changes.get("status") is not None:
-        session.status = changes["status"]
-    session.save()
-    audit.record(
-        "session.updated",
-        actor_id=actor.id,
-        target_type="session",
-        target_id=session.id,
-        metadata={"fields": sorted(changes)},
+# ------------------------------------------------------------------ "A la carta" proposals
+
+
+def ensure_a_la_carta(
+    academic_year: AcademicYear, *, created_by: User | None = None
+) -> list[Activity]:
+    """Create the missing permanent "A la carta — {àmbit}" proposals of a year.
+
+    ``created_by`` defaults to the school's first administrator; without any user the call
+    is a no-op (the proposals are created once the school has its first account).
+    """
+    owner = created_by or _default_owner()
+    if owner is None:
+        return []
+    existing = set(
+        Activity.objects.filter(academic_year=academic_year, is_a_la_carta=True).values_list(
+            "ambit_id", flat=True
+        )
     )
-    return session
+    now = timezone.now()
+    created = []
+    for ambit in Ambit.objects.filter(is_active=True).exclude(pk__in=existing):
+        created.append(
+            Activity.objects.create(
+                title=A_LA_CARTA_TITLE.format(ambit=ambit.name),
+                description="",
+                ambit=ambit,
+                academic_year=academic_year,
+                is_a_la_carta=True,
+                status=Activity.Status.IN_PROGRESS,
+                created_by=owner,
+                proposed_at=now,
+                started_at=now,
+            )
+        )
+    return created
 
 
-def delete_session(session: ActivitySession, *, actor: User) -> None:
-    from ipa.assignments.models import Enrollment
+def ensure_a_la_carta_for_open_years(*, created_by: User | None = None) -> None:
+    today = timezone.localdate()
+    for year in AcademicYear.objects.filter(end_date__gte=today):
+        ensure_a_la_carta(year, created_by=created_by)
 
-    if Enrollment.objects.filter(session=session).exists():
-        raise Conflict("session.has_enrollments", "Cancel the session instead")
-    session.delete()
-    audit.record("session.deleted", actor_id=actor.id, target_type="session", target_id=session.id)
+
+def rename_a_la_carta(ambit: Ambit) -> None:
+    Activity.objects.filter(ambit=ambit, is_a_la_carta=True).update(
+        title=A_LA_CARTA_TITLE.format(ambit=ambit.name)
+    )
+
+
+def _default_owner() -> User | None:
+    from ipa.core.permissions import RoleTemplate
+
+    return (
+        User.objects.filter(
+            user_roles__role__code=RoleTemplate.SCHOOL_ADMIN, status=User.Status.ACTIVE
+        )
+        .order_by("created_at")
+        .first()
+        or User.objects.order_by("created_at").first()
+    )

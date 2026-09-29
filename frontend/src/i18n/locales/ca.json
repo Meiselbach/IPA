@@ -295,10 +295,21 @@
       "exists": "Ja existeix",
       "duplicate_in_file": "Repetit al fitxer"
     },
-    "full_name": { "invalid": "Nom no vàlid" },
-    "role": { "unknown": "Rol desconegut" },
-    "group": { "unknown": "Grup desconegut", "only_students": "Només l'alumnat pot tenir grup" },
-    "status": { "ok": "Correcte", "error": "Error", "created": "Creat" }
+    "full_name": {
+      "invalid": "Nom no vàlid"
+    },
+    "role": {
+      "unknown": "Rol desconegut"
+    },
+    "group": {
+      "unknown": "Grup desconegut",
+      "only_students": "Només l'alumnat pot tenir grup"
+    },
+    "status": {
+      "ok": "Correcte",
+      "error": "Error",
+      "created": "Creat"
+    }
   },
   "groups": {
     "title": "Cursos i grups",
@@ -431,21 +442,48 @@
     "permissions": "Permisos"
   },
   "permissions": {
-    "school": { "manage": "Configurar el centre" },
-    "roles": { "manage": "Gestionar rols" },
-    "audit": { "view": { "all": "Consultar el registre d'auditoria" } },
+    "school": {
+      "manage": "Configurar el centre"
+    },
+    "roles": {
+      "manage": "Gestionar rols"
+    },
+    "audit": {
+      "view": {
+        "all": "Consultar el registre d'auditoria"
+      }
+    },
     "users": {
-      "view": { "all": "Veure usuaris" },
-      "manage": { "all": "Gestionar usuaris" }
+      "view": {
+        "all": "Veure usuaris"
+      },
+      "manage": {
+        "all": "Gestionar usuaris"
+      }
     },
-    "academics": { "manage": { "all": "Gestionar cursos, trimestres i grups" } },
+    "academics": {
+      "manage": {
+        "all": "Gestionar cursos, trimestres i grups"
+      }
+    },
     "groups": {
-      "view": { "group": "Veure els grups que tutoritza", "all": "Veure tots els grups" }
+      "view": {
+        "group": "Veure els grups que tutoritza",
+        "all": "Veure tots els grups"
+      }
     },
-    "spaces": { "manage": { "all": "Gestionar espais" } },
+    "spaces": {
+      "manage": {
+        "all": "Gestionar espais"
+      }
+    },
     "activities": {
       "view": "Veure propostes publicades",
-      "manage": { "own": "Gestionar les pròpies propostes", "all": "Gestionar totes les propostes" }
+      "manage": {
+        "own": "Gestionar les pròpies propostes",
+        "all": "Gestionar totes les propostes"
+      },
+      "start": "Posar propostes en curs (docents)"
     },
     "assignments": {
       "view": {
@@ -454,25 +492,67 @@
         "group": "Veure l'alumnat del grup tutoritzat",
         "all": "Veure tot l'alumnat del centre"
       },
-      "create": { "group": "Assignar propostes al propi grup", "all": "Assignar propostes a qualsevol alumne" },
-      "start": { "group": "Iniciar propostes del propi grup", "all": "Iniciar qualsevol proposta" },
-      "close": { "taught": "Tancar propostes pròpies", "all": "Tancar qualsevol proposta" }
+      "create": {
+        "all": "Assignar propostes a qualsevol alumne",
+        "taught": "Assignar propostes a l’alumnat de les seves franges"
+      },
+      "close": {
+        "taught": "Tancar propostes pròpies",
+        "all": "Tancar qualsevol proposta"
+      }
     },
-    "enrollments": {
-      "manage": { "own": "Organitzar el propi horari", "all": "Gestionar l'horari de qualsevol alumne" }
+    "attendance": {
+      "mark": {
+        "taught": "Passar llista a les pròpies sessions",
+        "all": "Passar llista a qualsevol sessió"
+      }
     },
-    "attendance": { "mark": { "taught": "Passar llista a les pròpies sessions", "all": "Passar llista a qualsevol sessió" } },
-    "presence": { "check": { "group": "Control de presència del propi grup", "all": "Control de presència de tot el centre" } },
     "schedule": {
       "view": {
         "taught": "Veure l'horari de les pròpies aules",
-        "group": "Veure l'horari del propi grup",
         "all": "Veure l'horari de tot el centre"
       }
     },
     "reports": {
-      "view": { "group": "Informes del propi grup", "all": "Informes del centre" },
-      "export": { "all": "Exportar dades (CSV)" }
+      "view": {
+        "all": "Informes del centre"
+      },
+      "export": {
+        "all": "Exportar dades (CSV)"
+      }
+    },
+    "bookings": {
+      "manage": {
+        "own": "Reservar les pròpies franges",
+        "group": "Reservar franges per a l’alumnat del seu grup",
+        "all": "Gestionar totes les reserves"
+      }
+    },
+    "records": {
+      "view": {
+        "own": "Veure el propi expedient",
+        "group": "Veure l’expedient de l’alumnat del seu grup",
+        "all": "Veure tots els expedients"
+      },
+      "import": {
+        "all": "Importar alumnat i historial (XLSX)"
+      }
+    },
+    "space_access": {
+      "manage": {
+        "group": "Assignar aules a l’alumnat del seu grup",
+        "all": "Assignar aules a tot l’alumnat"
+      }
+    },
+    "students": {
+      "edit": {
+        "all": "Editar dades acadèmiques i grups de l’alumnat"
+      }
+    },
+    "timetable": {
+      "manage": {
+        "all": "Gestionar l’horari setmanal, tancaments i substitucions"
+      }
     }
   },
   "audit": {
@@ -502,7 +582,9 @@
       "invalid_credentials": "El correu o la contrasenya no són correctes.",
       "too_many_attempts": "Massa intents. Espera uns minuts abans de tornar-ho a provar."
     },
-    "token": { "invalid": "L'enllaç no és vàlid o ha caducat." },
+    "token": {
+      "invalid": "L'enllaç no és vàlid o ha caducat."
+    },
     "password": {
       "invalid": "La contrasenya no compleix els requisits.",
       "current_incorrect": "La contrasenya actual no és correcta.",
@@ -518,7 +600,8 @@
       "not_active": "L'usuari no està actiu.",
       "not_deactivated": "L'usuari no està desactivat.",
       "deactivated": "L'usuari està desactivat.",
-      "cannot_deactivate_self": "No et pots desactivar a tu mateix."
+      "cannot_deactivate_self": "No et pots desactivar a tu mateix.",
+      "idalu_taken": "Un altre alumne ja té aquest IDALU."
     },
     "role": {
       "not_found": "No s'ha trobat el rol.",
@@ -530,7 +613,8 @@
     },
     "time_slot": {
       "duplicate_start": "Ja hi ha una franja que comença a aquesta hora.",
-      "in_use": "La franja s'està fent servir. Desactiva-la en lloc d'eliminar-la."
+      "in_use": "La franja s'està fent servir. Desactiva-la en lloc d'eliminar-la.",
+      "not_found": "No s’ha trobat la franja horària."
     },
     "ambit": {
       "duplicate_name": "Ja existeix un àmbit amb aquest nom.",
@@ -539,7 +623,8 @@
     "academic_year": {
       "dates_invalid": "La data de fi ha de ser posterior a la d'inici.",
       "duplicate_name": "Ja existeix un curs amb aquest nom.",
-      "in_use": "El curs té grups o propostes i no es pot eliminar."
+      "in_use": "El curs té grups o propostes i no es pot eliminar.",
+      "not_found": "No s’ha trobat el curs acadèmic."
     },
     "term": {
       "dates_invalid": "La data de fi no pot ser anterior a la d'inici.",
@@ -554,7 +639,9 @@
       "only_students": "Només es poden afegir alumnes a un grup.",
       "in_use": "El grup no es pot eliminar."
     },
-    "group_membership": { "not_found": "L'alumne no és d'aquest grup." },
+    "group_membership": {
+      "not_found": "L'alumne no és d'aquest grup."
+    },
     "space": {
       "not_found": "No s'ha trobat l'espai.",
       "duplicate_name": "Ja existeix un espai amb aquest nom.",
@@ -568,7 +655,13 @@
       "space_required": "Assigna una aula a la proposta abans de publicar-la.",
       "year_locked": "No es pot canviar el curs d'una proposta amb assignacions.",
       "has_assignments": "La proposta té assignacions: arxiva-la en lloc d'eliminar-la.",
-      "in_use": "La proposta no es pot eliminar."
+      "in_use": "La proposta no es pot eliminar.",
+      "a_la_carta_fixed": "La proposta «A la carta» és permanent i segueix el seu àmbit.",
+      "completed": "Les propostes acabades no es poden modificar.",
+      "invalid_status": "Aquest estat no és vàlid.",
+      "invalid_transition": "La proposta no pot passar a aquest estat des de l’estat actual.",
+      "not_in_your_rooms": "Aquesta proposta no es fa a les teves aules.",
+      "start_teacher_only": "Només un docent pot posar una proposta en curs."
     },
     "session": {
       "not_found": "No s'ha trobat la sessió.",
@@ -576,7 +669,9 @@
     },
     "student": {
       "not_found": "No s'ha trobat l'alumne o no pots actuar-hi.",
-      "out_of_scope": "Pots veure aquest alumne, però només pots assignar propostes al teu alumnat."
+      "out_of_scope": "Pots veure aquest alumne, però només pots assignar propostes al teu alumnat.",
+      "deactivated": "Aquest alumne està donat de baixa.",
+      "self_edit": "No pots modificar les teves pròpies dades acadèmiques."
     },
     "assignment": {
       "out_of_scope": "Pots veure aquesta assignació, però no pots fer aquesta acció sobre ella.",
@@ -584,7 +679,8 @@
       "duplicate": "L'alumne ja té aquesta proposta assignada.",
       "activity_not_published": "Només es poden assignar propostes publicades.",
       "not_assigned": "Només es poden iniciar propostes assignades.",
-      "already_closed": "L'assignació ja està tancada."
+      "already_closed": "L'assignació ja està tancada.",
+      "activity_not_available": "Només es poden assignar propostes presentades o en curs."
     },
     "enrollment": {
       "out_of_scope": "Pots veure aquest alumne a la llista, però no pots marcar-lo.",
@@ -601,12 +697,49 @@
     "attendance": {
       "wrong_weekday": "La data no correspon al dia de la sessió.",
       "date_out_of_range": "No es pot passar llista d'aquesta data.",
-      "assignment_closed": "No es pot canviar l'assistència d'una proposta tancada."
+      "assignment_closed": "No es pot canviar l'assistència d'una proposta tancada.",
+      "not_your_slot": "Només el docent d’aquesta franja pot passar llista."
     },
     "import": {
       "empty": "El fitxer és buit.",
       "missing_columns": "Falten columnes obligatòries: correu, nom i rol.",
-      "too_many_rows": "El fitxer té massa files (màxim {{max}})."
+      "too_many_rows": "El fitxer té massa files (màxim {{max}}).",
+      "file_too_large": "L’arxiu és massa gran (màxim {{max_mb}} MB).",
+      "invalid_file": "L’arxiu no és un full de càlcul XLSX vàlid.",
+      "missing_sheets": "L’arxiu necessita el full «Alumnes» o «Historial».",
+      "no_current_year": "Cal un curs acadèmic actual per importar l’historial."
+    },
+    "booking": {
+      "already_attended": "Aquesta reserva ja té l’assistència marcada.",
+      "assignment_closed": "Aquesta proposta ja està tancada.",
+      "closed": "L’aula està tancada en aquesta data.",
+      "full": "No hi ha places lliures (capacitat {{capacity}}).",
+      "not_found": "No s’ha trobat la reserva.",
+      "other_year": "Aquesta franja no és del teu curs acadèmic.",
+      "past_date": "No es pot reservar ni cancel·lar en una data passada.",
+      "proposal_not_in_room": "Aquesta proposta no es pot fer en aquesta aula.",
+      "proposal_required": "Tria la proposta abans de marcar l’assistència.",
+      "room_not_assigned": "El teu tutor no t’ha assignat aquesta aula.",
+      "time_taken": "Ja tens una reserva a aquesta hora.",
+      "wrong_weekday": "La data no coincideix amb el dia de la franja."
+    },
+    "calendar": {
+      "invalid_range": "L’interval de dates no és vàlid (màxim sis setmanes)."
+    },
+    "closure": {
+      "duplicate": "L’aula ja està tancada en aquesta data i franja."
+    },
+    "export": {
+      "invalid_format": "Format d’exportació no vàlid."
+    },
+    "override": {
+      "no_effect": "Indica un substitut o cancel·la la franja.",
+      "wrong_weekday": "La data no coincideix amb el dia de la franja."
+    },
+    "weekly_slot": {
+      "duplicate": "Aquesta aula ja té aquesta franja setmanal.",
+      "has_bookings": "La franja té reserves futures: no es pot canviar d’aula.",
+      "not_found": "No s’ha trobat la franja."
     }
   }
 }

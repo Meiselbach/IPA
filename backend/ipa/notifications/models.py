@@ -13,6 +13,8 @@ class Notification(SchoolScopedModel):
         ASSIGNMENT_CREATED = "ASSIGNMENT_CREATED"
         ASSIGNMENT_COMPLETED = "ASSIGNMENT_COMPLETED"
         ASSIGNMENT_INCOMPLETE = "ASSIGNMENT_INCOMPLETE"
+        SCHEDULE_CANCELLED = "SCHEDULE_CANCELLED"
+        TEACHER_SUBSTITUTION = "TEACHER_SUBSTITUTION"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"

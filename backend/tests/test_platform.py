@@ -252,3 +252,18 @@ def test_names_sort_naturally_regardless_of_database_collation(world_a: Any, as_
     names = [u["full_name"] for u in as_user(world_a.admin).get("users", limit=200).json()["items"]]
     wanted = ["Àlex Prova", "Èric Prova", "Tomàs Prova"]
     assert [n for n in names if n in wanted] == wanted
+
+
+def test_delete_school_covers_every_school_table() -> None:
+    """A new school-owned table must be added to delete_school's deletion order."""
+    from django.apps import apps
+
+    from ipa.core.management.commands.delete_school import TABLES_IN_DELETE_ORDER
+    from ipa.core.models import SchoolScopedModel
+
+    school_tables = {
+        model._meta.db_table
+        for model in apps.get_models()
+        if issubclass(model, SchoolScopedModel) and model._meta.db_table != "ipa_audit_event"
+    }
+    assert school_tables == set(TABLES_IN_DELETE_ORDER)

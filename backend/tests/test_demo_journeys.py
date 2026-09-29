@@ -6,6 +6,7 @@ also checks that nothing from the other demo school is visible.
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Any
 
 import pytest
@@ -76,44 +77,58 @@ def test_every_role_journey_stays_inside_its_school(
     assert ids(tutor.get("students", limit=200, tutees_only="true").json()["items"]) == tutees
     assert tutor.get("students", search=foreign_student.email).json()["count"] == 0
     assert tutor.get(f"assignments/{foreign_assignment.id}").status_code == 404
-
     tutee, other_student = home.students[0], home.students[6]
-    taken = {
-        str(a["activity"]["id"])
-        for a in tutor.get("assignments", student_id=str(tutee.id), limit=200).json()["items"]
-    }
-    free = next(a for a in tutor.get("activities").json() if str(a["id"]) not in taken)
-    created = tutor.post("assignments", {"student_id": str(tutee.id), "activity_id": free["id"]})
-    assert created.status_code == 201, created.content
-    assert tutor.post(f"assignments/{created.json()['id']}/start").status_code == 200
-    denied = tutor.post(
-        "assignments", {"student_id": str(other_student.id), "activity_id": free["id"]}
-    )
-    assert denied.status_code == 403
-    visible_other = tutor.get("assignments", student_id=str(other_student.id)).json()["items"]
-    assert visible_other  # school-wide visibility...
-    pending = [a for a in visible_other if a["status"] == "ASSIGNED"]
-    if pending:  # ...but actions stay limited to the tutor's own group
-        assert tutor.post(f"assignments/{pending[0]['id']}/start").status_code == 403
-
-    # ---------------------------------------------------------------- teacher (taught only)
-    teacher = sign_in(home, home.teachers[-1].email)
-    assert teacher.get("schedule/board").status_code == 200
-    taught = teacher.get("assignments", limit=200).json()["items"]
-    assert {str(a["student"]["id"]) for a in taught} <= home_students
-    blocked = teacher.post("assignments", {"student_id": str(tutee.id), "activity_id": free["id"]})
-    assert blocked.status_code == 403
-    assert teacher.get(f"assignments/{foreign_assignment.id}").status_code == 404
+    record = tutor.get(f"records/students/{tutee.id}")
+    assert record.status_code == 200
+    assert record.json()["summary"]["attended_sessions"] > 0  # demo history
+    assert tutor.get(f"records/students/{other_student.id}").status_code == 403
+    assert tutor.get(f"records/students/{foreign_student.id}").status_code == 404
+    rooms = tutor.get("spaces").json()
+    access = tutor.put(f"space-access/{tutee.id}", {"space_ids": [r["id"] for r in rooms]})
+    assert access.status_code == 200
+    assert tutor.put(f"space-access/{other_student.id}", {"space_ids": []}).status_code == 403
 
     # ---------------------------------------------------------------- student (own data only)
     student = sign_in(home, tutee.email)
+    today = dt.date.fromisoformat(
+        student.get("timetable/calendar", start="2000-01-03", end="2000-01-03").json()["today"]
+    )
+    next_week = today + dt.timedelta(days=7 - today.weekday())
+    calendar = student.get(
+        "timetable/calendar", start=str(next_week), end=str(next_week + dt.timedelta(days=3))
+    ).json()
+    bookable = [o for o in calendar["occurrences"] if o["can_book"]]
+    assert bookable
+    booked = student.post(
+        "bookings", {"slot_id": bookable[0]["slot_id"], "date": bookable[0]["date"]}
+    )
+    assert booked.status_code == 201, booked.content
     own = student.get("assignments", limit=200).json()["items"]
-    assert own
     assert {str(a["student"]["id"]) for a in own} == {str(tutee.id)}
-    assert free["id"] in {str(a["activity"]["id"]) for a in own}  # the tutor's new proposal
-    assert student.get("schedule/me").status_code == 200
+    assert student.get(f"records/students/{tutee.id}").status_code == 200
     assert student.get("students").status_code == 403
     assert student.get(f"assignments/{foreign_assignment.id}").status_code == 404
+    assert student.delete(f"bookings/{booked.json()['id']}").status_code == 200
+
+    # ---------------------------------------------------------------- teacher (own slots)
+    two_weeks_ago = today - dt.timedelta(days=today.weekday() + 14)
+    window = {"start": str(two_weeks_ago), "end": str(today)}
+    for candidate in home.teachers:
+        teacher = sign_in(home, candidate.email)
+        occurrences = teacher.get("timetable/calendar", **window).json()["occurrences"]
+        busy = [o for o in occurrences if o["can_open_roster"] and o["attended_count"]]
+        if busy:
+            break
+    assert busy, "the demo data has attended sessions in some teacher's slots"
+    roster = teacher.get(f"timetable/occurrences/{busy[0]['slot_id']}/{busy[0]['date']}").json()
+    entry = next(e for e in roster["entries"] if e["attended"] and e["can_mark"])
+    path = f"bookings/{entry['booking_id']}/attendance"
+    assert teacher.put(path, {"present": False}).json()["attended"] is False
+    assert teacher.put(path, {"present": True}).json()["attended"] is True
+    assert {
+        str(a["student"]["id"]) for a in teacher.get("assignments", limit=200).json()["items"]
+    } <= home_students
+    assert teacher.get(f"assignments/{foreign_assignment.id}").status_code == 404
 
     # Signing in with another school's slug never works, even with a valid password.
     wrong = ApiClient().post(

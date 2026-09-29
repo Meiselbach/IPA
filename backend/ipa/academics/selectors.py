@@ -21,13 +21,15 @@ def tutored_groups(user_id: uuid.UUID) -> QuerySet[Group]:
 
 
 def tutored_student_ids(user_id: uuid.UUID) -> QuerySet:
-    return GroupMembership.objects.filter(group__in=tutored_groups(user_id)).values("student_id")
+    return GroupMembership.objects.filter(
+        group__in=tutored_groups(user_id), left_on__isnull=True
+    ).values("student_id")
 
 
 def visible_groups(caller: Principal) -> QuerySet[Group]:
     scopes = caller.scopes("groups.view")
     qs = Group.objects.select_related("academic_year", "tutor").annotate(
-        student_count=Count("memberships")
+        student_count=Count("memberships", filter=Q(memberships__left_on__isnull=True))
     )
     if Scope.ALL in scopes:
         return qs
@@ -38,7 +40,7 @@ def visible_groups(caller: Principal) -> QuerySet[Group]:
 
 def visible_students(caller: Principal) -> QuerySet[User]:
     """Students the caller may look up, derived from their assignment-view scopes."""
-    from ipa.activities.selectors import taught_student_ids
+    from ipa.assignments.selectors import taught_student_condition
 
     scopes = caller.scopes("assignments.view")
     base = students()
@@ -48,7 +50,7 @@ def visible_students(caller: Principal) -> QuerySet[User]:
     if Scope.GROUP in scopes:
         condition |= Q(pk__in=tutored_student_ids(caller.user_id))
     if Scope.TAUGHT in scopes:
-        condition |= Q(pk__in=taught_student_ids(caller.user_id))
+        condition |= taught_student_condition(caller.user_id)
     if Scope.OWN in scopes:
         condition |= Q(pk=caller.user_id)
     return base.filter(condition)

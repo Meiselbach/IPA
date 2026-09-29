@@ -117,21 +117,30 @@ def list_ambits(request: HttpRequest) -> list[Ambit]:
 @school_router.post("/ambits", response={201: AmbitOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
 def create_ambit(request: HttpRequest, payload: AmbitIn) -> Status:
+    from ipa.activities.services import ensure_a_la_carta_for_open_years
     from ipa.core.errors import Conflict
 
     if Ambit.objects.filter(name=payload.name).exists():
         raise Conflict("ambit.duplicate_name")
-    return Status(201, Ambit.objects.create(**payload.dict()))
+    ambit = Ambit.objects.create(**payload.dict())
+    # Every àmbit gets its permanent "A la carta" proposal in the open academic years.
+    ensure_a_la_carta_for_open_years(created_by=principal(request).user)
+    return Status(201, ambit)
 
 
 @school_router.patch("/ambits/{uuid:ambit_id}", response={200: AmbitOut, **ERRORS})
 @requires(Perm.SCHOOL_MANAGE)
 def patch_ambit(request: HttpRequest, ambit_id: uuid.UUID, payload: AmbitPatch) -> Ambit:
+    from ipa.activities.services import ensure_a_la_carta_for_open_years, rename_a_la_carta
+
     ambit = get_object_or_404(Ambit.objects, pk=ambit_id)
     for key, value in payload.dict(exclude_unset=True).items():
         if value is not None:
             setattr(ambit, key, value)
     ambit.save()
+    rename_a_la_carta(ambit)
+    if ambit.is_active:
+        ensure_a_la_carta_for_open_years(created_by=principal(request).user)
     return ambit
 
 

@@ -165,7 +165,19 @@
           "ambit": {
             "$ref": "#/components/schemas/AmbitRef"
           },
-          "archived_at": {
+          "assignment_count": {
+            "title": "Assignment Count",
+            "type": "integer"
+          },
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "can_start": {
+            "title": "Can Start",
+            "type": "boolean"
+          },
+          "completed_at": {
             "anyOf": [
               {
                 "format": "date-time",
@@ -175,15 +187,7 @@
                 "type": "null"
               }
             ],
-            "title": "Archived At"
-          },
-          "assignment_count": {
-            "title": "Assignment Count",
-            "type": "integer"
-          },
-          "can_manage": {
-            "title": "Can Manage",
-            "type": "boolean"
+            "title": "Completed At"
           },
           "created_by": {
             "$ref": "#/components/schemas/PersonRef"
@@ -197,7 +201,11 @@
             "title": "Id",
             "type": "string"
           },
-          "published_at": {
+          "is_a_la_carta": {
+            "title": "Is A La Carta",
+            "type": "boolean"
+          },
+          "proposed_at": {
             "anyOf": [
               {
                 "format": "date-time",
@@ -207,11 +215,7 @@
                 "type": "null"
               }
             ],
-            "title": "Published At"
-          },
-          "session_count": {
-            "title": "Session Count",
-            "type": "integer"
+            "title": "Proposed At"
           },
           "space": {
             "anyOf": [
@@ -222,6 +226,18 @@
                 "type": "null"
               }
             ]
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
           },
           "status": {
             "title": "Status",
@@ -239,13 +255,15 @@
           "ambit",
           "academic_year",
           "space",
+          "is_a_la_carta",
           "status",
           "created_by",
-          "published_at",
-          "archived_at",
+          "proposed_at",
+          "started_at",
+          "completed_at",
           "assignment_count",
-          "session_count",
-          "can_manage"
+          "can_manage",
+          "can_start"
         ],
         "title": "ActivityOut",
         "type": "object"
@@ -315,6 +333,24 @@
           }
         },
         "title": "ActivityPatch",
+        "type": "object"
+      },
+      "ActivityStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "PROPOSED",
+              "IN_PROGRESS",
+              "COMPLETED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "ActivityStatusIn",
         "type": "object"
       },
       "AmbitIn": {
@@ -463,6 +499,39 @@
         "title": "AmbitRef",
         "type": "object"
       },
+      "AmbitTotalOut": {
+        "properties": {
+          "ambit": {
+            "title": "Ambit",
+            "type": "string"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ambit",
+          "color",
+          "minutes",
+          "hours",
+          "sessions"
+        ],
+        "title": "AmbitTotalOut",
+        "type": "object"
+      },
       "AssignmentActivityOut": {
         "properties": {
           "academic_year": {
@@ -475,6 +544,10 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "is_a_la_carta": {
+            "title": "Is A La Carta",
+            "type": "boolean"
           },
           "space": {
             "anyOf": [
@@ -499,6 +572,7 @@
           "id",
           "title",
           "status",
+          "is_a_la_carta",
           "ambit",
           "space",
           "academic_year"
@@ -566,6 +640,10 @@
             "title": "Id",
             "type": "string"
           },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
           "notes": {
             "anyOf": [
               {
@@ -576,13 +654,6 @@
               }
             ],
             "title": "Notes"
-          },
-          "placements": {
-            "items": {
-              "$ref": "#/components/schemas/PlacementOut"
-            },
-            "title": "Placements",
-            "type": "array"
           },
           "planned_count": {
             "title": "Planned Count",
@@ -619,8 +690,8 @@
           "closed_at",
           "notes",
           "class_count",
-          "planned_count",
-          "placements"
+          "minutes",
+          "planned_count"
         ],
         "title": "AssignmentOut",
         "type": "object"
@@ -654,6 +725,30 @@
       },
       "AttendanceIn": {
         "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
           "present": {
             "title": "Present",
             "type": "boolean"
@@ -753,28 +848,160 @@
         "title": "AuditEventOut",
         "type": "object"
       },
-      "BoardOut": {
+      "BookingIn": {
+        "properties": {
+          "assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "student_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Student Id"
+          }
+        },
+        "required": [
+          "slot_id",
+          "date"
+        ],
+        "title": "BookingIn",
+        "type": "object"
+      },
+      "BookingOut": {
+        "properties": {
+          "attended": {
+            "title": "Attended",
+            "type": "boolean"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slot_id",
+          "date",
+          "student_id",
+          "proposal",
+          "attended"
+        ],
+        "title": "BookingOut",
+        "type": "object"
+      },
+      "BookingProposalIn": {
+        "properties": {
+          "assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          }
+        },
+        "title": "BookingProposalIn",
+        "type": "object"
+      },
+      "CalendarDayOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "weekday": {
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "weekday"
+        ],
+        "title": "CalendarDayOut",
+        "type": "object"
+      },
+      "CalendarOut": {
         "properties": {
           "days": {
             "items": {
-              "$ref": "#/components/schemas/WeekDayOut"
+              "$ref": "#/components/schemas/CalendarDayOut"
             },
             "title": "Days",
             "type": "array"
           },
-          "sessions": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "occurrences": {
             "items": {
-              "$ref": "#/components/schemas/BoardSessionOut"
+              "$ref": "#/components/schemas/OccurrenceOut"
             },
-            "title": "Sessions",
+            "title": "Occurrences",
             "type": "array"
           },
-          "spaces": {
-            "items": {
-              "$ref": "#/components/schemas/BoardSpaceOut"
-            },
-            "title": "Spaces",
-            "type": "array"
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
           },
           "time_slots": {
             "items": {
@@ -783,109 +1010,21 @@
             "title": "Time Slots",
             "type": "array"
           },
-          "week_start": {
+          "today": {
             "format": "date",
-            "title": "Week Start",
+            "title": "Today",
             "type": "string"
           }
         },
         "required": [
-          "week_start",
+          "start",
+          "end",
+          "today",
           "days",
           "time_slots",
-          "spaces",
-          "sessions"
+          "occurrences"
         ],
-        "title": "BoardOut",
-        "type": "object"
-      },
-      "BoardSessionOut": {
-        "properties": {
-          "activity": {
-            "$ref": "#/components/schemas/AssignmentActivityOut"
-          },
-          "enrolled_count": {
-            "title": "Enrolled Count",
-            "type": "integer"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "space": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Ref"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "time_slot_id": {
-            "format": "uuid",
-            "title": "Time Slot Id",
-            "type": "string"
-          },
-          "visible_count": {
-            "title": "Visible Count",
-            "type": "integer"
-          },
-          "weekday": {
-            "title": "Weekday",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "activity",
-          "weekday",
-          "time_slot_id",
-          "space",
-          "status",
-          "enrolled_count",
-          "visible_count"
-        ],
-        "title": "BoardSessionOut",
-        "type": "object"
-      },
-      "BoardSpaceOut": {
-        "properties": {
-          "assigned_to_me": {
-            "title": "Assigned To Me",
-            "type": "boolean"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "is_available": {
-            "title": "Is Available",
-            "type": "boolean"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "position": {
-            "title": "Position",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "position",
-          "is_available",
-          "assigned_to_me"
-        ],
-        "title": "BoardSpaceOut",
+        "title": "CalendarOut",
         "type": "object"
       },
       "ChangePasswordIn": {
@@ -910,6 +1049,87 @@
         "title": "ChangePasswordIn",
         "type": "object"
       },
+      "ClosureIn": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Reason",
+            "type": "string"
+          },
+          "space_id": {
+            "format": "uuid",
+            "title": "Space Id",
+            "type": "string"
+          },
+          "time_slot_id": {
+            "format": "uuid",
+            "title": "Time Slot Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space_id",
+          "date",
+          "time_slot_id"
+        ],
+        "title": "ClosureIn",
+        "type": "object"
+      },
+      "ClosureOut": {
+        "properties": {
+          "cancelled_bookings": {
+            "default": 0,
+            "title": "Cancelled Bookings",
+            "type": "integer"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "space": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "time_slot": {
+            "$ref": "#/components/schemas/TimeSlotRef"
+          }
+        },
+        "required": [
+          "id",
+          "space",
+          "date",
+          "time_slot",
+          "reason",
+          "created_by"
+        ],
+        "title": "ClosureOut",
+        "type": "object"
+      },
       "CountByStatus": {
         "properties": {
           "count": {
@@ -930,10 +1150,6 @@
       },
       "DashboardOut": {
         "properties": {
-          "active_placements": {
-            "title": "Active Placements",
-            "type": "integer"
-          },
           "active_users": {
             "title": "Active Users",
             "type": "integer"
@@ -960,12 +1176,20 @@
             "title": "Assignments By Status",
             "type": "array"
           },
+          "attended_sessions": {
+            "title": "Attended Sessions",
+            "type": "integer"
+          },
           "spaces": {
             "title": "Spaces",
             "type": "integer"
           },
           "students": {
             "title": "Students",
+            "type": "integer"
+          },
+          "upcoming_bookings": {
+            "title": "Upcoming Bookings",
             "type": "integer"
           }
         },
@@ -975,48 +1199,12 @@
           "spaces",
           "activities",
           "assignments",
-          "active_placements",
+          "upcoming_bookings",
+          "attended_sessions",
           "assignments_by_status",
           "activities_by_status"
         ],
         "title": "DashboardOut",
-        "type": "object"
-      },
-      "EnrollmentOut": {
-        "properties": {
-          "assignment_id": {
-            "format": "uuid",
-            "title": "Assignment Id",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "session_id": {
-            "format": "uuid",
-            "title": "Session Id",
-            "type": "string"
-          },
-          "time_slot_id": {
-            "format": "uuid",
-            "title": "Time Slot Id",
-            "type": "string"
-          },
-          "weekday": {
-            "title": "Weekday",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "assignment_id",
-          "session_id",
-          "weekday",
-          "time_slot_id"
-        ],
-        "title": "EnrollmentOut",
         "type": "object"
       },
       "ErrorBody": {
@@ -1075,6 +1263,33 @@
         "title": "ForgotPasswordIn",
         "type": "object"
       },
+      "GenerateSlotsIn": {
+        "properties": {
+          "academic_year_id": {
+            "format": "uuid",
+            "title": "Academic Year Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "academic_year_id"
+        ],
+        "title": "GenerateSlotsIn",
+        "type": "object"
+      },
+      "GenerateSlotsOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created"
+        ],
+        "title": "GenerateSlotsOut",
+        "type": "object"
+      },
       "GroupDetailOut": {
         "properties": {
           "academic_year": {
@@ -1083,6 +1298,10 @@
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
             "type": "string"
           },
           "name": {
@@ -1114,6 +1333,7 @@
         "required": [
           "id",
           "name",
+          "level",
           "academic_year",
           "tutor",
           "student_count",
@@ -1127,6 +1347,12 @@
           "academic_year_id": {
             "format": "uuid",
             "title": "Academic Year Id",
+            "type": "string"
+          },
+          "level": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Level",
             "type": "string"
           },
           "name": {
@@ -1165,6 +1391,10 @@
             "title": "Id",
             "type": "string"
           },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -1187,6 +1417,7 @@
         "required": [
           "id",
           "name",
+          "level",
           "academic_year",
           "tutor",
           "student_count"
@@ -1200,6 +1431,18 @@
             "default": false,
             "title": "Clear Tutor",
             "type": "boolean"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
           },
           "name": {
             "anyOf": [
@@ -1443,6 +1686,36 @@
         "title": "MeSchoolOut",
         "type": "object"
       },
+      "MyBookingOut": {
+        "properties": {
+          "attended": {
+            "title": "Attended",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "attended",
+          "proposal"
+        ],
+        "title": "MyBookingOut",
+        "type": "object"
+      },
       "NotesIn": {
         "properties": {
           "notes": {
@@ -1501,32 +1774,94 @@
         "title": "NotificationOut",
         "type": "object"
       },
-      "OccupancyOut": {
+      "OccurrenceOut": {
         "properties": {
-          "activity_id": {
-            "format": "uuid",
-            "title": "Activity Id",
-            "type": "string"
+          "attended_count": {
+            "title": "Attended Count",
+            "type": "integer"
+          },
+          "can_book": {
+            "title": "Can Book",
+            "type": "boolean"
+          },
+          "can_open_roster": {
+            "title": "Can Open Roster",
+            "type": "boolean"
           },
           "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "closure_reason": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Capacity"
+            "title": "Closure Reason"
           },
-          "enrolled": {
-            "title": "Enrolled",
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_closed": {
+            "title": "Is Closed",
+            "type": "boolean"
+          },
+          "is_past": {
+            "title": "Is Past",
+            "type": "boolean"
+          },
+          "is_substitution": {
+            "title": "Is Substitution",
+            "type": "boolean"
+          },
+          "my_booking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyBookingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occupancy": {
+            "title": "Occupancy",
             "type": "integer"
           },
-          "time_slot_id": {
+          "occupancy_percent": {
+            "title": "Occupancy Percent",
+            "type": "integer"
+          },
+          "original_teacher": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "own_group_count": {
+            "title": "Own Group Count",
+            "type": "integer"
+          },
+          "slot_id": {
             "format": "uuid",
-            "title": "Time Slot Id",
+            "title": "Slot Id",
             "type": "string"
+          },
+          "space": {
+            "$ref": "#/components/schemas/SpaceBrief"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "time_slot": {
+            "$ref": "#/components/schemas/TimeSlotRef"
           },
           "weekday": {
             "title": "Weekday",
@@ -1534,13 +1869,28 @@
           }
         },
         "required": [
-          "activity_id",
+          "id",
+          "slot_id",
+          "date",
           "weekday",
-          "time_slot_id",
-          "enrolled",
-          "capacity"
+          "time_slot",
+          "space",
+          "teacher",
+          "original_teacher",
+          "is_substitution",
+          "is_closed",
+          "closure_reason",
+          "capacity",
+          "occupancy",
+          "occupancy_percent",
+          "attended_count",
+          "own_group_count",
+          "is_past",
+          "can_open_roster",
+          "can_book",
+          "my_booking"
         ],
-        "title": "OccupancyOut",
+        "title": "OccurrenceOut",
         "type": "object"
       },
       "OkOut": {
@@ -1552,6 +1902,105 @@
           }
         },
         "title": "OkOut",
+        "type": "object"
+      },
+      "OverrideIn": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "is_cancelled": {
+            "default": false,
+            "title": "Is Cancelled",
+            "type": "boolean"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Reason",
+            "type": "string"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "substitute_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Substitute Id"
+          }
+        },
+        "required": [
+          "slot_id",
+          "date"
+        ],
+        "title": "OverrideIn",
+        "type": "object"
+      },
+      "OverrideOut": {
+        "properties": {
+          "affected_bookings": {
+            "default": 0,
+            "title": "Affected Bookings",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_cancelled": {
+            "title": "Is Cancelled",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "slot_id": {
+            "format": "uuid",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "space": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "substitute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slot_id",
+          "date",
+          "is_cancelled",
+          "substitute",
+          "reason",
+          "space"
+        ],
+        "title": "OverrideOut",
         "type": "object"
       },
       "PageParams": {
@@ -1748,73 +2197,6 @@
         "title": "PersonRef",
         "type": "object"
       },
-      "PlacementIn": {
-        "properties": {
-          "assignment_id": {
-            "format": "uuid",
-            "title": "Assignment Id",
-            "type": "string"
-          },
-          "time_slot_id": {
-            "format": "uuid",
-            "title": "Time Slot Id",
-            "type": "string"
-          },
-          "weekday": {
-            "maximum": 6,
-            "minimum": 0,
-            "title": "Weekday",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "assignment_id",
-          "weekday",
-          "time_slot_id"
-        ],
-        "title": "PlacementIn",
-        "type": "object"
-      },
-      "PlacementOut": {
-        "properties": {
-          "enrollment_id": {
-            "format": "uuid",
-            "title": "Enrollment Id",
-            "type": "string"
-          },
-          "session_id": {
-            "format": "uuid",
-            "title": "Session Id",
-            "type": "string"
-          },
-          "space": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Ref"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "time_slot": {
-            "$ref": "#/components/schemas/TimeSlotRef"
-          },
-          "weekday": {
-            "title": "Weekday",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "enrollment_id",
-          "session_id",
-          "weekday",
-          "time_slot",
-          "space"
-        ],
-        "title": "PlacementOut",
-        "type": "object"
-      },
       "PreferencesIn": {
         "properties": {
           "preferred_language": {
@@ -1835,6 +2217,170 @@
           "preferred_language"
         ],
         "title": "PreferencesIn",
+        "type": "object"
+      },
+      "PromotionIn": {
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "excluded_student_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2000,
+            "title": "Excluded Student Ids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "tutor_by_group": {
+            "additionalProperties": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Tutor By Group",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "start_date",
+          "end_date"
+        ],
+        "title": "PromotionIn",
+        "type": "object"
+      },
+      "PromotionOut": {
+        "properties": {
+          "academic_year": {
+            "$ref": "#/components/schemas/AcademicYearOut"
+          },
+          "finished_students": {
+            "title": "Finished Students",
+            "type": "integer"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupOut"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "promoted_students": {
+            "title": "Promoted Students",
+            "type": "integer"
+          },
+          "withdrawn_students": {
+            "title": "Withdrawn Students",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "academic_year",
+          "groups",
+          "promoted_students",
+          "finished_students",
+          "withdrawn_students"
+        ],
+        "title": "PromotionOut",
+        "type": "object"
+      },
+      "ProposalOptionOut": {
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "ambit": {
+            "title": "Ambit",
+            "type": "string"
+          },
+          "assignment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "is_a_la_carta": {
+            "title": "Is A La Carta",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "activity_id",
+          "title",
+          "ambit",
+          "is_a_la_carta"
+        ],
+        "title": "ProposalOptionOut",
+        "type": "object"
+      },
+      "ProposalRef": {
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "ambit": {
+            "title": "Ambit",
+            "type": "string"
+          },
+          "assignment_id": {
+            "format": "uuid",
+            "title": "Assignment Id",
+            "type": "string"
+          },
+          "is_a_la_carta": {
+            "title": "Is A La Carta",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignment_id",
+          "activity_id",
+          "title",
+          "ambit",
+          "is_a_la_carta",
+          "status"
+        ],
+        "title": "ProposalRef",
         "type": "object"
       },
       "PublicSchoolOut": {
@@ -1863,6 +2409,429 @@
           "default_language"
         ],
         "title": "PublicSchoolOut",
+        "type": "object"
+      },
+      "RecordCourseOut": {
+        "properties": {
+          "course": {
+            "title": "Course",
+            "type": "string"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/RecordProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "course",
+          "proposals"
+        ],
+        "title": "RecordCourseOut",
+        "type": "object"
+      },
+      "RecordImportOut": {
+        "properties": {
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RecordImportRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dry_run",
+          "students",
+          "sessions",
+          "rows"
+        ],
+        "title": "RecordImportOut",
+        "type": "object"
+      },
+      "RecordImportRowOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "sheet": {
+            "title": "Sheet",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sheet",
+          "line",
+          "label",
+          "action",
+          "status",
+          "errors"
+        ],
+        "title": "RecordImportRowOut",
+        "type": "object"
+      },
+      "RecordProposalOut": {
+        "properties": {
+          "academic_year": {
+            "title": "Academic Year",
+            "type": "string"
+          },
+          "ambit": {
+            "title": "Ambit",
+            "type": "string"
+          },
+          "ambit_color": {
+            "title": "Ambit Color",
+            "type": "string"
+          },
+          "assigned_at": {
+            "format": "date",
+            "title": "Assigned At",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "course": {
+            "title": "Course",
+            "type": "string"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_a_la_carta": {
+            "title": "Is A La Carta",
+            "type": "boolean"
+          },
+          "last_session_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Session At"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "ambit",
+          "ambit_color",
+          "is_a_la_carta",
+          "status",
+          "course",
+          "academic_year",
+          "space",
+          "assigned_at",
+          "started_at",
+          "closed_at",
+          "last_session_at",
+          "sessions",
+          "minutes",
+          "hours",
+          "notes"
+        ],
+        "title": "RecordProposalOut",
+        "type": "object"
+      },
+      "RecordSessionOut": {
+        "properties": {
+          "activity": {
+            "title": "Activity",
+            "type": "string"
+          },
+          "ambit": {
+            "title": "Ambit",
+            "type": "string"
+          },
+          "ambit_color": {
+            "title": "Ambit Color",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "teacher": {
+            "title": "Teacher",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "ambit",
+          "ambit_color",
+          "activity",
+          "teacher",
+          "space",
+          "start_time",
+          "end_time",
+          "minutes",
+          "hours",
+          "imported"
+        ],
+        "title": "RecordSessionOut",
+        "type": "object"
+      },
+      "RecordStudentOut": {
+        "properties": {
+          "academic_year": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Academic Year"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "idalu": {
+            "title": "Idalu",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tutor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tutor"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "email",
+          "idalu",
+          "status",
+          "group",
+          "level",
+          "academic_year",
+          "tutor"
+        ],
+        "title": "RecordStudentOut",
+        "type": "object"
+      },
+      "RecordSummaryOut": {
+        "properties": {
+          "attended_sessions": {
+            "title": "Attended Sessions",
+            "type": "integer"
+          },
+          "by_ambit": {
+            "items": {
+              "$ref": "#/components/schemas/AmbitTotalOut"
+            },
+            "title": "By Ambit",
+            "type": "array"
+          },
+          "proposals": {
+            "title": "Proposals",
+            "type": "integer"
+          },
+          "total_hours": {
+            "title": "Total Hours",
+            "type": "number"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_minutes",
+          "total_hours",
+          "attended_sessions",
+          "proposals",
+          "by_ambit"
+        ],
+        "title": "RecordSummaryOut",
         "type": "object"
       },
       "Ref": {
@@ -2006,58 +2975,68 @@
       },
       "RosterEntryOut": {
         "properties": {
-          "assignment_id": {
+          "attended": {
+            "title": "Attended",
+            "type": "boolean"
+          },
+          "booking_id": {
             "format": "uuid",
-            "title": "Assignment Id",
+            "title": "Booking Id",
             "type": "string"
           },
-          "assignment_status": {
-            "title": "Assignment Status",
-            "type": "string"
-          },
-          "can_check_presence": {
-            "title": "Can Check Presence",
+          "can_close": {
+            "title": "Can Close",
             "type": "boolean"
           },
-          "can_mark_attendance": {
-            "title": "Can Mark Attendance",
+          "can_mark": {
+            "title": "Can Mark",
             "type": "boolean"
           },
-          "class_attended": {
-            "title": "Class Attended",
+          "can_remove": {
+            "title": "Can Remove",
             "type": "boolean"
           },
-          "enrollment_id": {
-            "format": "uuid",
-            "title": "Enrollment Id",
-            "type": "string"
-          },
-          "presence_checked": {
-            "title": "Presence Checked",
+          "is_own_group": {
+            "title": "Is Own Group",
             "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "student": {
             "$ref": "#/components/schemas/RosterStudentOut"
           }
         },
         "required": [
-          "enrollment_id",
+          "booking_id",
           "student",
-          "assignment_id",
-          "assignment_status",
-          "class_attended",
-          "presence_checked",
-          "can_mark_attendance",
-          "can_check_presence"
+          "proposal",
+          "attended",
+          "is_own_group",
+          "can_mark",
+          "can_close",
+          "can_remove",
+          "options"
         ],
         "title": "RosterEntryOut",
         "type": "object"
       },
       "RosterOut": {
         "properties": {
-          "activity": {
-            "$ref": "#/components/schemas/AssignmentActivityOut"
-          },
           "date": {
             "format": "date",
             "title": "Date",
@@ -2070,36 +3049,32 @@
             "title": "Entries",
             "type": "array"
           },
-          "session_id": {
+          "is_future": {
+            "title": "Is Future",
+            "type": "boolean"
+          },
+          "slot_id": {
             "format": "uuid",
-            "title": "Session Id",
+            "title": "Slot Id",
             "type": "string"
           },
           "space": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Ref"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/SpaceBrief"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/PersonRef"
           },
           "time_slot": {
             "$ref": "#/components/schemas/TimeSlotRef"
-          },
-          "weekday": {
-            "title": "Weekday",
-            "type": "integer"
           }
         },
         "required": [
-          "session_id",
-          "activity",
-          "weekday",
+          "slot_id",
           "date",
           "time_slot",
           "space",
+          "teacher",
+          "is_future",
           "entries"
         ],
         "title": "RosterOut",
@@ -2107,10 +3082,6 @@
       },
       "RosterStudentOut": {
         "properties": {
-          "email": {
-            "title": "Email",
-            "type": "string"
-          },
           "full_name": {
             "title": "Full Name",
             "type": "string"
@@ -2126,12 +3097,16 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "idalu": {
+            "title": "Idalu",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "full_name",
-          "email",
+          "idalu",
           "groups"
         ],
         "title": "RosterStudentOut",
@@ -2286,112 +3261,6 @@
         "title": "SchoolPatch",
         "type": "object"
       },
-      "SessionOut": {
-        "properties": {
-          "activity_id": {
-            "format": "uuid",
-            "title": "Activity Id",
-            "type": "string"
-          },
-          "enrolled_count": {
-            "title": "Enrolled Count",
-            "type": "integer"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "instructor": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PersonRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "space": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Ref"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "time_slot": {
-            "$ref": "#/components/schemas/TimeSlotRef"
-          },
-          "weekday": {
-            "title": "Weekday",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "activity_id",
-          "weekday",
-          "time_slot",
-          "space",
-          "instructor",
-          "status",
-          "enrolled_count"
-        ],
-        "title": "SessionOut",
-        "type": "object"
-      },
-      "SessionPatch": {
-        "properties": {
-          "instructor_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Instructor Id"
-          },
-          "space_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Space Id"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "enum": [
-                  "OPEN",
-                  "CANCELLED"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
-          }
-        },
-        "title": "SessionPatch",
-        "type": "object"
-      },
       "SetPasswordWithTokenIn": {
         "properties": {
           "new_password": {
@@ -2418,6 +3287,86 @@
           "new_password"
         ],
         "title": "SetPasswordWithTokenIn",
+        "type": "object"
+      },
+      "SpaceAccessIn": {
+        "properties": {
+          "space_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Space Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "space_ids"
+        ],
+        "title": "SpaceAccessIn",
+        "type": "object"
+      },
+      "SpaceAccessOut": {
+        "properties": {
+          "spaces": {
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            },
+            "title": "Spaces",
+            "type": "array"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "student_id",
+          "spaces"
+        ],
+        "title": "SpaceAccessOut",
+        "type": "object"
+      },
+      "SpaceBrief": {
+        "properties": {
+          "ambit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AmbitRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "capacity",
+          "location",
+          "ambit"
+        ],
+        "title": "SpaceBrief",
         "type": "object"
       },
       "SpaceIdsIn": {
@@ -2679,15 +3628,31 @@
             "title": "Id",
             "type": "string"
           },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "tutor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "name",
-          "academic_year_id"
+          "level",
+          "academic_year_id",
+          "tutor"
         ],
         "title": "StudentGroupOut",
         "type": "object"
@@ -2733,6 +3698,10 @@
             "title": "Id",
             "type": "string"
           },
+          "idalu": {
+            "title": "Idalu",
+            "type": "string"
+          },
           "is_tutee": {
             "title": "Is Tutee",
             "type": "boolean"
@@ -2746,6 +3715,7 @@
           "id",
           "full_name",
           "email",
+          "idalu",
           "status",
           "groups",
           "is_tutee"
@@ -2753,61 +3723,78 @@
         "title": "StudentOut",
         "type": "object"
       },
-      "StudentPlacementOut": {
+      "StudentPatch": {
         "properties": {
-          "activity": {
-            "$ref": "#/components/schemas/AssignmentActivityOut"
-          },
-          "assignment_id": {
-            "format": "uuid",
-            "title": "Assignment Id",
-            "type": "string"
-          },
-          "attended": {
-            "title": "Attended",
-            "type": "boolean"
-          },
-          "date": {
-            "format": "date",
-            "title": "Date",
-            "type": "string"
-          },
-          "enrollment_id": {
-            "format": "uuid",
-            "title": "Enrollment Id",
-            "type": "string"
-          },
-          "space": {
+          "active": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Ref"
+                "type": "boolean"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Active"
           },
-          "time_slot_id": {
-            "format": "uuid",
-            "title": "Time Slot Id",
-            "type": "string"
+          "full_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
           },
-          "weekday": {
-            "title": "Weekday",
-            "type": "integer"
+          "idalu": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idalu"
+          }
+        },
+        "title": "StudentPatch",
+        "type": "object"
+      },
+      "StudentRecordOut": {
+        "properties": {
+          "by_course": {
+            "items": {
+              "$ref": "#/components/schemas/RecordCourseOut"
+            },
+            "title": "By Course",
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordSessionOut"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "student": {
+            "$ref": "#/components/schemas/RecordStudentOut"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RecordSummaryOut"
           }
         },
         "required": [
-          "enrollment_id",
-          "assignment_id",
-          "weekday",
-          "date",
-          "time_slot_id",
-          "activity",
-          "space",
-          "attended"
+          "student",
+          "summary",
+          "by_course",
+          "records"
         ],
-        "title": "StudentPlacementOut",
+        "title": "StudentRecordOut",
         "type": "object"
       },
       "StudentRef": {
@@ -2824,68 +3811,37 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "idalu": {
+            "title": "Idalu",
+            "type": "string"
+          },
+          "joined_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined On"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "full_name",
-          "email"
+          "email",
+          "idalu",
+          "status",
+          "joined_on"
         ],
         "title": "StudentRef",
-        "type": "object"
-      },
-      "StudentScheduleOut": {
-        "properties": {
-          "assignments": {
-            "items": {
-              "$ref": "#/components/schemas/AssignmentOut"
-            },
-            "title": "Assignments",
-            "type": "array"
-          },
-          "days": {
-            "items": {
-              "$ref": "#/components/schemas/WeekDayOut"
-            },
-            "title": "Days",
-            "type": "array"
-          },
-          "occupancy": {
-            "items": {
-              "$ref": "#/components/schemas/OccupancyOut"
-            },
-            "title": "Occupancy",
-            "type": "array"
-          },
-          "placements": {
-            "items": {
-              "$ref": "#/components/schemas/StudentPlacementOut"
-            },
-            "title": "Placements",
-            "type": "array"
-          },
-          "time_slots": {
-            "items": {
-              "$ref": "#/components/schemas/TimeSlotRef"
-            },
-            "title": "Time Slots",
-            "type": "array"
-          },
-          "week_start": {
-            "format": "date",
-            "title": "Week Start",
-            "type": "string"
-          }
-        },
-        "required": [
-          "week_start",
-          "days",
-          "time_slots",
-          "placements",
-          "assignments",
-          "occupancy"
-        ],
-        "title": "StudentScheduleOut",
         "type": "object"
       },
       "StudentWithoutAssignmentOut": {
@@ -3277,6 +4233,10 @@
             "title": "Id",
             "type": "string"
           },
+          "idalu": {
+            "title": "Idalu",
+            "type": "string"
+          },
           "last_login": {
             "anyOf": [
               {
@@ -3312,6 +4272,7 @@
           "id",
           "email",
           "full_name",
+          "idalu",
           "status",
           "roles",
           "groups",
@@ -3370,6 +4331,12 @@
               }
             ],
             "title": "Group Id"
+          },
+          "idalu": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Idalu",
+            "type": "string"
           },
           "role_ids": {
             "items": {
@@ -3431,6 +4398,10 @@
             "title": "Id",
             "type": "string"
           },
+          "idalu": {
+            "title": "Idalu",
+            "type": "string"
+          },
           "last_login": {
             "anyOf": [
               {
@@ -3459,6 +4430,7 @@
           "id",
           "email",
           "full_name",
+          "idalu",
           "status",
           "roles",
           "groups",
@@ -3493,17 +4465,88 @@
               }
             ],
             "title": "Full Name"
+          },
+          "idalu": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idalu"
           }
         },
         "title": "UserPatch",
         "type": "object"
       },
-      "WeekDayOut": {
+      "WeeklySlotIn": {
         "properties": {
-          "date": {
-            "format": "date",
-            "title": "Date",
+          "academic_year_id": {
+            "format": "uuid",
+            "title": "Academic Year Id",
             "type": "string"
+          },
+          "space_id": {
+            "format": "uuid",
+            "title": "Space Id",
+            "type": "string"
+          },
+          "teacher_id": {
+            "format": "uuid",
+            "title": "Teacher Id",
+            "type": "string"
+          },
+          "time_slot_id": {
+            "format": "uuid",
+            "title": "Time Slot Id",
+            "type": "string"
+          },
+          "weekday": {
+            "maximum": 6,
+            "minimum": 0,
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "academic_year_id",
+          "weekday",
+          "time_slot_id",
+          "space_id",
+          "teacher_id"
+        ],
+        "title": "WeeklySlotIn",
+        "type": "object"
+      },
+      "WeeklySlotOut": {
+        "properties": {
+          "academic_year": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "booking_count": {
+            "title": "Booking Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "space": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "time_slot": {
+            "$ref": "#/components/schemas/TimeSlotRef"
           },
           "weekday": {
             "title": "Weekday",
@@ -3511,10 +4554,57 @@
           }
         },
         "required": [
+          "id",
+          "academic_year",
           "weekday",
-          "date"
+          "time_slot",
+          "space",
+          "teacher",
+          "is_active",
+          "booking_count"
         ],
-        "title": "WeekDayOut",
+        "title": "WeeklySlotOut",
+        "type": "object"
+      },
+      "WeeklySlotPatch": {
+        "properties": {
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "space_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Id"
+          },
+          "teacher_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacher Id"
+          }
+        },
+        "title": "WeeklySlotPatch",
         "type": "object"
       }
     },
@@ -4071,6 +5161,124 @@
         ]
       }
     },
+    "/api/v1/academic-years/{year_id}/promote": {
+      "post": {
+        "operationId": "ipa_academics_api_promote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Year Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromotionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Promote",
+        "tags": [
+          "academics"
+        ]
+      }
+    },
     "/api/v1/academic-years/{year_id}/terms": {
       "get": {
         "operationId": "ipa_academics_api_list_terms",
@@ -4377,6 +5585,16 @@
             "schema": {
               "default": false,
               "title": "Mine",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assignable",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Assignable",
               "type": "boolean"
             }
           },
@@ -4929,9 +6147,9 @@
         ]
       }
     },
-    "/api/v1/activities/{activity_id}/archive": {
+    "/api/v1/activities/{activity_id}/status": {
       "post": {
-        "operationId": "ipa_activities_api_archive_activity",
+        "operationId": "ipa_activities_api_change_status",
         "parameters": [
           {
             "in": "path",
@@ -4944,6 +6162,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -5031,227 +6259,7 @@
             "SessionPrincipalAuth": []
           }
         ],
-        "summary": "Archive Activity",
-        "tags": [
-          "activities"
-        ]
-      }
-    },
-    "/api/v1/activities/{activity_id}/publish": {
-      "post": {
-        "operationId": "ipa_activities_api_publish_activity",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "activity_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Activity Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ActivityOut"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          }
-        },
-        "security": [
-          {
-            "SessionPrincipalAuth": []
-          }
-        ],
-        "summary": "Publish Activity",
-        "tags": [
-          "activities"
-        ]
-      }
-    },
-    "/api/v1/activities/{activity_id}/sessions": {
-      "get": {
-        "operationId": "ipa_activities_api_list_sessions",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "activity_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Activity Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SessionOut"
-                  },
-                  "title": "Response",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          }
-        },
-        "security": [
-          {
-            "SessionPrincipalAuth": []
-          }
-        ],
-        "summary": "List Sessions",
+        "summary": "Change Status",
         "tags": [
           "activities"
         ]
@@ -6038,114 +7046,6 @@
           }
         ],
         "summary": "Update Notes",
-        "tags": [
-          "assignments"
-        ]
-      }
-    },
-    "/api/v1/assignments/{assignment_id}/start": {
-      "post": {
-        "operationId": "ipa_assignments_api_start_assignment",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "assignment_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Assignment Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssignmentOut"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          }
-        },
-        "security": [
-          {
-            "SessionPrincipalAuth": []
-          }
-        ],
-        "summary": "Start Assignment",
         "tags": [
           "assignments"
         ]
@@ -7393,15 +8293,15 @@
         ]
       }
     },
-    "/api/v1/enrollments": {
+    "/api/v1/bookings": {
       "post": {
-        "operationId": "ipa_assignments_api_place",
+        "operationId": "ipa_scheduling_api_create_booking",
         "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlacementIn"
+                "$ref": "#/components/schemas/BookingIn"
               }
             }
           },
@@ -7412,7 +8312,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EnrollmentOut"
+                  "$ref": "#/components/schemas/BookingOut"
                 }
               }
             },
@@ -7494,23 +8394,23 @@
             "SessionPrincipalAuth": []
           }
         ],
-        "summary": "Place",
+        "summary": "Create Booking",
         "tags": [
-          "enrollments"
+          "bookings"
         ]
       }
     },
-    "/api/v1/enrollments/{enrollment_id}": {
+    "/api/v1/bookings/{booking_id}": {
       "delete": {
-        "operationId": "ipa_assignments_api_remove",
+        "operationId": "ipa_scheduling_api_cancel_booking",
         "parameters": [
           {
             "in": "path",
-            "name": "enrollment_id",
+            "name": "booking_id",
             "required": true,
             "schema": {
               "format": "uuid",
-              "title": "Enrollment Id",
+              "title": "Booking Id",
               "type": "string"
             }
           }
@@ -7602,33 +8502,139 @@
             "SessionPrincipalAuth": []
           }
         ],
-        "summary": "Remove",
+        "summary": "Cancel Booking",
         "tags": [
-          "enrollments"
+          "bookings"
         ]
-      }
-    },
-    "/api/v1/enrollments/{enrollment_id}/attendance/{date}": {
-      "put": {
-        "operationId": "ipa_assignments_api_set_attendance",
+      },
+      "patch": {
+        "operationId": "ipa_scheduling_api_set_proposal",
         "parameters": [
           {
             "in": "path",
-            "name": "enrollment_id",
+            "name": "booking_id",
             "required": true,
             "schema": {
               "format": "uuid",
-              "title": "Enrollment Id",
+              "title": "Booking Id",
               "type": "string"
             }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingProposalIn"
+              }
+            }
           },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Set Proposal",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{booking_id}/attendance": {
+      "put": {
+        "operationId": "ipa_scheduling_api_set_attendance",
+        "parameters": [
           {
             "in": "path",
-            "name": "date",
+            "name": "booking_id",
             "required": true,
             "schema": {
-              "format": "date",
-              "title": "Date",
+              "format": "uuid",
+              "title": "Booking Id",
               "type": "string"
             }
           }
@@ -7648,7 +8654,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OkOut"
+                  "$ref": "#/components/schemas/BookingOut"
                 }
               }
             },
@@ -7732,135 +8738,7 @@
         ],
         "summary": "Set Attendance",
         "tags": [
-          "enrollments"
-        ]
-      }
-    },
-    "/api/v1/enrollments/{enrollment_id}/presence/{date}": {
-      "put": {
-        "operationId": "ipa_assignments_api_set_presence",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "enrollment_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Enrollment Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "date",
-            "required": true,
-            "schema": {
-              "format": "date",
-              "title": "Date",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AttendanceIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OkOut"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          }
-        },
-        "security": [
-          {
-            "SessionPrincipalAuth": []
-          }
-        ],
-        "summary": "Set Presence",
-        "tags": [
-          "enrollments"
+          "bookings"
         ]
       }
     },
@@ -9191,6 +10069,454 @@
         ]
       }
     },
+    "/api/v1/records/export.csv": {
+      "get": {
+        "operationId": "ipa_reports_api_export_all_records",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "group_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group Id"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Export All Records",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/v1/records/import": {
+      "post": {
+        "operationId": "ipa_reports_api_import_records",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "dry_run": {
+                    "default": true,
+                    "title": "Dry Run",
+                    "type": "boolean"
+                  },
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  },
+                  "send_invitations": {
+                    "default": false,
+                    "title": "Send Invitations",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "title": "MultiPartBodyParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordImportOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Import Records",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/v1/records/students/{student_id}": {
+      "get": {
+        "operationId": "ipa_reports_api_student_record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentRecordOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Student Record",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/v1/records/students/{student_id}/export": {
+      "get": {
+        "operationId": "ipa_reports_api_export_student_record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": true,
+            "schema": {
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Export Student Record",
+        "tags": [
+          "records"
+        ]
+      }
+    },
     "/api/v1/reports/assignments.csv": {
       "get": {
         "operationId": "ipa_reports_api_export_assignments",
@@ -9428,7 +10754,7 @@
     },
     "/api/v1/reports/students-without-active-assignment": {
       "get": {
-        "description": "Students with no ASSIGNED/IN_PROGRESS assignment (reference: \"without IPA\").",
+        "description": "Students with no proposal in progress (reference: \"alumnes sense IPA\").",
         "operationId": "ipa_reports_api_students_without_active_assignment",
         "parameters": [
           {
@@ -10074,354 +11400,6 @@
         "summary": "Update Role",
         "tags": [
           "roles"
-        ]
-      }
-    },
-    "/api/v1/schedule/board": {
-      "get": {
-        "operationId": "ipa_assignments_api_board",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "week",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "format": "date",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Week"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BoardOut"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          }
-        },
-        "security": [
-          {
-            "SessionPrincipalAuth": []
-          }
-        ],
-        "summary": "Board",
-        "tags": [
-          "schedule"
-        ]
-      }
-    },
-    "/api/v1/schedule/me": {
-      "get": {
-        "operationId": "ipa_assignments_api_my_schedule",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "week",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "format": "date",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Week"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StudentScheduleOut"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          }
-        },
-        "security": [
-          {
-            "SessionPrincipalAuth": []
-          }
-        ],
-        "summary": "My Schedule",
-        "tags": [
-          "schedule"
-        ]
-      }
-    },
-    "/api/v1/schedule/sessions/{session_id}/roster": {
-      "get": {
-        "operationId": "ipa_assignments_api_roster",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "session_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Session Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "date",
-            "required": true,
-            "schema": {
-              "format": "date",
-              "title": "Date",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RosterOut"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          }
-        },
-        "security": [
-          {
-            "SessionPrincipalAuth": []
-          }
-        ],
-        "summary": "Roster",
-        "tags": [
-          "schedule"
         ]
       }
     },
@@ -11487,17 +12465,17 @@
         ]
       }
     },
-    "/api/v1/sessions/{session_id}": {
-      "delete": {
-        "operationId": "ipa_activities_api_delete_session",
+    "/api/v1/space-access/{student_id}": {
+      "get": {
+        "operationId": "ipa_scheduling_api_get_space_access",
         "parameters": [
           {
             "in": "path",
-            "name": "session_id",
+            "name": "student_id",
             "required": true,
             "schema": {
               "format": "uuid",
-              "title": "Session Id",
+              "title": "Student Id",
               "type": "string"
             }
           }
@@ -11507,7 +12485,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OkOut"
+                  "$ref": "#/components/schemas/SpaceAccessOut"
                 }
               }
             },
@@ -11589,21 +12567,21 @@
             "SessionPrincipalAuth": []
           }
         ],
-        "summary": "Delete Session",
+        "summary": "Get Space Access",
         "tags": [
-          "sessions"
+          "timetable"
         ]
       },
-      "patch": {
-        "operationId": "ipa_activities_api_update_session",
+      "put": {
+        "operationId": "ipa_scheduling_api_set_space_access",
         "parameters": [
           {
             "in": "path",
-            "name": "session_id",
+            "name": "student_id",
             "required": true,
             "schema": {
               "format": "uuid",
-              "title": "Session Id",
+              "title": "Student Id",
               "type": "string"
             }
           }
@@ -11612,7 +12590,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SessionPatch"
+                "$ref": "#/components/schemas/SpaceAccessIn"
               }
             }
           },
@@ -11623,7 +12601,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionOut"
+                  "$ref": "#/components/schemas/SpaceAccessOut"
                 }
               }
             },
@@ -11705,9 +12683,9 @@
             "SessionPrincipalAuth": []
           }
         ],
-        "summary": "Update Session",
+        "summary": "Set Space Access",
         "tags": [
-          "sessions"
+          "timetable"
         ]
       }
     },
@@ -12323,6 +13301,124 @@
         ]
       }
     },
+    "/api/v1/students/{student_id}": {
+      "patch": {
+        "operationId": "ipa_academics_api_update_student",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Update Student",
+        "tags": [
+          "academics"
+        ]
+      }
+    },
     "/api/v1/terms/{term_id}": {
       "delete": {
         "operationId": "ipa_academics_api_delete_term",
@@ -12544,6 +13640,1460 @@
         "summary": "Update Term",
         "tags": [
           "academics"
+        ]
+      }
+    },
+    "/api/v1/timetable/calendar": {
+      "get": {
+        "operationId": "ipa_scheduling_api_calendar",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Calendar",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/closures": {
+      "get": {
+        "operationId": "ipa_scheduling_api_list_closures",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClosureOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "List Closures",
+        "tags": [
+          "timetable"
+        ]
+      },
+      "post": {
+        "operationId": "ipa_scheduling_api_create_closure",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosureIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Create Closure",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/closures/{closure_id}": {
+      "delete": {
+        "operationId": "ipa_scheduling_api_delete_closure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "closure_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Closure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Delete Closure",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/occurrences/{slot_id}/{date}": {
+      "get": {
+        "operationId": "ipa_scheduling_api_roster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Slot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Roster",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/overrides": {
+      "get": {
+        "operationId": "ipa_scheduling_api_list_overrides",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OverrideOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "List Overrides",
+        "tags": [
+          "timetable"
+        ]
+      },
+      "put": {
+        "operationId": "ipa_scheduling_api_set_override",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverrideOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Set Override",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/overrides/{override_id}": {
+      "delete": {
+        "operationId": "ipa_scheduling_api_delete_override",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "override_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Override Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Delete Override",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/slots": {
+      "get": {
+        "operationId": "ipa_scheduling_api_list_slots",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academic_year_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Academic Year Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WeeklySlotOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "List Slots",
+        "tags": [
+          "timetable"
+        ]
+      },
+      "post": {
+        "operationId": "ipa_scheduling_api_create_slot",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklySlotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklySlotOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Create Slot",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/slots/generate": {
+      "post": {
+        "operationId": "ipa_scheduling_api_generate_slots",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSlotsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateSlotsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Generate Slots",
+        "tags": [
+          "timetable"
+        ]
+      }
+    },
+    "/api/v1/timetable/slots/{slot_id}": {
+      "delete": {
+        "operationId": "ipa_scheduling_api_delete_slot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Slot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Delete Slot",
+        "tags": [
+          "timetable"
+        ]
+      },
+      "patch": {
+        "operationId": "ipa_scheduling_api_update_slot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Slot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklySlotPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklySlotOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionPrincipalAuth": []
+          }
+        ],
+        "summary": "Update Slot",
+        "tags": [
+          "timetable"
         ]
       }
     },

@@ -20,13 +20,14 @@ from django.utils import timezone
 from ipa.academics.models import AcademicYear, Group, GroupMembership, Term
 from ipa.accounts.models import Role, User, UserRole
 from ipa.activities.models import Activity
-from ipa.activities.services import ensure_sessions
-from ipa.assignments.models import Assignment, AssignmentEvent, Enrollment
+from ipa.activities.services import ensure_a_la_carta
+from ipa.assignments.models import Assignment, AssignmentEvent
 from ipa.core.middleware import SESSION_AUTH_AT_KEY, SESSION_SCHOOL_KEY
 from ipa.core.owner import owner_mode
 from ipa.core.permissions import RoleTemplate
 from ipa.core.tenancy import school_context
 from ipa.notifications.models import Notification
+from ipa.scheduling.models import Booking, WeeklySlot
 from ipa.schools.models import Ambit, School, TimeSlot
 from ipa.schools.services import create_school
 from ipa.spaces.models import Space, SpaceTeacher
@@ -52,12 +53,15 @@ class SchoolWorld:
     ambit: Ambit
     space: Space
     other_space: Space
+    weekly_slot: WeeklySlot  # Monday, `space`, taught by `teacher`
+    other_weekly_slot: WeeklySlot  # Monday, `other_space`, taught by `other_teacher`
     activity: Activity
     other_activity: Activity
     draft: Activity
+    a_la_carta: Activity
     assignment: Assignment
     other_assignment: Assignment
-    enrollment: Enrollment
+    booking: Booking  # `student` in `weekly_slot` last Monday, with `assignment`
     notification: Notification
     roles: dict[str, Role] = field(default_factory=dict)
 
@@ -105,8 +109,8 @@ def build_world(slug: str) -> SchoolWorld:
             start_date=today - dt.timedelta(days=60),
             end_date=today + dt.timedelta(days=30),
         )
-        group = Group.objects.create(academic_year=year, name="1r A", tutor=tutor)
-        other_group = Group.objects.create(academic_year=year, name="1r B")
+        group = Group.objects.create(academic_year=year, name="1r A", level="1r ESO", tutor=tutor)
+        other_group = Group.objects.create(academic_year=year, name="1r B", level="1r ESO")
         GroupMembership.objects.create(group=group, student=student)
         GroupMembership.objects.create(group=group, student=other_student)
         GroupMembership.objects.create(group=other_group, student=outsider)
@@ -118,19 +122,24 @@ def build_world(slug: str) -> SchoolWorld:
         other_space = Space.objects.create(name="Biblioteca", ambit=ambit, capacity=20)
         SpaceTeacher.objects.create(space=space, teacher=teacher)
         SpaceTeacher.objects.create(space=other_space, teacher=other_teacher)
+        weekly_slot = WeeklySlot.objects.create(
+            academic_year=year, weekday=0, time_slot=slot, space=space, teacher=teacher
+        )
+        other_weekly_slot = WeeklySlot.objects.create(
+            academic_year=year, weekday=0, time_slot=slot, space=other_space, teacher=other_teacher
+        )
 
         def published(title: str, where: Space, owner: User) -> Activity:
-            activity = Activity.objects.create(
+            return Activity.objects.create(
                 title=title,
                 ambit=ambit,
                 academic_year=year,
                 space=where,
                 created_by=owner,
-                status=Activity.Status.PUBLISHED,
-                published_at=timezone.now(),
+                status=Activity.Status.IN_PROGRESS,
+                proposed_at=timezone.now(),
+                started_at=timezone.now(),
             )
-            ensure_sessions(activity, school)
-            return activity
 
         activity = published("Robòtica", space, teacher)
         other_activity = published("Club de lectura", other_space, other_teacher)
@@ -141,20 +150,21 @@ def build_world(slug: str) -> SchoolWorld:
             student=student, activity=activity, assigned_by=tutor, notes="Observació interna"
         )
         AssignmentEvent.objects.create(
-            assignment=assignment, to_status="ASSIGNED", actor=tutor, reason="CREATED"
+            assignment=assignment, to_status="IN_PROGRESS", actor=tutor, reason="CREATED"
+        )
+        a_la_carta = next(
+            a for a in ensure_a_la_carta(year, created_by=admin) if a.ambit_id == ambit.id
         )
         other_assignment = Assignment.objects.create(
             student=outsider, activity=other_activity, assigned_by=admin
         )
-        session = activity.sessions.get(weekday=0, time_slot=slot)
-        enrollment = Enrollment.objects.create(
-            assignment=assignment,
-            session=session,
+        booking = Booking.objects.create(
             student=student,
-            activity=activity,
-            weekday=0,
+            slot=weekly_slot,
             time_slot=slot,
-            enrolled_by=student,
+            date=last_monday(),
+            assignment=assignment,
+            booked_by=student,
         )
         notification = Notification.objects.create(
             user=student, type="ASSIGNMENT_CREATED", params={"activity_title": "Robòtica"}
@@ -176,12 +186,15 @@ def build_world(slug: str) -> SchoolWorld:
         ambit=ambit,
         space=space,
         other_space=other_space,
+        weekly_slot=weekly_slot,
+        other_weekly_slot=other_weekly_slot,
         activity=activity,
         other_activity=other_activity,
         draft=draft,
+        a_la_carta=a_la_carta,
         assignment=assignment,
         other_assignment=other_assignment,
-        enrollment=enrollment,
+        booking=booking,
         notification=notification,
         roles=roles,
     )
@@ -244,3 +257,8 @@ def as_user() -> Any:
 def last_monday() -> dt.date:
     today = timezone.localdate()
     return today - dt.timedelta(days=today.weekday() + 7)
+
+
+def next_monday() -> dt.date:
+    today = timezone.localdate()
+    return today + dt.timedelta(days=7 - today.weekday())

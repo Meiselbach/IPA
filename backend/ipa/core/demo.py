@@ -10,17 +10,20 @@ from __future__ import annotations
 import datetime as dt
 import random
 from dataclasses import dataclass, field
+from typing import Any
 
 from django.utils import timezone
 
 from ipa.academics.models import AcademicYear, Group, GroupMembership, Term
 from ipa.accounts.models import Role, User, UserRole
 from ipa.activities.models import Activity
-from ipa.activities.services import ensure_sessions
-from ipa.assignments.models import Assignment, AssignmentEvent, Attendance, Enrollment
+from ipa.activities.services import ensure_a_la_carta
+from ipa.assignments.models import Assignment, AssignmentEvent
 from ipa.core.permissions import RoleTemplate
 from ipa.core.tenancy import school_context
-from ipa.schools.models import Ambit, School, TimeSlot
+from ipa.scheduling.models import Booking, SlotOverride, SpaceClosure, WeeklySlot, slot_minutes
+from ipa.scheduling.services import generate_default_slots
+from ipa.schools.models import Ambit, School
 from ipa.schools.services import create_school
 from ipa.spaces.models import Space, SpaceTeacher
 
@@ -102,7 +105,7 @@ ACTIVITIES = [
     ("Periodisme escolar", "Biblioteca"),
     ("Programació de videojocs", "Taller de tecnologia"),
 ]
-GROUPS = ["1r A", "1r B", "2n A", "2n B"]
+GROUPS = [("1r A", "1r ESO"), ("1r B", "1r ESO"), ("2n A", "2n ESO"), ("2n B", "2n ESO")]
 
 
 @dataclass
@@ -214,89 +217,165 @@ def build_demo_school(slug: str, name: str, *, seed: int, password: str) -> Demo
             demo.teachers.append(teacher)
             if index < 4:
                 demo.tutors.append(teacher)
-        space_list = list(spaces.values())
-        for index, space in enumerate(space_list):
+        for index, space in enumerate(spaces.values()):
             SpaceTeacher.objects.create(space=space, teacher=demo.teachers[index % 6])
 
         groups = [
-            Group.objects.create(academic_year=year, name=g, tutor=demo.tutors[i])
-            for i, g in enumerate(GROUPS)
+            Group.objects.create(academic_year=year, name=g, level=level, tutor=demo.tutors[i])
+            for i, (g, level) in enumerate(GROUPS)
         ]
-        for group in groups:
-            for _ in range(6):
+        for g_index, group in enumerate(groups):
+            for s_index in range(6):
                 full, email = _person(rng, used, domain)
                 student = _user(email, full, password, [roles[RoleTemplate.STUDENT]])
-                GroupMembership.objects.create(group=group, student=student)
+                # Synthetic IDALU-like identifier (not a real one: it starts with 99).
+                student.idalu = f"99{seed:03d}{g_index}{s_index:04d}"
+                student.save(update_fields=["idalu"])
+                GroupMembership.objects.create(group=group, student=student, joined_on=start)
                 demo.students.append(student)
 
-        slot = TimeSlot.objects.first()
-        assert slot is not None  # noqa: S101 - created by create_school
         activities = []
         for index, (title, space_name) in enumerate(ACTIVITIES):
             owner = demo.teachers[index % len(demo.teachers)]
-            space_ambit = spaces[space_name].ambit
-            assert space_ambit is not None  # noqa: S101 - every demo space has an àmbit
-            activity = Activity.objects.create(
-                title=title,
-                description=f"Proposta IPA de demostració: {title.lower()}.",
-                ambit=space_ambit,
-                academic_year=year,
-                space=spaces[space_name],
-                created_by=owner,
-                status=Activity.Status.PUBLISHED,
-                published_at=timezone.now(),
+            space = spaces[space_name]
+            assert space.ambit is not None  # noqa: S101 - every demo space has an àmbit
+            activities.append(
+                Activity.objects.create(
+                    title=title,
+                    description=f"Proposta IPA de demostració: {title.lower()}.",
+                    ambit=space.ambit,
+                    academic_year=year,
+                    space=space,
+                    created_by=owner,
+                    status=Activity.Status.IN_PROGRESS,
+                    proposed_at=timezone.now(),
+                    started_at=timezone.now(),
+                )
             )
-            ensure_sessions(activity, school)
-            activities.append(activity)
-
-        monday = today - dt.timedelta(days=today.weekday())
-        for s_index, student in enumerate(demo.students):
-            chosen = rng.sample(activities, 3)
-            for a_index, activity in enumerate(chosen):
-                tutor = demo.tutors[s_index // 6]
-                assignment = Assignment.objects.create(
-                    student=student,
-                    activity=activity,
-                    assigned_by=tutor,
-                    assigned_at=timezone.now() - dt.timedelta(days=30 - a_index),
-                )
-                AssignmentEvent.objects.create(
-                    assignment=assignment, to_status="ASSIGNED", actor=tutor, reason="CREATED"
-                )
-                if a_index == 2 and s_index % 3 == 0:
-                    assignment.status = Assignment.Status.COMPLETED
-                    assignment.started_at = timezone.now() - dt.timedelta(days=25)
-                    assignment.closed_at = timezone.now() - dt.timedelta(days=5)
-                    assignment.save()
-                    continue
-                if a_index < 2:
-                    weekday = (s_index + a_index * 2) % 5
-                    session = activity.sessions.get(weekday=weekday, time_slot=slot)
-                    enrollment = Enrollment.objects.create(
-                        assignment=assignment,
-                        session=session,
-                        student=student,
-                        activity=activity,
-                        weekday=weekday,
-                        time_slot=slot,
-                        enrolled_by=student,
-                    )
-                    if a_index == 0:
-                        past = monday - dt.timedelta(days=7) + dt.timedelta(days=weekday)
-                        Attendance.objects.create(
-                            enrollment=enrollment,
-                            date=past,
-                            kind=Attendance.Kind.CLASS,
-                            recorded_by=activity.created_by,
-                        )
-                        assignment.status = Assignment.Status.IN_PROGRESS
-                        assignment.started_at = timezone.now() - dt.timedelta(days=7)
-                        assignment.save()
-                        AssignmentEvent.objects.create(
-                            assignment=assignment,
-                            from_status="ASSIGNED",
-                            to_status="IN_PROGRESS",
-                            actor=activity.created_by,
-                            reason="ATTENDANCE",
-                        )
+        # One presented and one draft proposal, to try the teacher workflow.
+        lab = spaces["Laboratori"]
+        library = spaces["Biblioteca"]
+        assert lab.ambit is not None  # noqa: S101
+        assert library.ambit is not None  # noqa: S101
+        Activity.objects.create(
+            title="Hort escolar",
+            ambit=lab.ambit,
+            academic_year=year,
+            space=lab,
+            created_by=demo.teachers[2],
+            status=Activity.Status.PROPOSED,
+            proposed_at=timezone.now(),
+        )
+        Activity.objects.create(
+            title="Ràdio de l’institut",
+            ambit=library.ambit,
+            academic_year=year,
+            created_by=demo.teachers[1],
+        )
+        ensure_a_la_carta(year, created_by=admin)
+        generate_default_slots(year, school=school, actor=admin)
+        _demo_bookings(demo, rng, year=year, activities=activities, today=today)
     return demo
+
+
+def _demo_bookings(
+    demo: DemoSchool,
+    rng: random.Random,
+    *,
+    year: AcademicYear,
+    activities: list[Activity],
+    today: dt.date,
+) -> None:
+    """Attended sessions in the past two weeks, open bookings next week, one closure and one
+    substitution (so every screen has something to show)."""
+    monday = today - dt.timedelta(days=today.weekday())
+    next_monday = monday + dt.timedelta(days=7)
+    slots: dict[tuple[int, Any], WeeklySlot] = {
+        (s.weekday, s.space_id): s
+        for s in WeeklySlot.objects.filter(academic_year=year).select_related("time_slot")
+    }
+    weekdays = sorted({w for w, _ in slots})
+    for s_index, student in enumerate(demo.students):
+        chosen = rng.sample(activities, 2)
+        for a_index, activity in enumerate(chosen):
+            assignment = Assignment.objects.create(
+                student=student,
+                activity=activity,
+                assigned_by=activity.created_by,
+                assigned_at=timezone.now() - dt.timedelta(days=20 - a_index),
+            )
+            AssignmentEvent.objects.create(
+                assignment=assignment,
+                to_status=Assignment.Status.IN_PROGRESS,
+                actor=activity.created_by,
+                reason=AssignmentEvent.Reason.CREATED,
+            )
+            weekday = weekdays[(s_index + a_index) % len(weekdays)]
+            slot = slots.get((weekday, activity.space_id))
+            if slot is None:
+                continue
+            for weeks_ago in (2, 1):
+                date = monday - dt.timedelta(days=7 * weeks_ago) + dt.timedelta(days=weekday)
+                if not (year.start_date <= date < today):
+                    continue
+                when = timezone.make_aware(dt.datetime.combine(date, slot.time_slot.end_time))
+                Booking.objects.create(
+                    student=student,
+                    slot=slot,
+                    time_slot=slot.time_slot,
+                    date=date,
+                    assignment=assignment,
+                    booked_by=student,
+                    attended_at=when,
+                    attendance_by=slot.teacher,
+                    minutes=slot_minutes(slot.time_slot.start_time, slot.time_slot.end_time),
+                )
+                assignment.started_at = assignment.started_at or when
+            if a_index == 1 and s_index % 4 == 0 and assignment.started_at:
+                assignment.status = Assignment.Status.COMPLETED
+                assignment.closed_at = timezone.now() - dt.timedelta(days=1)
+                assignment.closed_by = activity.created_by
+            assignment.save()
+        # Next week: one booking with the open proposal, one still to decide.
+        first = chosen[0]
+        weekday = weekdays[s_index % len(weekdays)]
+        slot = slots.get((weekday, first.space_id))
+        if slot is not None:
+            Booking.objects.create(
+                student=student,
+                slot=slot,
+                time_slot=slot.time_slot,
+                date=next_monday + dt.timedelta(days=weekday),
+                assignment=Assignment.objects.get(student=student, activity=first),
+                booked_by=student,
+            )
+        if s_index % 3 == 0:
+            other_day = weekdays[(s_index + 1) % len(weekdays)]
+            if other_day != weekday or slot is None:
+                options = [s for (w, _), s in slots.items() if w == other_day]
+                pending = options[s_index % len(options)]
+                Booking.objects.create(
+                    student=student,
+                    slot=pending,
+                    time_slot=pending.time_slot,
+                    date=next_monday + dt.timedelta(days=other_day),
+                    booked_by=student,
+                )
+    ordered = sorted(slots.values(), key=lambda s: (s.weekday, s.space.position))
+    if len(ordered) > 2:
+        closed = ordered[-1]
+        SpaceClosure.objects.create(
+            space_id=closed.space_id,
+            date=monday + dt.timedelta(days=14 + closed.weekday),
+            time_slot=closed.time_slot,
+            reason="Manteniment programat",
+            created_by=demo.admin,
+        )
+        substituted = ordered[0]
+        SlotOverride.objects.create(
+            slot=substituted,
+            date=next_monday + dt.timedelta(days=substituted.weekday),
+            substitute=demo.teachers[-1],
+            reason="Substitució de demostració",
+            created_by=demo.admin,
+        )

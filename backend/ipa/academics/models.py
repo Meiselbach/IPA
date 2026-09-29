@@ -60,6 +60,8 @@ class Term(SchoolScopedModel):
 class Group(SchoolScopedModel):
     academic_year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT, related_name="groups")
     name = models.CharField(max_length=60)
+    # Course level ("1r ESO" … "4t ESO"): drives promotion and groups the student record.
+    level = models.CharField(max_length=20, blank=True, default="")
     tutor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -84,6 +86,9 @@ class GroupMembership(SchoolScopedModel):
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="group_memberships"
     )
+    joined_on = models.DateField(null=True, blank=True)
+    # Set when the student leaves the group (moved, withdrawn or promoted); history is kept.
+    left_on = models.DateField(null=True, blank=True)
 
     class Meta:
         db_table = "ipa_group_membership"

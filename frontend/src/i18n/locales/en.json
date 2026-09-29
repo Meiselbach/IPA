@@ -295,10 +295,21 @@
       "exists": "Already exists",
       "duplicate_in_file": "Repeated in file"
     },
-    "full_name": { "invalid": "Invalid name" },
-    "role": { "unknown": "Unknown role" },
-    "group": { "unknown": "Unknown group", "only_students": "Only students can have a group" },
-    "status": { "ok": "OK", "error": "Error", "created": "Created" }
+    "full_name": {
+      "invalid": "Invalid name"
+    },
+    "role": {
+      "unknown": "Unknown role"
+    },
+    "group": {
+      "unknown": "Unknown group",
+      "only_students": "Only students can have a group"
+    },
+    "status": {
+      "ok": "OK",
+      "error": "Error",
+      "created": "Created"
+    }
   },
   "groups": {
     "title": "Years and groups",
@@ -431,21 +442,48 @@
     "permissions": "Permissions"
   },
   "permissions": {
-    "school": { "manage": "Configure the school" },
-    "roles": { "manage": "Manage roles" },
-    "audit": { "view": { "all": "View the audit log" } },
+    "school": {
+      "manage": "Configure the school"
+    },
+    "roles": {
+      "manage": "Manage roles"
+    },
+    "audit": {
+      "view": {
+        "all": "View the audit log"
+      }
+    },
     "users": {
-      "view": { "all": "View users" },
-      "manage": { "all": "Manage users" }
+      "view": {
+        "all": "View users"
+      },
+      "manage": {
+        "all": "Manage users"
+      }
     },
-    "academics": { "manage": { "all": "Manage years, terms and groups" } },
+    "academics": {
+      "manage": {
+        "all": "Manage years, terms and groups"
+      }
+    },
     "groups": {
-      "view": { "group": "View groups they tutor", "all": "View all groups" }
+      "view": {
+        "group": "View groups they tutor",
+        "all": "View all groups"
+      }
     },
-    "spaces": { "manage": { "all": "Manage rooms" } },
+    "spaces": {
+      "manage": {
+        "all": "Manage rooms"
+      }
+    },
     "activities": {
       "view": "View published activities",
-      "manage": { "own": "Manage own activities", "all": "Manage all activities" }
+      "manage": {
+        "own": "Manage own activities",
+        "all": "Manage all activities"
+      },
+      "start": "Start activities (teachers)"
     },
     "assignments": {
       "view": {
@@ -454,25 +492,67 @@
         "group": "View students of tutored group",
         "all": "View all students of the school"
       },
-      "create": { "group": "Assign activities to own group", "all": "Assign activities to any student" },
-      "start": { "group": "Start activities of own group", "all": "Start any activity" },
-      "close": { "taught": "Close own activities", "all": "Close any activity" }
+      "create": {
+        "all": "Assign activities to any student",
+        "taught": "Assign activities to students in their slots"
+      },
+      "close": {
+        "taught": "Close own activities",
+        "all": "Close any activity"
+      }
     },
-    "enrollments": {
-      "manage": { "own": "Organise own timetable", "all": "Manage any student's timetable" }
+    "attendance": {
+      "mark": {
+        "taught": "Take attendance in own sessions",
+        "all": "Take attendance in any session"
+      }
     },
-    "attendance": { "mark": { "taught": "Take attendance in own sessions", "all": "Take attendance in any session" } },
-    "presence": { "check": { "group": "Presence check for own group", "all": "Presence check for the whole school" } },
     "schedule": {
       "view": {
         "taught": "View own rooms' timetable",
-        "group": "View own group's timetable",
         "all": "View the whole school's timetable"
       }
     },
     "reports": {
-      "view": { "group": "Reports for own group", "all": "School reports" },
-      "export": { "all": "Export data (CSV)" }
+      "view": {
+        "all": "School reports"
+      },
+      "export": {
+        "all": "Export data (CSV)"
+      }
+    },
+    "bookings": {
+      "manage": {
+        "own": "Book their own slots",
+        "group": "Book slots for students of their group",
+        "all": "Manage all bookings"
+      }
+    },
+    "records": {
+      "view": {
+        "own": "View their own record",
+        "group": "View records of students in their group",
+        "all": "View all records"
+      },
+      "import": {
+        "all": "Import students and history (XLSX)"
+      }
+    },
+    "space_access": {
+      "manage": {
+        "group": "Assign rooms to students of their group",
+        "all": "Assign rooms to all students"
+      }
+    },
+    "students": {
+      "edit": {
+        "all": "Edit students’ academic data and groups"
+      }
+    },
+    "timetable": {
+      "manage": {
+        "all": "Manage the weekly timetable, closures and substitutions"
+      }
     }
   },
   "audit": {
@@ -502,7 +582,9 @@
       "invalid_credentials": "Incorrect email or password.",
       "too_many_attempts": "Too many attempts. Wait a few minutes and try again."
     },
-    "token": { "invalid": "The link is invalid or has expired." },
+    "token": {
+      "invalid": "The link is invalid or has expired."
+    },
     "password": {
       "invalid": "The password does not meet the requirements.",
       "current_incorrect": "The current password is incorrect.",
@@ -518,7 +600,8 @@
       "not_active": "The user is not active.",
       "not_deactivated": "The user is not deactivated.",
       "deactivated": "The user is deactivated.",
-      "cannot_deactivate_self": "You cannot deactivate yourself."
+      "cannot_deactivate_self": "You cannot deactivate yourself.",
+      "idalu_taken": "Another student already has this IDALU."
     },
     "role": {
       "not_found": "Role not found.",
@@ -530,7 +613,8 @@
     },
     "time_slot": {
       "duplicate_start": "A time slot already starts at this time.",
-      "in_use": "The time slot is in use. Deactivate it instead of deleting it."
+      "in_use": "The time slot is in use. Deactivate it instead of deleting it.",
+      "not_found": "Time slot not found."
     },
     "ambit": {
       "duplicate_name": "An area with this name already exists.",
@@ -539,7 +623,8 @@
     "academic_year": {
       "dates_invalid": "The end date must be after the start date.",
       "duplicate_name": "An academic year with this name already exists.",
-      "in_use": "The year has groups or activities and cannot be deleted."
+      "in_use": "The year has groups or activities and cannot be deleted.",
+      "not_found": "School year not found."
     },
     "term": {
       "dates_invalid": "The end date cannot be before the start date.",
@@ -554,7 +639,9 @@
       "only_students": "Only students can be added to a group.",
       "in_use": "The group cannot be deleted."
     },
-    "group_membership": { "not_found": "The student is not in this group." },
+    "group_membership": {
+      "not_found": "The student is not in this group."
+    },
     "space": {
       "not_found": "Room not found.",
       "duplicate_name": "A room with this name already exists.",
@@ -568,7 +655,13 @@
       "space_required": "Assign a room to the activity before publishing it.",
       "year_locked": "The year of an activity with assignments cannot change.",
       "has_assignments": "The activity has assignments: archive it instead of deleting it.",
-      "in_use": "The activity cannot be deleted."
+      "in_use": "The activity cannot be deleted.",
+      "a_la_carta_fixed": "The “A la carta” activity is permanent and follows its area.",
+      "completed": "Finished activities cannot be changed.",
+      "invalid_status": "This status is not valid.",
+      "invalid_transition": "The activity cannot move to that status from its current one.",
+      "not_in_your_rooms": "This activity is not held in your rooms.",
+      "start_teacher_only": "Only a teacher can start an activity."
     },
     "session": {
       "not_found": "Session not found.",
@@ -576,7 +669,9 @@
     },
     "student": {
       "not_found": "Student not found, or you cannot act on them.",
-      "out_of_scope": "You can see this student, but you can only assign activities to your own students."
+      "out_of_scope": "You can see this student, but you can only assign activities to your own students.",
+      "deactivated": "This student has been withdrawn.",
+      "self_edit": "You cannot change your own academic data."
     },
     "assignment": {
       "out_of_scope": "You can see this assignment, but you cannot perform this action on it.",
@@ -584,7 +679,8 @@
       "duplicate": "The student already has this activity.",
       "activity_not_published": "Only published activities can be assigned.",
       "not_assigned": "Only assigned activities can be started.",
-      "already_closed": "The assignment is already closed."
+      "already_closed": "The assignment is already closed.",
+      "activity_not_available": "Only presented or ongoing activities can be assigned."
     },
     "enrollment": {
       "out_of_scope": "You can see this student on the roster, but you cannot mark them.",
@@ -601,12 +697,49 @@
     "attendance": {
       "wrong_weekday": "The date does not match the session's weekday.",
       "date_out_of_range": "Attendance cannot be taken for this date.",
-      "assignment_closed": "Attendance cannot change on a closed activity."
+      "assignment_closed": "Attendance cannot change on a closed activity.",
+      "not_your_slot": "Only this slot’s teacher can take attendance."
     },
     "import": {
       "empty": "The file is empty.",
       "missing_columns": "Required columns are missing: email, name and role.",
-      "too_many_rows": "The file has too many rows (maximum {{max}})."
+      "too_many_rows": "The file has too many rows (maximum {{max}}).",
+      "file_too_large": "The file is too large ({{max_mb}} MB at most).",
+      "invalid_file": "The file is not a valid XLSX spreadsheet.",
+      "missing_sheets": "The file needs an “Alumnes” or “Historial” sheet.",
+      "no_current_year": "A current school year is needed to import history."
+    },
+    "booking": {
+      "already_attended": "Attendance is already recorded for this booking.",
+      "assignment_closed": "This activity is already closed.",
+      "closed": "The room is closed on that date.",
+      "full": "No places left (capacity {{capacity}}).",
+      "not_found": "Booking not found.",
+      "other_year": "This slot is not in your school year.",
+      "past_date": "Past dates cannot be booked or cancelled.",
+      "proposal_not_in_room": "This activity cannot be done in this room.",
+      "proposal_required": "Choose the activity before recording attendance.",
+      "room_not_assigned": "Your tutor has not assigned you this room.",
+      "time_taken": "You already have a booking at that time.",
+      "wrong_weekday": "The date does not match the slot’s weekday."
+    },
+    "calendar": {
+      "invalid_range": "Invalid date range (six weeks at most)."
+    },
+    "closure": {
+      "duplicate": "The room is already closed at that date and time."
+    },
+    "export": {
+      "invalid_format": "Invalid export format."
+    },
+    "override": {
+      "no_effect": "Choose a substitute or cancel the slot.",
+      "wrong_weekday": "The date does not match the slot’s weekday."
+    },
+    "weekly_slot": {
+      "duplicate": "This room already has that weekly slot.",
+      "has_bookings": "The slot has future bookings: its room cannot change.",
+      "not_found": "Slot not found."
     }
   }
 }

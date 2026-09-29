@@ -34,6 +34,8 @@ class User(SchoolScopedModel, AbstractBaseUser):
 
     email = models.CharField(max_length=254)
     full_name = models.CharField(max_length=200)
+    # IDALU: the student's identifier in the Catalan education administration (optional).
+    idalu = models.CharField(max_length=40, blank=True, default="")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.INVITED)
     preferred_language = models.CharField(max_length=8, blank=True, default="")
     # Rotating this invalidates every existing session of the user (see get_session_auth_hash).
@@ -57,6 +59,9 @@ class User(SchoolScopedModel, AbstractBaseUser):
         ordering = ["full_name"]
         constraints = [
             models.UniqueConstraint(fields=["school", "email"], name="user_unique_email"),
+            models.UniqueConstraint(
+                fields=["school", "idalu"], condition=~models.Q(idalu=""), name="user_unique_idalu"
+            ),
             models.CheckConstraint(
                 condition=models.Q(email=Lower("email")), name="user_email_lowercase"
             ),

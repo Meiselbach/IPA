@@ -55,6 +55,7 @@ def user_payload(user: User, *, detail: bool = False) -> dict[str, object]:
         "id": user.id,
         "email": user.email,
         "full_name": user.full_name,
+        "idalu": user.idalu,
         "status": user.status,
         "roles": [{"id": ur.role.id, "name": ur.role.code} for ur in user.user_roles.all()],
         "groups": [

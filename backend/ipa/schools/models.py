@@ -12,7 +12,8 @@ color_validator = RegexValidator(r"^#[0-9a-fA-F]{6}$", "Colour must be #RRGGBB")
 
 
 def default_weekdays() -> list[int]:
-    return [0, 1, 2, 3, 4]
+    # Reference timetable: IPA runs Monday to Thursday.
+    return [0, 1, 2, 3]
 
 
 class School(models.Model):

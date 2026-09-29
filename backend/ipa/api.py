@@ -116,12 +116,12 @@ def _register_routers() -> None:
     from ipa.academics.api import router as academics_router
     from ipa.accounts.api import auth_router, roles_router, users_router
     from ipa.activities.api import router as activities_router
-    from ipa.activities.api import sessions_router
-    from ipa.assignments.api import enrollments_router, schedule_router
     from ipa.assignments.api import router as assignments_router
     from ipa.audit.api import router as audit_router
     from ipa.notifications.api import router as notifications_router
+    from ipa.reports.api import records_router
     from ipa.reports.api import router as reports_router
+    from ipa.scheduling.api import bookings_router, space_access_router, timetable_router
     from ipa.schools.api import public_router, school_router
     from ipa.spaces.api import router as spaces_router
 
@@ -133,12 +133,13 @@ def _register_routers() -> None:
     api.add_router("/", academics_router, tags=["academics"])
     api.add_router("/spaces", spaces_router, tags=["spaces"])
     api.add_router("/activities", activities_router, tags=["activities"])
-    api.add_router("/sessions", sessions_router, tags=["sessions"])
     api.add_router("/assignments", assignments_router, tags=["assignments"])
-    api.add_router("/enrollments", enrollments_router, tags=["enrollments"])
-    api.add_router("/schedule", schedule_router, tags=["schedule"])
+    api.add_router("/timetable", timetable_router, tags=["timetable"])
+    api.add_router("/bookings", bookings_router, tags=["bookings"])
+    api.add_router("/space-access", space_access_router, tags=["timetable"])
     api.add_router("/notifications", notifications_router, tags=["notifications"])
     api.add_router("/reports", reports_router, tags=["reports"])
+    api.add_router("/records", records_router, tags=["records"])
     api.add_router("/audit-events", audit_router, tags=["audit"])
 
 

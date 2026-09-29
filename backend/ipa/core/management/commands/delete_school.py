@@ -19,12 +19,14 @@ from ipa.schools.models import School
 
 # Child tables first. Every table here is filtered by school_id.
 TABLES_IN_DELETE_ORDER = [
-    "ipa_attendance",
-    "ipa_enrollment",
+    "ipa_booking",
+    "ipa_slot_override",
+    "ipa_space_closure",
+    "ipa_student_space_access",
+    "ipa_weekly_slot",
     "ipa_assignment_event",
     "ipa_assignment",
     "ipa_notification",
-    "ipa_activity_session",
     "ipa_activity",
     "ipa_space_teacher",
     "ipa_space",

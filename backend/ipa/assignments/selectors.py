@@ -3,14 +3,26 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 
-from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q, QuerySet
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q, QuerySet, Sum
 
 from ipa.academics.models import GroupMembership, Term
 from ipa.academics.selectors import tutored_student_ids
-from ipa.activities.selectors import taught_activity_ids, teacher_space_ids
-from ipa.assignments.models import Assignment, Attendance, Enrollment
+from ipa.activities.selectors import taught_activity_ids
+from ipa.assignments.models import Assignment
 from ipa.core.permissions import Scope
 from ipa.core.security import Principal
+
+
+def taught_booking_condition(user_id: uuid.UUID, prefix: str = "") -> Q:
+    """Bookings in the teacher's weekly slots, or on dates they substitute."""
+    from ipa.scheduling.models import SlotOverride
+
+    substituted = SlotOverride.objects.filter(
+        substitute_id=user_id,
+        slot_id=OuterRef(f"{prefix}slot_id"),
+        date=OuterRef(f"{prefix}date"),
+    )
+    return Q(**{f"{prefix}slot__teacher_id": user_id}) | Q(Exists(substituted))
 
 
 def scope_condition(caller: Principal, family: str) -> Q | None:
@@ -27,8 +39,24 @@ def scope_condition(caller: Principal, family: str) -> Q | None:
     if Scope.GROUP in scopes:
         condition |= Q(student_id__in=tutored_student_ids(caller.user_id))
     if Scope.TAUGHT in scopes:
-        condition |= Q(activity_id__in=taught_activity_ids(caller.user_id))
+        from ipa.scheduling.models import Booking
+
+        in_my_slots = Booking.objects.filter(
+            taught_booking_condition(caller.user_id), assignment_id=OuterRef("pk")
+        )
+        condition |= Q(activity_id__in=taught_activity_ids(caller.user_id)) | Q(Exists(in_my_slots))
     return condition
+
+
+def taught_student_condition(user_id: uuid.UUID) -> Q:
+    """Users who booked the teacher's slots or hold one of the teacher's proposals."""
+    from ipa.scheduling.models import Booking
+
+    booked = Booking.objects.filter(taught_booking_condition(user_id)).values("student_id")
+    assigned = Assignment.objects.filter(activity_id__in=taught_activity_ids(user_id)).values(
+        "student_id"
+    )
+    return Q(pk__in=booked) | Q(pk__in=assigned)
 
 
 def scoped(caller: Principal, family: str) -> QuerySet[Assignment]:
@@ -42,6 +70,7 @@ def in_scope(caller: Principal, family: str, assignment: Assignment) -> bool:
 
 
 def with_details(qs: QuerySet[Assignment]) -> QuerySet[Assignment]:
+    attended = Q(bookings__attended_at__isnull=False)
     return (
         qs.select_related(
             "student",
@@ -52,31 +81,19 @@ def with_details(qs: QuerySet[Assignment]) -> QuerySet[Assignment]:
         )
         .prefetch_related(
             Prefetch(
-                "enrollments",
-                queryset=Enrollment.objects.filter(removed_at__isnull=True)
-                .select_related("time_slot", "session__space")
-                .order_by("weekday", "time_slot__start_time"),
-                to_attr="active_enrollments",
-            ),
-            Prefetch(
                 "student__group_memberships",
                 queryset=GroupMembership.objects.select_related("group").filter(
-                    group__academic_year__is_current=True
+                    group__academic_year__is_current=True, left_on__isnull=True
                 ),
                 to_attr="current_memberships",
             ),
         )
         .annotate(
-            class_count=Count(
-                "enrollments__attendance",
-                filter=Q(enrollments__attendance__kind=Attendance.Kind.CLASS),
-                distinct=True,
-            ),
-            # Placements that were active while the assignment was open (closing ends them).
+            class_count=Count("bookings", filter=attended, distinct=True),
+            minutes=Sum("bookings__minutes", filter=attended),
             planned_count=Count(
-                "enrollments",
-                filter=Q(enrollments__removed_at__isnull=True)
-                | Q(enrollments__removed_at__gte=F("closed_at")),
+                "bookings",
+                filter=Q(bookings__cancelled_at__isnull=True, bookings__attended_at__isnull=True),
                 distinct=True,
             ),
         )
@@ -117,9 +134,11 @@ def filter_assignments(
 
 
 def _dates_within(start: dt.date, end: dt.date) -> Q:
-    """Reference semantics: any lifecycle date or attendance date falls within the term."""
-    attended = Attendance.objects.filter(
-        enrollment__assignment_id=OuterRef("pk"), date__range=(start, end)
+    """Any lifecycle date or attended session falls within the term."""
+    from ipa.scheduling.models import Booking
+
+    attended = Booking.objects.filter(
+        assignment_id=OuterRef("pk"), attended_at__isnull=False, date__range=(start, end)
     )
     return (
         Q(assigned_at__date__range=(start, end))
@@ -134,27 +153,24 @@ def can_see_notes(caller: Principal) -> bool:
     return bool(caller.scopes("assignments.view") - {Scope.OWN})
 
 
+def activity_ref(activity: object) -> dict[str, object]:
+    a = activity
+    return {
+        "id": a.id,  # type: ignore[attr-defined]
+        "title": a.title,  # type: ignore[attr-defined]
+        "status": a.status,  # type: ignore[attr-defined]
+        "is_a_la_carta": a.is_a_la_carta,  # type: ignore[attr-defined]
+        "ambit": {
+            "id": a.ambit.id,  # type: ignore[attr-defined]
+            "name": a.ambit.name,  # type: ignore[attr-defined]
+            "color": a.ambit.color,  # type: ignore[attr-defined]
+        },
+        "space": {"id": a.space.id, "name": a.space.name} if a.space else None,  # type: ignore[attr-defined]
+        "academic_year": {"id": a.academic_year.id, "name": a.academic_year.name},  # type: ignore[attr-defined]
+    }
+
+
 def assignment_payload(assignment: Assignment, *, include_notes: bool) -> dict[str, object]:
-    activity = assignment.activity
-    placements = [
-        {
-            "enrollment_id": e.id,
-            "session_id": e.session_id,
-            "weekday": e.weekday,
-            "time_slot": {
-                "id": e.time_slot.id,
-                "name": e.time_slot.name,
-                "start_time": e.time_slot.start_time,
-                "end_time": e.time_slot.end_time,
-            },
-            "space": (
-                {"id": e.session.space.id, "name": e.session.space.name}
-                if e.session.space
-                else None
-            ),
-        }
-        for e in getattr(assignment, "active_enrollments", [])
-    ]
     memberships = getattr(assignment.student, "current_memberships", [])
     return {
         "id": assignment.id,
@@ -164,20 +180,7 @@ def assignment_payload(assignment: Assignment, *, include_notes: bool) -> dict[s
             "full_name": assignment.student.full_name,
             "groups": [m.group.name for m in memberships],
         },
-        "activity": {
-            "id": activity.id,
-            "title": activity.title,
-            "status": activity.status,
-            "ambit": {
-                "id": activity.ambit.id,
-                "name": activity.ambit.name,
-                "color": activity.ambit.color,
-            },
-            "space": {"id": activity.space.id, "name": activity.space.name}
-            if activity.space
-            else None,
-            "academic_year": {"id": activity.academic_year.id, "name": activity.academic_year.name},
-        },
+        "activity": activity_ref(assignment.activity),
         "assigned_by": {
             "id": assignment.assigned_by.id,
             "full_name": assignment.assigned_by.full_name,
@@ -187,48 +190,6 @@ def assignment_payload(assignment: Assignment, *, include_notes: bool) -> dict[s
         "closed_at": assignment.closed_at,
         "notes": assignment.notes if include_notes else None,
         "class_count": getattr(assignment, "class_count", 0),
-        "planned_count": getattr(assignment, "planned_count", len(placements)),
-        "placements": placements,
+        "minutes": getattr(assignment, "minutes", None) or 0,
+        "planned_count": getattr(assignment, "planned_count", 0),
     }
-
-
-# ---------------------------------------------------------------- timetable scopes
-
-
-def sessions_in_schedule_scope(caller: Principal) -> Q | None:
-    """Sessions whose rosters the caller may open (``None`` = all sessions)."""
-    scopes = caller.scopes("schedule.view")
-    if Scope.ALL in scopes:
-        return None
-    condition = Q(pk__in=[])
-    taught = sessions_in_schedule_scope_taught(caller)
-    if taught is not None:
-        condition |= taught
-    if Scope.GROUP in scopes:
-        condition |= Q(
-            enrollments__student_id__in=tutored_student_ids(caller.user_id),
-            enrollments__removed_at__isnull=True,
-        )
-    return condition
-
-
-def sessions_in_schedule_scope_taught(caller: Principal) -> Q | None:
-    """Sessions a teacher is connected to (their activities, their spaces, or instructed)."""
-    if Scope.TAUGHT not in caller.scopes("schedule.view"):
-        return None
-    uid = caller.user_id
-    return (
-        Q(activity_id__in=taught_activity_ids(uid))
-        | Q(space_id__in=teacher_space_ids(uid))
-        | Q(instructor_id=uid)
-    )
-
-
-def roster_student_filter(caller: Principal, session_is_taught: bool) -> Q | None:
-    """Within a visible session: which enrollments the caller may see."""
-    scopes = caller.scopes("schedule.view")
-    if Scope.ALL in scopes or (Scope.TAUGHT in scopes and session_is_taught):
-        return None
-    if Scope.GROUP in scopes:
-        return Q(student_id__in=tutored_student_ids(caller.user_id))
-    return Q(pk__in=[])

@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "ipa.spaces",
     "ipa.activities",
     "ipa.assignments",
+    "ipa.scheduling",
     "ipa.notifications",
     "ipa.audit",
     "ipa.legacy",

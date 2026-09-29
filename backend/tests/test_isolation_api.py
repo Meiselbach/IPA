@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from tests.conftest import ApiClient, SchoolWorld, last_monday
+from tests.conftest import ApiClient, SchoolWorld, last_monday, next_monday
 
 pytestmark = pytest.mark.django_db
 
@@ -22,9 +22,11 @@ def _read_probes(b: SchoolWorld) -> list[str]:
         f"groups/{b.group.id}",
         f"academic-years/{b.year.id}/terms",
         f"activities/{b.activity.id}",
-        f"activities/{b.activity.id}/sessions",
         f"assignments/{b.assignment.id}",
-        f"schedule/sessions/{b.enrollment.session_id}/roster?date={last_monday().isoformat()}",
+        f"timetable/occurrences/{b.weekly_slot.id}/{last_monday().isoformat()}",
+        f"records/students/{b.student.id}",
+        f"records/students/{b.student.id}/export?format=pdf",
+        f"space-access/{b.student.id}",
     ]
 
 
@@ -44,15 +46,27 @@ def _write_probes(b: SchoolWorld) -> list[tuple[str, str, dict]]:
         ("patch", f"spaces/{b.space.id}", {"name": "Hacked"}),
         ("delete", f"spaces/{b.space.id}", {}),
         ("patch", f"activities/{b.activity.id}", {"title": "Hacked"}),
-        ("post", f"activities/{b.draft.id}/publish", {}),
-        ("post", f"activities/{b.activity.id}/archive", {}),
-        ("patch", f"sessions/{b.enrollment.session_id}", {"status": "CANCELLED"}),
+        ("post", f"activities/{b.draft.id}/status", {"status": "PROPOSED"}),
+        ("post", f"activities/{b.activity.id}/status", {"status": "COMPLETED"}),
         ("post", f"assignments/{b.assignment.id}/complete", {}),
-        ("post", f"assignments/{b.assignment.id}/start", {}),
         ("patch", f"assignments/{b.assignment.id}/notes", {"notes": "x"}),
-        ("delete", f"enrollments/{b.enrollment.id}", {}),
-        ("put", f"enrollments/{b.enrollment.id}/attendance/{monday}", {"present": True}),
-        ("put", f"enrollments/{b.enrollment.id}/presence/{monday}", {"present": True}),
+        ("delete", f"bookings/{b.booking.id}", {}),
+        ("patch", f"bookings/{b.booking.id}", {"assignment_id": None}),
+        ("put", f"bookings/{b.booking.id}/attendance", {"present": True}),
+        ("patch", f"timetable/slots/{b.weekly_slot.id}", {"is_active": False}),
+        ("delete", f"timetable/slots/{b.weekly_slot.id}", {}),
+        (
+            "put",
+            "timetable/overrides",
+            {"slot_id": str(b.weekly_slot.id), "date": monday, "is_cancelled": True},
+        ),
+        ("put", f"space-access/{b.student.id}", {"space_ids": []}),
+        ("patch", f"students/{b.student.id}", {"idalu": "1"}),
+        (
+            "post",
+            f"academic-years/{b.year.id}/promote",
+            {"name": "X", "start_date": "2040-09-01", "end_date": "2041-06-30"},
+        ),
         ("post", f"notifications/{b.notification.id}/read", {}),
         ("patch", f"school/time-slots/{b.slot.id}", {"name": "Hacked"}),
         ("patch", f"school/ambits/{b.ambit.id}", {"name": "Hacked"}),
@@ -116,13 +130,49 @@ def test_cross_school_references_in_payloads_are_rejected(
         ("post", "groups", {"name": "Z", "academic_year_id": str(world_b.year.id)}),
         (
             "post",
-            "enrollments",
+            "bookings",
+            {"slot_id": str(world_b.weekly_slot.id), "date": str(next_monday())},
+        ),
+        (
+            "post",
+            "bookings",
             {
+                "slot_id": str(world_a.weekly_slot.id),
+                "date": str(next_monday()),
+                "student_id": str(world_b.student.id),
+            },
+        ),
+        (
+            "post",
+            "bookings",
+            {
+                "slot_id": str(world_a.weekly_slot.id),
+                "date": str(next_monday()),
+                "student_id": str(world_a.other_student.id),
                 "assignment_id": str(world_b.assignment.id),
-                "weekday": 1,
+            },
+        ),
+        (
+            "post",
+            "timetable/slots",
+            {
+                "academic_year_id": str(world_a.year.id),
+                "weekday": 2,
+                "time_slot_id": str(world_a.slot.id),
+                "space_id": str(world_b.space.id),
+                "teacher_id": str(world_a.teacher.id),
+            },
+        ),
+        (
+            "post",
+            "timetable/closures",
+            {
+                "space_id": str(world_b.space.id),
+                "date": str(next_monday()),
                 "time_slot_id": str(world_a.slot.id),
             },
         ),
+        ("put", f"space-access/{world_a.student.id}", {"space_ids": [str(world_b.space.id)]}),
         (
             "post",
             "users",
@@ -173,7 +223,11 @@ def test_lists_only_contain_own_school_data(world_a: SchoolWorld, world_b: Schoo
         "school/ambits",
         "notifications",
         "audit-events",
-        f"schedule/board?week={monday}",
+        f"timetable/calendar?start={monday}&end={monday}",
+        f"timetable/slots?academic_year_id={world_a.year.id}",
+        f"timetable/closures?start={monday}&end={monday}",
+        f"timetable/overrides?start={monday}&end={monday}",
+        f"records/students/{world_a.student.id}",
         "reports/dashboard",
         "reports/students-without-active-assignment",
     ]:
@@ -185,6 +239,10 @@ def test_lists_only_contain_own_school_data(world_a: SchoolWorld, world_b: Schoo
     csv_text = api.client.get("/api/v1/reports/assignments.csv").content.decode()
     assert world_b.student.email not in csv_text
     assert world_a.student.email in csv_text
+    records_csv = api.client.get("/api/v1/records/export.csv").content.decode("utf-8-sig")
+    # One "Proposta" row per assignment of school A only (school B has the same names).
+    proposal_rows = [line for line in records_csv.splitlines() if line.startswith('"Proposta"')]
+    assert len(proposal_rows) == 2
 
 
 def test_same_email_can_exist_in_two_schools(world_a: SchoolWorld, world_b: SchoolWorld) -> None:

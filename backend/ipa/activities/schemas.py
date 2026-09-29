@@ -23,13 +23,15 @@ class ActivityOut(Schema):
     ambit: AmbitRef
     academic_year: Ref
     space: Ref | None
+    is_a_la_carta: bool
     status: str
     created_by: PersonRef
-    published_at: dt.datetime | None
-    archived_at: dt.datetime | None
+    proposed_at: dt.datetime | None
+    started_at: dt.datetime | None
+    completed_at: dt.datetime | None
     assignment_count: int
-    session_count: int
     can_manage: bool
+    can_start: bool
 
 
 class ActivityIn(Schema):
@@ -48,25 +50,12 @@ class ActivityPatch(Schema):
     space_id: uuid.UUID | None = None
 
 
+class ActivityStatusIn(Schema):
+    status: Literal["PROPOSED", "IN_PROGRESS", "COMPLETED"]
+
+
 class TimeSlotRef(Schema):
     id: uuid.UUID
     name: str
     start_time: dt.time
     end_time: dt.time
-
-
-class SessionOut(Schema):
-    id: uuid.UUID
-    activity_id: uuid.UUID
-    weekday: int
-    time_slot: TimeSlotRef
-    space: Ref | None
-    instructor: PersonRef | None
-    status: str
-    enrolled_count: int
-
-
-class SessionPatch(Schema):
-    space_id: uuid.UUID | None = None
-    instructor_id: uuid.UUID | None = None
-    status: Literal["OPEN", "CANCELLED"] | None = None

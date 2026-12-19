@@ -1,5 +1,5 @@
 # Machine-readable backlog. status: done | in_progress | todo | blocked
-# Keep in sync with MIGRATION_PROGRESS.txt at every checkpoint.
+# Keep in sync with docs/project/progress-log.txt at every checkpoint.
 milestones:
   - id: M1
     title: Architecture and plan

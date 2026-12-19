@@ -1,9 +1,13 @@
 IPA PLATFORM - MIGRATION PROGRESS
 =================================
 Last updated: 2026-09-29 (session 3 - checkpoint 6: realignment with codex/upload-clean)
-Working branch: develop/python-platform   Default branch: main (nothing merged yet)
-Reference repo (read-only): C:\Users\lukas\Work\IPA  (github.com/Meiselbach/IPA---Angeleta-Ferrer)
-This repo: C:\Users\lukas\Work\ipa-platform  (github.com/Meiselbach/IPA)
+Working branch: develop/python-platform (merged into main on 2026-12-19)
+Reference app (v1, read-only): github.com/Meiselbach/IPA---Angeleta-Ferrer
+This repo: github.com/Meiselbach/IPA
+
+Purpose: hand-over log between AI-assisted work sessions. Each session ends with a checkpoint
+here (what was done, decisions, commands run and their results, what could not be verified)
+and the same status in docs/project/backlog.yaml. Rules for agents: AGENTS.md.
 
 CURRENT OBJECTIVE
 -----------------
@@ -126,22 +130,14 @@ DECISIONS (see docs/adr)
 - CI workflow parked in ci/github-actions-ci.yml: the push credential lacks GitHub's
   `workflow` permission (see ci/README.md).
 
-LOCAL ENVIRONMENT (this machine)
---------------------------------
-- Portable PostgreSQL 17.11 at C:\Users\lukas\Work\.ipa-local\postgres (outside both repos),
-  127.0.0.1:55432, database collation C (ICU collations available).
-  Start: .ipa-local\postgres\pgsql\bin\pg_ctl.exe -D .ipa-local\postgres\data -l server.log start
-- Portable Node 24.21 at C:\Users\lukas\Work\.ipa-local\node.
-  Git Bash: export PATH=/c/Users/lukas/Work/.ipa-local/node:$PATH
-- Roles: ipa_owner (migrations), ipa_app (runtime, NOBYPASSRLS). DB: ipa.
-- backend/.env (git-ignored) generated with random secrets; not in any commit.
-- Demo accounts: `manage.py seed_demo --replace`; account list + run password are written to
+LOCAL ENVIRONMENT
+-----------------
+- PostgreSQL 17 (ICU collations) with roles ipa_owner (migrations) and ipa_app (runtime,
+  NOBYPASSRLS), database ipa: db/bootstrap-roles.sql. Setup steps: README.md.
+- backend/.env (git-ignored) holds generated secrets; never committed.
+- Demo accounts: `manage.py seed_demo --replace` writes the account list and run password to
   backend/.local/demo-credentials.txt (git-ignored). Never paste it anywhere.
-- Run the app: npm run build (frontend), then in backend/:
-  FRONTEND_DIST_DIR=<repo>/frontend/dist PUBLIC_BASE_URL=http://127.0.0.1:8000 \
-    python -m uv run python manage.py runserver 127.0.0.1:8000
-  Emails land in backend/.local/emails (EMAIL_MODE=file).
-- Python via uv (python -m uv ...). Docker is NOT installed on this machine.
+- Emails land in backend/.local/emails (EMAIL_MODE=file).
 
 DATABASE MIGRATION STATUS
 -------------------------

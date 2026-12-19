@@ -97,8 +97,18 @@ cd frontend && npm test
 | [`docs/adr/`](docs/adr/) | Las 8 decisiones de arquitectura: framework, autenticación, aislamiento, permisos, migración, despliegue, límites de la IA e idiomas |
 | [`docs/security/authorization-matrix.md`](docs/security/authorization-matrix.md) | Qué puede hacer cada rol y con qué alcance |
 | [`docs/migration/`](docs/migration/) | Inventario de funciones de la versión 1, matriz de migración y diferencias adoptadas |
-| [`MIGRATION_PROGRESS.txt`](MIGRATION_PROGRESS.txt) · [`backlog.yaml`](backlog.yaml) | Estado del trabajo y tareas pendientes |
+| [`docs/project/`](docs/project/) | Registro de cada sesión de trabajo (qué se hizo, qué se comprobó y qué no) y backlog |
+| [`AGENTS.md`](AGENTS.md) | Reglas para los agentes de IA: comandos, arquitectura, forma de trabajar y datos |
 
 ## Autor
 
-Lukas Meiselbach · desarrollo asistido por IA, con las decisiones de arquitectura documentadas en los ADR.
+Lukas Meiselbach.
+
+## Cómo se ha desarrollado
+
+Con **Claude Code** como asistente, con estas reglas:
+
+- **Yo decido, la IA implementa.** Las decisiones de arquitectura están en los ADR y las reglas de trabajo para el agente en [`AGENTS.md`](AGENTS.md): capas, permisos, aislamiento entre escuelas, idiomas y qué datos nunca puede tocar.
+- **Nada entra sin pruebas.** Lint, tipado estricto (mypy y TypeScript), tests contra PostgreSQL real con RLS, comprobación de aislamiento y del contrato OpenAPI. Los errores se arreglan con un test que antes fallaba.
+- **Trazabilidad.** Cada sesión termina con un registro en [`docs/project/progress-log.txt`](docs/project/progress-log.txt): qué se hizo, qué comandos se ejecutaron y qué **no** se pudo comprobar. Los commits llevan `Co-Authored-By` cuando los ha escrito la IA.
+- **Datos.** Solo datos sintéticos; la IA no lee credenciales ni datos personales (ADR 0007).

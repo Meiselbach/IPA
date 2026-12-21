@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.0",
-    "i18next": "^26.4.2",
+    "i18next": "^27.2.15",
     "lucide-react": "^1.48.0",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.0",
